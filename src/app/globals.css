@@ -1,0 +1,138 @@
+@import "tailwindcss";
+
+/* Dark mode is class-based (.dark on <html>), set before paint by the script in layout.tsx. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ── Tokens: docs/UI_UX_SPEC.md §0.3 and §1 ─────────────────────────────── */
+:root {
+  --paper: #f7f5f0;
+  --paper-raised: #ffffff;
+  --ink: #1c1b19;
+  --ink-soft: #5e5a53;
+  --ink-faint: #9a958b;
+  --hairline: #e4e0d7;
+  --cinnabar: #b23a2e;
+  --cinnabar-ink: #ffffff;
+  --focus: #1d4ed8;
+
+  --wood-fg: #4d7c0f;  --wood-bg: #ecfccb;
+  --fire-fg: #c2410c;  --fire-bg: #ffedd5;
+  --earth-fg: #a16207; --earth-bg: #fef3c7;
+  --metal-fg: #475569; --metal-bg: #f1f5f9;
+  --water-fg: #1d4ed8; --water-bg: #dbeafe;
+
+  /* Status (never cinnabar): scrubber, signal pills */
+  --ok-fg: #0f766e;   --ok-bg: #f0fdfa;
+  --warn-fg: #b45309; --warn-bg: #fffbeb;
+  --bad-fg: #b91c1c;  --bad-bg: #fef2f2;
+
+  color-scheme: light;
+}
+
+.dark {
+  --paper: #141311;
+  --paper-raised: #1c1b18;
+  --ink: #ece8df;
+  --ink-soft: #a8a398;
+  --ink-faint: #6b675f;
+  --hairline: #2c2a26;
+  --cinnabar: #e0705f;
+  --cinnabar-ink: #141311;
+  --focus: #60a5fa;
+
+  --wood-fg: #a3e635;  --wood-bg: #1a2e05;
+  --fire-fg: #fb923c;  --fire-bg: #431407;
+  --earth-fg: #facc15; --earth-bg: #422006;
+  --metal-fg: #cbd5e1; --metal-bg: #1e293b;
+  --water-fg: #60a5fa; --water-bg: #172554;
+
+  --ok-fg: #2dd4bf;   --ok-bg: #134e4a;
+  --warn-fg: #fbbf24; --warn-bg: #451a03;
+  --bad-fg: #f87171;  --bad-bg: #450a0a;
+
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-paper: var(--paper);
+  --color-paper-raised: var(--paper-raised);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-ink-faint: var(--ink-faint);
+  --color-hairline: var(--hairline);
+  --color-cinnabar: var(--cinnabar);
+  --color-cinnabar-ink: var(--cinnabar-ink);
+  --color-focus: var(--focus);
+
+  --font-sans: var(--font-inter), var(--font-noto-sans-sc), system-ui, sans-serif;
+  --font-zh: var(--font-noto-sans-sc), "PingFang SC", "Microsoft YaHei", sans-serif;
+  --font-zh-serif: var(--font-noto-serif-sc), "Songti SC", "SimSun", serif;
+
+  --radius-card: 4px;
+  --radius-seal: 2px;
+}
+
+/* ── Base (in @layer base so utilities like font-zh-serif can override it) ── */
+@layer base {
+html,
+body {
+  background: var(--paper);
+  color: var(--ink);
+}
+
+body {
+  font-family: var(--font-sans);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* CJK runs: taller leading, upright always (UI §0.4). */
+:lang(zh-Hans) {
+  font-family: var(--font-zh);
+  font-style: normal;
+  font-synthesis: none;
+  letter-spacing: 0;
+}
+.zh-block {
+  line-height: 1.7;
+}
+
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+}
+
+/* ── Element tints ─────────────────────────────────────────────────────── */
+.el-wood  { color: var(--wood-fg);  --el-bg: var(--wood-bg); }
+.el-fire  { color: var(--fire-fg);  --el-bg: var(--fire-bg); }
+.el-earth { color: var(--earth-fg); --el-bg: var(--earth-bg); }
+.el-metal { color: var(--metal-fg); --el-bg: var(--metal-bg); }
+.el-water { color: var(--water-fg); --el-bg: var(--water-bg); }
+
+/* ── Status tints ─────────────────────────────────────────────────────── */
+.st-green { color: var(--ok-fg);   background: var(--ok-bg); }
+.st-amber { color: var(--warn-fg); background: var(--warn-bg); }
+.st-red   { color: var(--bad-fg);  background: var(--bad-bg); }
+
+/* Banner: colours come from per-state CSS variables set inline (bannerCopy.ts). */
+.banner { color: var(--b-fg); background: var(--b-bg); border-color: color-mix(in srgb, var(--b-fg) 25%, transparent); }
+.dark .banner { color: var(--b-fg-d); background: var(--b-bg-d); }
+
+/* ── Motion: "ink settle" (UI §0.5) ────────────────────────────────────── */
+@keyframes ink-settle {
+  from { opacity: 0; filter: blur(2px); }
+  to   { opacity: 1; filter: blur(0); }
+}
+.ink-settle {
+  animation: ink-settle 200ms ease-out both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ink-settle { animation: none; }
+}
+
+/* Optional vertical margin label (desktop only, decorative). */
+.vertical-label {
+  writing-mode: vertical-rl;
+  letter-spacing: 0.12em;
+}

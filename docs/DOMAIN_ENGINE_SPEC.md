@@ -1,0 +1,359 @@
+# Deterministic Metaphysics Engine Specification
+
+All identifiers below use the IDs in `GLOSSARY.md`. Default choices are logged in `DECISIONS.md` (referenced as `Dn`). Every engine function is **pure**: `(inputs, schoolConfig) -> result`, no clock reads, no DOM — the caller passes the instant.
+
+## 0. Pre-Implementation Verification: results (tyme4ts 1.5.6, checked 2026-11-29)
+- **Solar terms are Beijing time (UTC+8).** `SolarTerm.fromName(2024,'立春').getJulianDay().getSolarTime()` → `2024-02-04 16:27:07`. §1.3 stands.
+- **Term-year gotcha:** `SolarTerm.fromName(Y, '冬至')` is the 冬至 of **December Y−1**; index 0 of each year is the previous winter solstice. Use `fromName(Y + 1, '冬至')` for December Y.
+- **Zi-hour providers are the opposite of the original spec:** `DefaultEightCharProvider` advances the **day** at 23:00 (= `unified`); `LunarSect2EightCharProvider` keeps the day until 00:00 (= `split`). §2.2 has been corrected.
+- **Built-ins used, no custom table needed:** `SixtyCycleDay.getDuty()`; `TwelveStar.getEcliptic().getLuck()` (黄道 → 吉); `SixtyCycle.getExtraEarthBranches()` (Kong Wang); `HeavenStem.getTenStar()`, `getJoyDirection()`, `getWealthDirection()`, `getYangDirection()`, `getYinDirection()`; `EarthBranch.getHideHeavenStems()` (types `MAIN = 2, MIDDLE = 1, RESIDUAL = 0`), `getOpposite()`, `getCombine()`, `getHarm()`; `NineStar` for year, month and day flying stars.
+- **`Direction` index + 1 = Luo Shu palace** (北 1, 西南 2, 东 3, 东南 4, 中 5, 西北 6, 西 7, 东北 8, 南 9).
+- **Flying stars:** the §6.3 annual, monthly and daily formulas match `LunarYear` / `SixtyCycleMonth` / `SixtyCycleDay.getNineStar()` exactly (45 years; 730 days). The engine uses the library and keeps the formulas as test cross-checks. Caveat: `LunarYear.getNineStar()` changes at Lunar New Year, so the annual star is computed from the **Li Chun** year pillar.
+
+### Original checklist
+Before writing adapters, inspect `node_modules/tyme4ts/dist/index.d.ts` and confirm, recording results at the top of `src/engine/tymeAdapter.ts`:
+1. **Solar-term timezone:** whether `SolarTerm` instants are expressed in Beijing time (UTC+8). Check with 2024 Li Chun = `2024-02-04 16:27 UTC+8` (≈ `08:27 UTC`). §1.3 assumes UTC+8; adjust the adapter if not.
+2. Which class exposes the Day Officer (`getDuty()`), the 12 Gods (`getTwelveStar()` + `getEcliptic()` for Huang/Hei Dao), 28 Mansions, Recommends/Avoids — `LunarDay` vs `SixtyCycleDay` / `SixtyCycleHour` in the installed version.
+3. Whether built-ins exist for: Ten Gods (`TenStar`), hidden stems (`getHideHeavenStems()` with main/middle/residual types), Kong Wang (`SixtyCycle.getExtraEarthBranches()`), Joy/Wealth/Nobleman directions on `HeavenStem`. **Prefer built-ins**; fall back to tables in §6 only where missing.
+
+## 1. Time Handling (`src/engine/solarTime.ts`)
+### 1.1 Inputs
+Birth/event time is stored as **local wall time + IANA zone + lat/lng** (never a JS `Date` alone). Convert wall time → UTC instant with Luxon (D17) so historical DST/zone changes are honoured.
+
+### 1.2 True Solar Time (TST)
+```
+offsetHours       = zone offset at that instant (Luxon, includes DST)
+standardMeridian  = offsetHours * 15
+longitudeCorrMin  = (longitude - standardMeridian) * 4
+B                 = (360 / 365) * (dayOfYear - 81) * (π / 180)   // dayOfYear in local date
+eotMin            = 9.87 * sin(2B) - 7.53 * cos(B) - 1.5 * sin(B)
+tstWallTime       = localWallTime + (longitudeCorrMin + eotMin) minutes
+```
+Note: when DST is active, `standardMeridian` uses the DST offset, so the correction absorbs the DST hour (intended). Offset badge shows `longitudeCorrMin + eotMin`, rounded to the minute, signed.
+
+### 1.3 Pillar time sources (D8)
+| Quantity | Time used |
+|---|---|
+| Year pillar, Month pillar, Qimen solar term & Dun | **UTC instant** compared with solar-term instants (convert tyme4ts term times UTC+8 → UTC) |
+| Day pillar, Hour pillar, Zi-hour handling, Shi Chen | **TST wall time** if `use_true_solar_time`, else local wall time |
+
+Implementation: obtain Day/Hour pillars from `SolarTime.fromYmdHms(tst...)`; obtain Year/Month pillars from `SolarTime.fromYmdHms(utcInstant converted to UTC+8 wall time)`. Assemble the `EightChar` from those parts. When the two sources agree (typical), this equals a normal tyme4ts chart.
+
+### 1.4 "Now" location (D9)
+Today hub, scrubber, Qimen caster and date finder use the app-level `current_location` setting (city or geolocation). If unset: use device IANA zone, longitude = standard meridian (TST offset = EoT only), and show a "Set location for accurate hours" prompt.
+
+## 2. BaZi Core (`src/engine/baziEngine.ts`)
+### 2.1 School config
+Stored per profile in `school_config_json`. All options ship in v1. Defaults are shown first; missing keys fall back to the default (forward-compatible).
+```jsonc
+{
+  "use_true_solar_time": true,
+  "bazi_zi_hour": "split",                    // split | unified
+  "bazi_methodology": "ziping",
+  "bazi_yong_shen_method": "strength",        // strength | tiao_hou | ge_ju | manual   (D6, §3.3)
+  "bazi_manual_favourable": [],               // Element[]; used only when method = manual
+  "bazi_transformations": "display_only",     // display_only | evaluate              (D7, §3.4)
+  "qimen_layout": "zhuan_pan",                // zhuan_pan | fei_pan                  (D2, §4.5 / §4.6)
+  "qimen_ju_method": "chai_bu",               // chai_bu | zhi_run                    (D3, §4.2)
+  "qimen_center_borrow": "kun_2",             // kun_2 | gen_8 | by_dun               (D4, §4.5)
+  "qimen_yin_dun_deities": "bai_hu_xuan_wu",  // bai_hu_xuan_wu | gou_chen_zhu_que    (D5, Zhuan Pan only)
+  "qimen_fei_pan_direction": "follow_dun",    // follow_dun | always_forward          (§4.6)
+  "tong_shu_day_signal": "officer_verse",     // officer_verse | twelve_god | both    (D12, §5.2)
+  "five_yellow_basis": "annual",              // annual | annual_monthly | daily      (D14, §6.3)
+  "san_sha_basis": "day"                      // day | year | year_and_day            (D15, §6.3)
+}
+```
+The scrubber day boundary (D20) is a display preference, not a school setting: app-level `settings.scrubber_day_start` (§8).
+
+A config change invalidates cached results (date finder, Today). Saved journal entries keep their own config in `chart_inputs_json` and are never recomputed silently.
+
+### 2.2 Instantiation
+- `const solarTime = SolarTime.fromYmdHms(y, m, d, h, min, s);`
+- `const lunarHour = solarTime.getLunarHour();`
+- Zi hour (`bazi_zi_hour`):
+  - `'split'` (default, 早晚子): 23:00–00:00 advances the Hour pillar only (hour = 子, with the next day's stem cycle); the Day advances at 00:00 → set `LunarHour.provider = new LunarSect2EightCharProvider()` before `getEightChar()`.
+  - `'unified'`: 23:00 advances Day and Hour → `DefaultEightCharProvider` (the library default).
+  - `LunarHour.provider` is global static state: the adapter sets it, calls `getEightChar()` and restores it inside `try/finally`, every call. Verified: 2024-03-10 23:30 → split `甲辰 丁卯 癸酉 甲子`, unified `甲辰 丁卯 甲戌 甲子`.
+
+### 2.3 Luck cycles
+`ChildLimit.fromSolarTime(solarTime, basis === 'M' ? Gender.MAN : Gender.WOMAN)`; iterate `DecadeFortune` 0..9. Annual flow (*Liu Nian*) = year `SixtyCycle` for each year in the selected decade.
+
+### 2.4 Unknown birth time (D10)
+- Hour pillar = `null`; all hour-dependent outputs omitted (hour interactions, hour Ten God).
+- Da Yun computed from 12:00 local; UI labels start age "approximate (±1 year)".
+- Strength weights (§3.3) skip the hour pillar.
+- Unknown location → TST off for that profile; zone still required (from city or manual pick).
+
+### 2.5 Ten Gods
+For each stem (and each hidden stem) relative to the Day Master, per GLOSSARY §10. Prefer tyme4ts `TenStar`.
+
+## 3. BaZi Analysis
+### 3.1 Hidden stems (藏干)
+Use tyme4ts hidden stems with types `main | middle | residual`.
+
+### 3.2 Element weights
+```
+weight(stem in year/month/hour pillar)  = 1.0      (Day Master itself excluded)
+weight(hidden stem) = main 1.0 | middle 0.5 | residual 0.3
+month-branch hidden stems ×2   (season)
+```
+Sum per element → `elementWeights: Record<Element, number>`.
+
+### 3.3 Day Master strength & Yong Shen (D6, `bazi_yong_shen_method`)
+Strength (below) is always computed and displayed. The favourable set and primary Yong Shen depend on the method:
+
+#### 3.3.1 `strength` (default, 扶抑)
+```
+support = weights[DM element] + weights[element producing DM]
+r       = support / sum(all weights)
+strength = r > 0.50 ? 'strong' : r < 0.35 ? 'weak' : 'balanced'
+```
+| strength | favourable set | primary Yong Shen |
+|---|---|---|
+| strong | output, wealth, officer elements | officer if companion weight ≥ resource weight, else wealth |
+| weak | resource, companion elements | companion if wealth is the heaviest of (output, wealth, officer), else resource |
+| balanced | lowest-weight element + its producer | lowest-weight element |
+
+Unfavourable = remaining elements. If `r < 0.15` or `r > 0.80` set `specialStructurePossible: true` and show "Practitioner review suggested" (no 从格 handling in v1). Thresholds are constants in `baziEngine.ts`, to be tuned against `TEST_VECTORS.md`.
+
+#### 3.3.2 `tiao_hou` (調候, simplified seasonal climate)
+Season from the month branch:
+- Winter (亥 子 丑): primary = **fire**. Favourable = {fire} ∪ the strength-method set, minus water.
+- Summer (巳 午 未): primary = **water**. Favourable = {water} ∪ the strength-method set, minus fire.
+- Spring/Autumn (寅 卯 辰 / 申 酉 戌): identical to `strength`.
+
+This is a simplification of the 穷通宝鉴 tables. The full 10 × 12 table is a later upgrade (VERIFICATION V3.4).
+
+#### 3.3.3 `ge_ju` (格局, simplified Zi Ping structure)
+1. **Structure:** Ten God of the month branch's **main** hidden stem. If a middle/residual hidden stem of the month branch is exposed in the year, month or hour stem and the main one is not, use the exposed one.
+2. **Favourable set** by structure group:
+
+| Structure | Favourable groups (in priority order) |
+|---|---|
+| 正官 | wealth, resource |
+| 七杀 | output, resource |
+| 正财 / 偏财 | officer, output |
+| 食神 | wealth, companion |
+| 伤官 | wealth, resource |
+| 正印 / 偏印 | officer, companion |
+| 比肩 / 劫财 (建禄 / 月刃) | officer, wealth, output |
+
+3. **Primary** = the first listed group, except that a `weak` Day Master takes `resource` (or `companion` if resource is not listed) as primary.
+
+#### 3.3.4 `manual`
+Favourable = `bazi_manual_favourable` (must be non-empty; the UI requires it before saving). Primary = its first element.
+
+### 3.4 Interactions & transformations (D7, `bazi_transformations`)
+| Type | Pairs / groups |
+|---|---|
+| Stem combination (天干五合) | 甲己→earth, 乙庚→metal, 丙辛→water, 丁壬→wood, 戊癸→fire |
+| Stem clash (天干冲) | 甲庚, 乙辛, 丙壬, 丁癸 |
+| Six combinations (六合) | 子丑 earth, 寅亥 wood, 卯戌 fire, 辰酉 metal, 巳申 water, 午未 fire |
+| Three harmony (三合) | 申子辰 water, 亥卯未 wood, 寅午戌 fire, 巳酉丑 metal (2 of 3 = half combo, shown dashed) |
+| Directional (三会) | 寅卯辰 wood, 巳午未 fire, 申酉戌 metal, 亥子丑 water |
+| Six clashes (六冲) | 子午, 丑未, 寅申, 卯酉, 辰戌, 巳亥 |
+| Six harms (六害) | 子未, 丑午, 寅巳, 卯辰, 申亥, 酉戌 |
+| Punishments (刑) | 寅巳申 (ungrateful), 丑戌未 (bullying), 子卯 (uncivil), self: 辰辰 午午 酉酉 亥亥 |
+
+Interactions are computed natal↔natal, and natal↔transit (Da Yun, Liu Nian, today).
+
+**`display_only` (default):** interactions are drawn and described; element weights (§3.2) are unchanged.
+
+**`evaluate`:** natal combinations may transform before §3.2 weights are summed. Transformations apply natal↔natal only, never to transits.
+- **Stem combination** transforms if: the two stems sit in adjacent pillars (Y–M, M–D, D–H); neither is the Day Master; the month branch's element equals the combined element or produces it; and neither stem is clashed by its other neighbouring stem. The transformed stems count as the combined element.
+- **Branch combos**, in precedence order: directional trio (all 3 present) > three-harmony trio (all 3 present) > six combination (adjacent pillars, month branch supports, as for stems). A clash on either branch breaks a six combination. All hidden-stem weight of a transformed branch moves to the combined element.
+- Each branch takes part in at most one transformation (highest precedence wins).
+- The UI marks transformed items with a `化` badge.
+
+## 4. Qimen Dunjia Engine (`src/engine/qimenEngine.ts`) — Shi Jia hour chart (D1)
+### 4.1 Solar term & Dun
+Find the solar term containing the UTC instant (§1.3). Yang Dun: 冬至 → 芒种 (forward). Yin Dun: 夏至 → 大雪 (backward).
+
+### 4.2 Term label & Yuan (D3, `qimen_ju_method`)
+Both methods produce `(termLabel, yuan)`. The Ju comes from §4.3, and the **Dun follows `termLabel`** (which matters for Zhi Run, where the label can differ from the astronomical term).
+
+**Fu Tou (符头):** walk back from the day pillar (0–4 days, inclusive) to the most recent day whose stem is `jia` or `ji`. Its branch gives the Yuan:
+- 子 午 卯 酉 → `upper`  · 寅 申 巳 亥 → `middle`  · 辰 戌 丑 未 → `lower`
+
+#### 4.2.1 `chai_bu` (default, 拆補)
+`termLabel` = the astronomical solar term containing the instant (§4.1). `yuan` from the Fu Tou. No intercalation.
+
+#### 4.2.2 `zhi_run` (置閏)
+Blocks of 15 days start on **upper-Yuan Fu Tou days**: day pillars 甲子, 己卯, 甲午, 己酉 (sixty-cycle indices 0, 15, 30, 45). Day counts use local dates at `current_location`.
+1. **Anchor per solstice `S`** (冬至 or 夏至 local date): let `f` = the latest upper Fu Tou day ≤ `S`. If `S − f ≤ 9` days, `A(S) = f` (超神 within limit, or 正授 when 0). Otherwise `A(S) = f + 15` (接气, the effect of the intercalation).
+2. **Labelling:** from `A(S)`, successive blocks take the 12 term labels of that half-year in order (冬至…芒种 or 夏至…大雪).
+3. **Intercalation (闰):** the half-year spans `A(S_next) − A(S)` days, always 180 or 195. When it is 195, the 13th block repeats the last label (芒种 or 大雪): this is the 闰 block. Expose `isIntercalary: true`.
+4. `yuan` = position inside the block: days 0–4 upper, 5–9 middle, 10–14 lower. This agrees with the Fu Tou rule; assert it in tests.
+
+The UI shows the 超神 / 接气 / 正授 status and the day offset in Practitioner mode.
+
+### 4.3 Ju table (upper / middle / lower)
+| Yang Dun term | Ju | Yin Dun term | Ju |
+|---|---|---|---|
+| 冬至 Dong Zhi | 1 7 4 | 夏至 Xia Zhi | 9 3 6 |
+| 小寒 Xiao Han | 2 8 5 | 小暑 Xiao Shu | 8 2 5 |
+| 大寒 Da Han | 3 9 6 | 大暑 Da Shu | 7 1 4 |
+| 立春 Li Chun | 8 5 2 | 立秋 Li Qiu | 2 5 8 |
+| 雨水 Yu Shui | 9 6 3 | 处暑 Chu Shu | 1 4 7 |
+| 惊蛰 Jing Zhe | 1 7 4 | 白露 Bai Lu | 9 3 6 |
+| 春分 Chun Fen | 3 9 6 | 秋分 Qiu Fen | 7 1 4 |
+| 清明 Qing Ming | 4 1 7 | 寒露 Han Lu | 6 9 3 |
+| 谷雨 Gu Yu | 5 2 8 | 霜降 Shuang Jiang | 5 8 2 |
+| 立夏 Li Xia | 4 1 7 | 立冬 Li Dong | 6 9 3 |
+| 小满 Xiao Man | 5 2 8 | 小雪 Xiao Xue | 5 8 2 |
+| 芒种 Mang Zhong | 6 3 9 | 大雪 Da Xue | 4 7 1 |
+
+### 4.4 Earth plate (地盘, 三奇六仪)
+Sequence `[wu, ji, geng, xin, ren, gui, ding, bing, yi]`. Place `wu` in palace = Ju, then continue numerically through all 9 palaces including 5: Yang `+1` (9→1 wraps), Yin `−1` (1→9 wraps).
+
+### 4.5 Lead (值符 / 值使) and Zhuan Pan heaven plate (`qimen_layout: zhuan_pan`)
+**Center borrowing (D4, `qimen_center_borrow`):** `B` = the palace that stands in for 5:
+- `kun_2` (default): `B = 2`
+- `gen_8`: `B = 8`
+- `by_dun`: Yang Dun → 8, Yin Dun → 2
+
+`r(p) = (p === 5 ? B : p)`.
+
+1. **Xun Shou of the hour:** hour `SixtyCycle` index `i` (0..59), `xun = floor(i / 10)`; hidden Yi = `[wu, ji, geng, xin, ren, gui][xun]` (甲子戊 甲戌己 甲申庚 甲午辛 甲辰壬 甲寅癸).
+2. **Lead palace `L`** = earth-plate palace of that Yi. `Lr = r(L)`.
+3. **Zhi Fu star** = star with home `L` (`qin` if 5). **Zhi Shi door** = door with home `Lr`.
+4. **Target palace `T`** = `r(earth-plate palace of the hour stem)` (if hour stem is `jia`, use the hidden Yi).
+5. **Stars rotate as a ring:** `k = ringIndex(T) − ringIndex(Lr)` (ring = `1,8,3,4,9,2,7,6`). Every outer star moves from its home ring slot by `k`. `qin` travels with the star whose home is `B`.
+6. **Heaven-plate stems:** each star carries the earth-plate stem of its home palace. The palace holding `qin`'s companion star also shows the center's earth stem (two heaven stems).
+7. **Doors:** `steps = i mod 10`. From `L`, move `steps` palaces numerically (Yang `+1`, Yin `−1`, wrapping, including 5). Landing `D = r(landing)`. Rotate all doors as a ring so the Zhi Shi door lands on `D`.
+8. **Deities (D5, `qimen_yin_dun_deities`):** `zhi_fu_deity` sits in `T`. The other 7 follow the sequence along the ring: clockwise in Yang Dun, counter-clockwise in Yin Dun.
+   - Yang Dun, always: GLOSSARY §9 (… 白虎 玄武 …).
+   - Yin Dun, `bai_hu_xuan_wu` (default): same sequence.
+   - Yin Dun, `gou_chen_zhu_que`: slot 4 = `gou_chen_deity`, slot 5 = `zhu_que_deity`.
+
+### 4.6 Fei Pan heaven plate (`qimen_layout: fei_pan`)
+All nine palaces are used, center included; nothing is borrowed except the Zhi Shi door when `L = 5`. Fly function: `fly(p, n) = ((p − 1 + n·dir) mod 9 + 9) mod 9 + 1`, where `dir = +1` for Yang Dun and `−1` for Yin Dun under `qimen_fei_pan_direction: follow_dun` (default), or always `+1` under `always_forward`.
+1. Earth plate, Xun Shou, `L` and `steps` as in §4.4–4.5.
+2. **Stars (9):** Zhi Fu star = star with home `L` (`qin` if 5). `T` = earth-plate palace of the hour stem (jia → hidden Yi), **no borrowing**. The star with home `h` goes to `fly(T, h − L)`. It carries the earth stem of its home palace as its heaven stem.
+3. **Doors (8):** Zhi Shi door = door with home `r(L)` (center borrowing applies here only). It lands at `D = fly(L, steps)` (5 allowed). The door with home `h` goes to `fly(D, h − home(ZhiShi))`. One palace, the slot that home-number 5 would occupy, has **no door**; render it as `—`.
+4. **Deities (9):** `zhi_fu_deity` at `T`; deity `n` of the 9-deity sequence at `fly(T, n)`.
+   - Yang: 值符 腾蛇 太阴 六合 勾陈 太常 朱雀 九地 九天
+   - Yin: 值符 腾蛇 太阴 六合 白虎 太常 玄武 九地 九天
+5. **Fu Yin** if `T === L`; **Fan Yin** if `T + L === 10` (and neither is 5). Doors likewise using `D` vs `home(ZhiShi)`.
+
+Formations, Kong Wang, Horse star, Yong Shen palaces and the Qimen signal (§4.7–4.9) apply unchanged. A palace with no door counts as "not San Ji Men".
+
+### 4.7 Markers & formations
+- **Kong Wang (hour):** by hour xun — 甲子:戌亥, 甲戌:申酉, 甲申:午未, 甲午:辰巳, 甲辰:寅卯, 甲寅:子丑 → palaces via GLOSSARY §3. Mark `空`.
+- **Horse star (hour):** from the hour branch triad (§6.1) → palace. Mark `马`.
+- **Fu Yin (Zhuan Pan):** `k === 0` (stars at home); door Fu Yin if doors at home. Fei Pan: §4.6 step 5.
+- **Fan Yin (Zhuan Pan):** `k === 4` (stars opposite); door Fan Yin likewise. Fei Pan: §4.6 step 5.
+- **Men Po** (per palace): door element controls palace element.
+- **Ji Xing** (per palace): heaven stem in its punishment palace — 戊→3, 己→2, 庚→8, 辛→9, 壬→4, 癸→4.
+- `{formation}` copy token = first present in priority `fan_yin > fu_yin > ji_xing > men_po > kong_wang`, else "None".
+
+### 4.8 Yong Shen palaces (per intent, §5.1)
+- **Self (问者):** palace of the **day stem** on the heaven plate (jia → its hidden Yi).
+- **Matter (事):** palace of the intent's primary symbol; secondaries are highlighted too.
+- **Host / Guest (主 / 客)** in the matter palace: earth stem = Host, heaven stem = Guest. Output `host_advantage` (earth controls heaven), `guest_advantage` (heaven controls earth), `host_supports_guest`, `guest_supports_host`, or `balanced` (same element).
+
+### 4.9 Qimen signal (green/red)
+Evaluated for one Shi Chen and an intent. **Green** iff the matter palace's door ∈ San Ji Men (`kai`, `xiu`, `sheng`) **and** the palace is not Kong Wang **and** not Men Po **and** has no Ji Xing **and** the chart is not star Fu Yin/Fan Yin. Else red.
+
+## 5. Intents & Conflict Resolution (`src/engine/conflictResolver.ts`)
+### 5.1 Intent table (single source of truth, `src/engine/intents.ts`)
+| id | label | favoured officers | release-class | Qimen primary / secondary |
+|---|---|---|---|---|
+| `career` | Career / Offers | kai_officer, jian, cheng | no | `kai` / zhi_fu_deity |
+| `launch` | Launch / Opening | kai_officer, jian, man, cheng | no | `sheng` / wu (heaven stem) |
+| `contract` | Contracts / Signing | cheng, ding_officer | no | `jing_view` / liu_he |
+| `negotiation` | Negotiation / Sales | ping, cheng | no | `liu_he` / kai |
+| `relationship` | Relationships | cheng, ding_officer | no | `liu_he` / yi, geng (heaven stems) |
+| `travel` | Travel / Relocation | kai_officer, cheng | no | `kai` / yi_ma palace |
+| `medical` | Medical | chu, po | **yes** | `xin_star` (doctor) / rui (illness) |
+| `release` | Release / Declutter / Terminate | chu, po | **yes** | Zhi Shi door palace |
+| `general` | General Clarity | — | no | hour stem palace / Zhi Shi door palace |
+
+Mappings are v1 defaults pending practitioner review.
+
+### 5.2 Signals (for one day + one Shi Chen + intent)
+- **Tong Shu (D12, `tong_shu_day_signal`):**
+  - `officerGreen` = officer base signal is green, or the officer is in the intent's favoured list (`po` / `bi` only count for release-class intents).
+  - `officer_verse` (default): green iff `officerGreen`.
+  - `twelve_god`: green iff the day's Twelve God is `huang_dao`.
+  - `both`: green iff `officerGreen` **and** `huang_dao`.
+  - In every mode: forced red on Si Jue / Si Li days (§6.4). The release override (§5.3 step 1) always uses the officer.
+- **BaZi:** red if today's day branch clashes (六冲) the natal **day** or **year** branch, or (day branch punishes/harms the natal day branch **and** today's day-stem element is unfavourable per §3.3). Else green.
+- **Qimen:** §4.9 for the selected Shi Chen (current hour by default; scrubber selection overrides). The banner therefore updates per Shi Chen.
+
+### 5.3 Resolution
+Priority: **Personal BaZi > Tong Shu > Qimen**.
+1. **Release override:** release-class intent AND officer ∈ {`chu`, `po`} → `constructive_release`.
+2. **Matrix (all 8 combinations):**
+
+| TongShu | BaZi | Qimen | State | Fixed-deadline variant |
+|---|---|---|---|---|
+| green | green | green | `peak_alignment` | — |
+| green | green | red | `await_window` | — |
+| green | red | green | `tactical_window_only` | — |
+| green | red | red | `personal_veto` | `personal_veto_fixed` |
+| red | green | green | `stealth_progress` | — |
+| red | green | red | `quiet_personal` | — |
+| red | red | green | `damage_control` | — |
+| red | red | red | `hard_stop` | `hard_stop_fixed` |
+
+`await_window` additionally returns `nextGreenShiChen` (first later Shi Chen today whose Qimen signal is green, or `null`).
+
+## 6. Lookup Tables (`src/engine/lookupTables.ts`) — only where tyme4ts lacks a built-in (§0)
+### 6.1 Shen Sha
+- **Kong Wang (day/hour):** xun table in §4.7.
+- **Tian Yi Gui Ren** (from Day/Year stem): 甲戊庚→丑未, 乙己→子申, 丙丁→亥酉, 壬癸→卯巳, 辛→午寅.
+- **Yi Ma / Tao Hua** (from Day/Year branch triad): 申子辰→寅 / 酉; 寅午戌→申 / 卯; 巳酉丑→亥 / 午; 亥卯未→巳 / 子.
+- **Hour Joy & Wealth God directions:** by hour stem → 8-compass. Use tyme4ts `HeavenStem` direction methods if present.
+
+### 6.2 Twelve Gods (Huang/Hei Dao)
+From tyme4ts (§0.2) for both day and hour; path per GLOSSARY §6.
+
+### 6.3 Directional afflictions
+- **San Sha (D15, `san_sha_basis`):** branch triad → direction: 申子辰→S, 寅午戌→N, 巳酉丑→E, 亥卯未→W.
+  - `day` (default): from the day branch.
+  - `year`: from the year branch (year by Li Chun).
+  - `year_and_day`: both directions are excluded.
+- **Flying-star Five Yellow (D14, `five_yellow_basis`):** given a center star `c`, flying path `[5,6,7,8,9,1,2,3,4]`, the star at path index `j` is `((c − 1 + j) mod 9) + 1`. The Five Yellow palace is `path[j]` where that star = 5; if it is palace 5, there is no directional affliction.
+  - **Annual** center: year by Li Chun, `c = ((10 − (year mod 9)) mod 9) + 1` (check: 2024→3 → W; 2025→2 → NE).
+  - **Monthly** center: month by the 12 *jie* terms (立春 = 寅 month). The 寅-month center is 8 for 子午卯酉 years, 5 for 辰戌丑未 years and 2 for 寅申巳亥 years. Each later month is 1 lower (1 → 9 wraps).
+  - **Daily** center: anchor = the 甲子 day nearest each solstice (ties → the earlier one). From the 冬至 anchor, `c` starts at 1 and rises by 1 per day (9 → 1 wraps) until the 夏至 anchor. From there, `c` starts at 9 and falls by 1 per day.
+  - Modes: `annual` (default) excludes the annual palace; `annual_monthly` excludes annual + monthly; `daily` excludes the daily palace only. Practitioner mode shows every computed Five Yellow, whichever are excluded.
+- **Sui Po (year breaker):** day branch clashes current year branch.
+
+### 6.4 Si Jue / Si Li
+- **Si Jue (四绝):** the local calendar day before 立春, 立夏, 立秋, 立冬.
+- **Si Li (四离):** the local calendar day before 春分, 夏至, 秋分, 冬至.
+
+## 7. Optimal Direction (`src/engine/direction.ts`)
+For a Shi Chen + intent:
+1. Exclude palaces in the San Sha direction(s) and Five Yellow palace(s) selected by config (§6.3), and hour Kong Wang palaces.
+2. Rank remaining outer palaces: (a) the matter palace if Qimen signal is green; (b) door `kai` > `xiu` > `sheng`; (c) tie-break: hour Joy God direction, then palace order `1,8,3,4,9,2,7,6`.
+3. `facing` = winner's direction; `backing` = opposite palace. If no palace qualifies → `null` ("No favourable direction this hour").
+
+## 8. Scrubber Block Colour
+Per Shi Chen: `score = (hour is huang_dao) + (hour branch does not clash natal day branch) + (Qimen signal green for active intent)`. `3` → green, `2` → amber, `0–1` → red. Block edges are TST boundaries converted back to clock time (e.g. Zi `23:14–01:13`).
+
+**Day boundary (D20, app setting `scrubber_day_start`):**
+- `zi_2300` (default): 12 blocks, from Zi (starting 23:00 TST the previous evening) to Hai.
+- `midnight`: 13 segments covering the calendar day: early Zi (00:00–00:59 TST), Chou … Hai, late Zi (23:00–23:59 TST). Both Zi halves are evaluated separately, since the day pillar may differ under `bazi_zi_hour`.
+
+## 9. Smart Date Finder (`src/engine/dateFinder.ts`, runs in a Web Worker)
+For each of the next `N ∈ {30, 60, 90}` days × 12 Shi Chen, at `current_location`.
+
+**Day hard exclusions** (day dropped):
+- Day branch clashes natal day or year branch — unless release-class intent.
+- Officer `po` — unless release-class intent.
+- Si Jue or Si Li day (always).
+
+**Window exclusions:** hour branch clashes natal day branch.
+
+**Day score:**
+- `+30` officer ∈ intent's favoured officers
+- `+25` day stem or branch element ∈ favourable set (§3.3), or day branch is a natal Gui Ren branch (max +25 total)
+- `+10` day is huang_dao; `−10` hei_dao
+- `−15` Sui Po day
+
+**Window score:** `+20` hour is huang_dao AND Qimen signal green (§4.9); `+10` hour branch is a natal Gui Ren branch.
+
+**Total** = day score + best window score. Output top 10 days (ties → earlier date), each with its top 3 windows and the §7 direction per window. A day with no remaining windows is dropped.

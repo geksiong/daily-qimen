@@ -1,0 +1,224 @@
+/**
+ * Qimen chart assembly (DOMAIN §4): Ju → layout → markers → formations, plus per-intent analysis (§4.8–4.9).
+ * Pure: the caller passes the instant.
+ */
+import {
+  BRANCH_INFO, ELEMENT_INFO, PALACE_INFO, QIMEN_DOOR_INFO, SAN_JI_MEN, STEM_INFO,
+  type Branch, type Element, type PalaceNumber, type QimenDeity, type QimenDoor, type QimenStar, type Stem,
+} from "./glossary";
+import { INTENT_INFO, type Intent, type QimenSymbol } from "./intents";
+import { JI_XING_PALACE, XUN_YI, branchOfIndex, horseOf, kongWangOfXun, stemOfIndex, xunOf } from "./lookupTables";
+import { PALACES, earthPlate, hourFacts, type LayoutConfig, type PlateParams, type Placement } from "./qimenCommon";
+import { feiPan } from "./qimenFeiPan";
+import { computeJu, type JuResult } from "./qimenJu";
+import { zhuanPan } from "./qimenZhuanPan";
+import type { SchoolConfig } from "./schoolConfig";
+import { computePillars, pillarFromIndex, type Pillar } from "./tymeAdapter";
+import { ENGINE_VERSION } from "./version";
+
+export type Formation = "fan_yin" | "fu_yin" | "ji_xing" | "men_po" | "kong_wang";
+
+export interface QimenPalace {
+  palace: PalaceNumber;
+  earthStem: Stem;
+  heavenStems: Stem[];
+  stars: QimenStar[];
+  door: QimenDoor | null;
+  deity: QimenDeity | null;
+  kongWang: boolean;
+  yiMa: boolean;
+  /** Door element controls palace element (门迫). */
+  menPo: boolean;
+  /** Heaven stems sitting in their punishment palace (六仪击刑). */
+  jiXing: Stem[];
+}
+
+export interface QimenPlate extends Omit<Placement, "stars" | "heavenStems" | "doors" | "deities"> {
+  dun: PlateParams["dun"];
+  ju: number;
+  layout: LayoutConfig["qimen_layout"];
+  hourPillar: Pillar;
+  xunShou: { hanzi: string; hiddenYi: Stem };
+  kongWang: [Branch, Branch];
+  horse: Branch;
+  horsePalace: PalaceNumber;
+  palaces: Record<PalaceNumber, QimenPalace>;
+}
+
+/** Build the plate from Dun, Ju and hour (no clock, no tyme4ts time lookups). */
+export function buildPlate(params: PlateParams): QimenPlate {
+  const placement = params.config.qimen_layout === "fei_pan" ? feiPan(params) : zhuanPan(params);
+  const earth = earthPlate(params.dun, params.ju);
+  const hourPillar = pillarFromIndex(params.hourIndex);
+  const xun = xunOf(params.hourIndex);
+  const kongWang = kongWangOfXun(xun);
+  const kongPalaces = new Set(kongWang.map((b) => BRANCH_INFO[b].palace));
+  const horse = horseOf(branchOfIndex(params.hourIndex));
+  const horsePalace = BRANCH_INFO[horse].palace;
+
+  const palaces = {} as Record<PalaceNumber, QimenPalace>;
+  for (const p of PALACES) {
+    const door = placement.doors[p];
+    const heavenStems = placement.heavenStems[p];
+    const palaceEl = PALACE_INFO[p].element;
+    palaces[p] = {
+      palace: p,
+      earthStem: earth[p],
+      heavenStems,
+      stars: placement.stars[p],
+      door,
+      deity: placement.deities[p],
+      kongWang: kongPalaces.has(p),
+      yiMa: horsePalace === p,
+      menPo: door !== null && ELEMENT_INFO[QIMEN_DOOR_INFO[door].element].controls === palaceEl,
+      jiXing: heavenStems.filter((s) => JI_XING_PALACE[s] === p),
+    };
+  }
+
+  return {
+    zhiFuStar: placement.zhiFuStar,
+    zhiShiDoor: placement.zhiShiDoor,
+    zhiFuPalace: placement.zhiFuPalace,
+    zhiShiPalace: placement.zhiShiPalace,
+    leadPalace: placement.leadPalace,
+    borrowPalace: placement.borrowPalace,
+    starFuYin: placement.starFuYin,
+    starFanYin: placement.starFanYin,
+    doorFuYin: placement.doorFuYin,
+    doorFanYin: placement.doorFanYin,
+    dun: params.dun,
+    ju: params.ju,
+    layout: params.config.qimen_layout,
+    hourPillar,
+    xunShou: { hanzi: pillarFromIndex(xun * 10).hanzi, hiddenYi: XUN_YI[xun]! },
+    kongWang,
+    horse,
+    horsePalace,
+    palaces,
+  };
+}
+
+// ── Casting from an instant ─────────────────────────────────────────────────
+
+export interface QimenCastInput {
+  epochMs: number;
+  zone: string;
+  longitude: number | null;
+  config: SchoolConfig;
+}
+
+export interface QimenChart {
+  engineVersion: string;
+  epochMs: number;
+  zone: string;
+  config: SchoolConfig;
+  pillars: { year: Pillar; month: Pillar; day: Pillar; hour: Pillar };
+  tstOffsetMinutes: number;
+  ju: JuResult;
+  plate: QimenPlate;
+}
+
+export function castQimen(input: QimenCastInput): QimenChart {
+  const p = computePillars({
+    epochMs: input.epochMs, zone: input.zone, longitude: input.longitude, timeKnown: true, config: input.config,
+  });
+  if (!p.hour) throw new Error("Qimen needs an hour pillar");
+  const ju = computeJu(
+    { epochMs: input.epochMs, zone: input.zone, date: p.dayHourWall, dayIndex: p.day.index },
+    input.config.qimen_ju_method,
+  );
+  const plate = buildPlate({ dun: ju.dun, ju: ju.ju, hourIndex: p.hour.index, config: input.config });
+  return {
+    engineVersion: ENGINE_VERSION,
+    epochMs: input.epochMs,
+    zone: input.zone,
+    config: input.config,
+    pillars: { year: p.year, month: p.month, day: p.day, hour: p.hour },
+    tstOffsetMinutes: p.tstOffsetMinutes,
+    ju,
+    plate,
+  };
+}
+
+// ── Intent analysis (§4.8–4.9) ──────────────────────────────────────────────
+
+export type ZhuKe = "host_advantage" | "guest_advantage" | "host_supports_guest" | "guest_supports_host" | "balanced";
+
+export interface QimenIntentAnalysis {
+  intent: Intent;
+  selfPalace: PalaceNumber;
+  matterPalace: PalaceNumber;
+  secondaryPalaces: PalaceNumber[];
+  zhuKe: ZhuKe;
+  signal: "green" | "red";
+  /** Why the signal is red (empty when green). */
+  reasons: (Formation | "not_san_ji_men" | "no_door")[];
+  formations: Formation[];
+  /** Copy token: first formation by priority, or null. */
+  formation: Formation | null;
+}
+
+function palaceWith(plate: QimenPlate, pred: (p: QimenPalace) => boolean): PalaceNumber | null {
+  return PALACES.find((p) => pred(plate.palaces[p])) ?? null;
+}
+
+function locate(plate: QimenPlate, sym: QimenSymbol): PalaceNumber | null {
+  switch (sym.kind) {
+    case "door": return palaceWith(plate, (p) => p.door === sym.id);
+    case "deity": return palaceWith(plate, (p) => p.deity === sym.id);
+    case "star": return palaceWith(plate, (p) => p.stars.includes(sym.id));
+    case "heaven_stem": return palaceWith(plate, (p) => p.heavenStems.includes(sym.id));
+    case "yi_ma": return plate.horsePalace;
+    case "zhi_shi": return plate.zhiShiPalace;
+    case "hour_stem": {
+      const { targetStem } = hourFacts(plate.hourPillar.index);
+      return palaceWith(plate, (p) => p.heavenStems.includes(targetStem));
+    }
+  }
+}
+
+function zhuKeOf(host: Element, guest: Element): ZhuKe {
+  if (host === guest) return "balanced";
+  if (ELEMENT_INFO[host].controls === guest) return "host_advantage";
+  if (ELEMENT_INFO[guest].controls === host) return "guest_advantage";
+  if (ELEMENT_INFO[host].produces === guest) return "host_supports_guest";
+  return "guest_supports_host";
+}
+
+/**
+ * Yong Shen palaces, Host/Guest and the Qimen green/red signal for an intent.
+ * `dayIndex` is the sixty-cycle index of the querent's day pillar (the chart's day).
+ * VERIFY: V2.5 (green rule).
+ */
+export function analyseIntent(plate: QimenPlate, intent: Intent, dayIndex: number): QimenIntentAnalysis {
+  const info = INTENT_INFO[intent];
+  const dayStem = stemOfIndex(dayIndex);
+  const selfStem = dayStem === "jia" ? XUN_YI[xunOf(dayIndex)]! : dayStem;
+  const selfPalace = palaceWith(plate, (p) => p.heavenStems.includes(selfStem));
+  const matterPalace = locate(plate, info.qimenPrimary);
+  if (selfPalace === null || matterPalace === null) throw new Error(`Cannot locate Yong Shen for ${intent}`);
+  const secondaryPalaces = [...new Set(info.qimenSecondary.map((s) => locate(plate, s)).filter((p): p is PalaceNumber => p !== null))];
+
+  const m = plate.palaces[matterPalace];
+  const guest = m.heavenStems[0];
+  const zhuKe = guest ? zhuKeOf(STEM_INFO[m.earthStem].element, STEM_INFO[guest].element) : "balanced";
+
+  const formations: Formation[] = [];
+  if (plate.starFanYin) formations.push("fan_yin");
+  if (plate.starFuYin) formations.push("fu_yin");
+  if (m.jiXing.length > 0) formations.push("ji_xing");
+  if (m.menPo) formations.push("men_po");
+  if (m.kongWang) formations.push("kong_wang");
+
+  const reasons: QimenIntentAnalysis["reasons"] = [...formations];
+  if (m.door === null) reasons.push("no_door");
+  else if (!SAN_JI_MEN.includes(m.door)) reasons.push("not_san_ji_men");
+
+  return {
+    intent, selfPalace, matterPalace, secondaryPalaces, zhuKe,
+    signal: reasons.length === 0 ? "green" : "red",
+    reasons,
+    formations,
+    formation: formations[0] ?? null,
+  };
+}

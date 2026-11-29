@@ -1,0 +1,92 @@
+/**
+ * Labels for the School Settings panel (UI_UX §3b, DECISIONS.md). One entry per SchoolConfig key.
+ * `status` marks options still under verification (VERIFICATION.md).
+ */
+import type { SchoolConfig } from "@/engine/schoolConfig";
+
+type EnumKey = Exclude<keyof SchoolConfig, "use_true_solar_time" | "bazi_manual_favourable" | "bazi_methodology">;
+
+export interface OptionLabel { label: string; hanzi?: string; status?: "simplified" | "provisional" }
+export interface SettingSpec<K extends EnumKey = EnumKey> {
+  key: K;
+  group: "bazi" | "qimen" | "almanac";
+  label: string;
+  hanzi: string;
+  help: string;
+  options: Record<SchoolConfig[K], OptionLabel>;
+  /** Hide when irrelevant to the current config. */
+  visible?: (c: SchoolConfig) => boolean;
+}
+
+const spec = <K extends EnumKey>(s: SettingSpec<K>) => s;
+
+export const SCHOOL_SETTINGS = [
+  spec({
+    key: "bazi_zi_hour", group: "bazi", label: "Zi hour boundary", hanzi: "子时换日",
+    help: "Whether the day pillar changes at 23:00 or at midnight.",
+    options: { split: { label: "Split: day changes at midnight", hanzi: "早晚子" }, unified: { label: "Unified: day changes at 23:00", hanzi: "子初换日" } },
+  }),
+  spec({
+    key: "bazi_yong_shen_method", group: "bazi", label: "Favourable element method", hanzi: "用神取法",
+    help: "How the favourable elements (用神) are chosen.",
+    options: {
+      strength: { label: "Strength balance", hanzi: "扶抑" },
+      tiao_hou: { label: "Climate adjustment", hanzi: "调候", status: "simplified" },
+      ge_ju: { label: "Structure", hanzi: "格局", status: "simplified" },
+      manual: { label: "Choose manually", hanzi: "自定" },
+    },
+  }),
+  spec({
+    key: "bazi_transformations", group: "bazi", label: "Combinations", hanzi: "合化",
+    help: "Whether combining stems and branches change element in the strength calculation.",
+    options: { display_only: { label: "Show only" }, evaluate: { label: "Evaluate transformations", hanzi: "论化", status: "provisional" } },
+  }),
+  spec({
+    key: "qimen_layout", group: "qimen", label: "Plate layout", hanzi: "盘式",
+    help: "Rotating (转盘) or flying (飞盘) plate.",
+    options: { zhuan_pan: { label: "Rotating", hanzi: "转盘" }, fei_pan: { label: "Flying", hanzi: "飞盘", status: "provisional" } },
+  }),
+  spec({
+    key: "qimen_ju_method", group: "qimen", label: "Ju method", hanzi: "定局",
+    help: "How the solar term and Yuan are matched to a Ju number.",
+    options: { chai_bu: { label: "Split and patch", hanzi: "拆补" }, zhi_run: { label: "Intercalation", hanzi: "置闰", status: "provisional" } },
+  }),
+  spec({
+    key: "qimen_center_borrow", group: "qimen", label: "Center palace", hanzi: "中五寄宫",
+    help: "Which palace stands in for the center (5).",
+    options: { kun_2: { label: "Kun 2", hanzi: "寄坤" }, gen_8: { label: "Gen 8", hanzi: "寄艮" }, by_dun: { label: "By Dun (Yang 8, Yin 2)", hanzi: "阴阳分寄", status: "provisional" } },
+  }),
+  spec({
+    key: "qimen_yin_dun_deities", group: "qimen", label: "Yin Dun deities", hanzi: "阴遁神",
+    help: "The fifth and sixth deities in Yin Dun charts.",
+    options: { bai_hu_xuan_wu: { label: "White Tiger, Black Tortoise", hanzi: "白虎 玄武" }, gou_chen_zhu_que: { label: "Hook, Phoenix", hanzi: "勾陈 朱雀" } },
+    visible: (c) => c.qimen_layout === "zhuan_pan",
+  }),
+  spec({
+    key: "qimen_fei_pan_direction", group: "qimen", label: "Flying direction", hanzi: "飞布方向",
+    help: "Whether Yin Dun charts fly backward.",
+    options: { follow_dun: { label: "Follow the Dun", hanzi: "阳顺阴逆", status: "provisional" }, always_forward: { label: "Always forward", hanzi: "皆顺", status: "provisional" } },
+    visible: (c) => c.qimen_layout === "fei_pan",
+  }),
+  spec({
+    key: "tong_shu_day_signal", group: "almanac", label: "Day signal", hanzi: "择日依据",
+    help: "What makes a day green or red in the almanac.",
+    options: { officer_verse: { label: "Day officer", hanzi: "建除" }, twelve_god: { label: "Yellow/Black Path", hanzi: "黄黑道" }, both: { label: "Both", hanzi: "兼取" } },
+  }),
+  spec({
+    key: "five_yellow_basis", group: "almanac", label: "Five Yellow", hanzi: "五黄",
+    help: "Which Five Yellow directions to avoid.",
+    options: { annual: { label: "Annual", hanzi: "年" }, annual_monthly: { label: "Annual + monthly", hanzi: "年月" }, daily: { label: "Daily", hanzi: "日" } },
+  }),
+  spec({
+    key: "san_sha_basis", group: "almanac", label: "Three Killings", hanzi: "三煞",
+    help: "Which Three Killings directions to avoid.",
+    options: { day: { label: "Day", hanzi: "日" }, year: { label: "Year", hanzi: "年" }, year_and_day: { label: "Year and day", hanzi: "年日" } },
+  }),
+] as const;
+
+export const GROUPS = [
+  { id: "bazi", hanzi: "八字", english: "BaZi" },
+  { id: "qimen", hanzi: "奇门", english: "Qimen" },
+  { id: "almanac", hanzi: "通书", english: "Almanac" },
+] as const;

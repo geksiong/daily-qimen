@@ -1,0 +1,145 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import type { ReactNode } from "react";
+import { UI_LABELS } from "@/engine/glossary";
+import { useData } from "./DataProvider";
+import { usePreferences } from "./PreferencesProvider";
+import { Seal } from "./ui/Seal";
+import { Zh } from "./ui/Zh";
+
+const NAV = [
+  { href: "/", label: UI_LABELS.nav_today },
+  { href: "/bazi/", label: UI_LABELS.nav_bazi },
+  { href: "/qimen/", label: UI_LABELS.nav_qimen },
+  { href: "/date-finder/", label: UI_LABELS.nav_dates },
+  { href: "/journal/", label: UI_LABELS.nav_journal },
+] as const;
+
+const SETTINGS = { href: "/settings/", label: UI_LABELS.nav_settings };
+
+function isActive(pathname: string, href: string): boolean {
+  const p = pathname.endsWith("/") ? pathname : `${pathname}/`;
+  return href === "/" ? p === "/" : p.startsWith(href);
+}
+
+function ModeToggle() {
+  const { mode, setMode } = usePreferences();
+  const opt = (m: "advisor" | "practitioner", en: string, zh: string) => (
+    <button
+      type="button"
+      onClick={() => setMode(m)}
+      aria-pressed={mode === m}
+      aria-label={`${en} mode`}
+      title={`${en} mode`}
+      className={`whitespace-nowrap px-3 py-1 text-xs transition-colors ${mode === m ? "bg-ink text-paper" : "text-ink-soft hover:text-ink"}`}
+    >
+      <span className="hidden sm:inline">{en} </span>
+      <Zh className="sm:ml-0.5 sm:opacity-80">{zh}</Zh>
+    </button>
+  );
+  return (
+    <div role="group" aria-label="Display mode" className="flex overflow-hidden rounded-[var(--radius-card)] border border-hairline">
+      {opt("advisor", "Advisor", "简")}
+      {opt("practitioner", "Practitioner", "详")}
+    </div>
+  );
+}
+
+function ProfileSwitcher() {
+  const { profiles, activeProfile, setActiveProfileId } = useData();
+  if (profiles.length < 2 || !activeProfile) return null;
+  return (
+    <select
+      aria-label="Active profile"
+      value={activeProfile.id}
+      onChange={(e) => setActiveProfileId(e.target.value)}
+      className="max-w-36 truncate rounded-[var(--radius-card)] border border-hairline bg-paper-raised px-2 py-1 text-xs"
+    >
+      {profiles.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
+    </select>
+  );
+}
+
+export function AppShell({ children }: { children: ReactNode }) {
+  const pathname = usePathname();
+
+  return (
+    <div className="min-h-dvh lg:grid lg:grid-cols-[13rem_1fr]">
+      {/* Sidebar ≥1024px */}
+      <aside className="hidden border-r border-hairline lg:flex lg:flex-col lg:gap-10 lg:px-6 lg:py-8">
+        <Link href="/" className="flex items-center gap-3" aria-label="Daily Qimen, home">
+          <Seal text="奇" label="Daily Qimen" size="md" />
+          <span className="leading-tight">
+            <span className="block text-sm font-semibold tracking-wide">Daily Qimen</span>
+            <Zh className="block text-xs tracking-[0.2em] text-ink-soft">每日奇门</Zh>
+          </span>
+        </Link>
+        <nav aria-label="Main" className="flex flex-col gap-1">
+          {[...NAV, SETTINGS].map(({ href, label }) => {
+            const active = isActive(pathname, href);
+            return (
+              <Link
+                key={href}
+                href={href}
+                aria-current={active ? "page" : undefined}
+                className={`group flex items-baseline gap-3 border-l-2 py-2 pl-3 transition-colors ${
+                  active ? "border-cinnabar text-ink" : "border-transparent text-ink-soft hover:text-ink"
+                }`}
+              >
+                <Zh serif className="text-lg">{label.hanzi}</Zh>
+                <span className="text-sm">{label.english}</span>
+              </Link>
+            );
+          })}
+        </nav>
+      </aside>
+
+      <div className="flex min-h-dvh flex-col">
+        <header className="flex items-center justify-between gap-4 border-b border-hairline px-4 py-3 lg:px-10">
+          <Link href="/" className="flex items-center gap-2 lg:hidden" aria-label="Daily Qimen, home">
+            <Seal text="奇" label="Daily Qimen" size="sm" />
+            <span className="text-sm font-semibold">Daily Qimen</span>
+          </Link>
+          <span className="hidden lg:block" />
+          <div className="flex items-center gap-3">
+            <ProfileSwitcher />
+            <ModeToggle />
+            <Link href={SETTINGS.href} className="whitespace-nowrap text-ink-soft hover:text-ink lg:hidden" aria-label="Settings">
+              <Zh>{SETTINGS.label.hanzi}</Zh>
+            </Link>
+          </div>
+        </header>
+
+        <main className="flex-1 px-4 pb-28 pt-8 lg:px-10 lg:pb-16">{children}</main>
+
+        <footer className="hidden px-10 pb-8 text-xs text-ink-faint lg:block">
+          For reflection and entertainment. Not medical, legal or financial advice.
+        </footer>
+      </div>
+
+      {/* Bottom tab bar <1024px */}
+      <nav
+        aria-label="Main"
+        className="fixed inset-x-0 bottom-0 z-10 grid grid-cols-5 border-t border-hairline bg-paper/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden"
+      >
+        {NAV.map(({ href, label }) => {
+          const active = isActive(pathname, href);
+          return (
+            <Link
+              key={href}
+              href={href}
+              aria-current={active ? "page" : undefined}
+              className={`relative flex flex-col items-center gap-0.5 py-2.5 ${active ? "text-ink" : "text-ink-faint"}`}
+            >
+              {active && <span aria-hidden className="absolute top-0 h-0.5 w-8 bg-cinnabar" />}
+              <Zh serif className="text-base leading-none">{label.hanzi}</Zh>
+              <span className="text-[0.65rem]">{label.english}</span>
+            </Link>
+          );
+        })}
+      </nav>
+    </div>
+  );
+}

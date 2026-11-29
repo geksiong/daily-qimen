@@ -1,0 +1,53 @@
+# Future Verification Register
+
+Items that are **specified well enough to build** but have **not yet been verified** against an independent source or a practitioner. The build can proceed; all of these must reach `verified` (or be consciously accepted) before a public release.
+
+In code, mark every value or rule that depends on an open item with `// VERIFY: Vn.m`, so `grep -rn "VERIFY:" src/` lists exactly what is affected.
+
+Status: `open` · `in_progress` · `verified` · `accepted` (owner keeps the rule knowingly, unverified).
+
+## V1. Golden test vectors (`TEST_VECTORS.md`)
+| id | Item | How to verify | Status |
+|---|---|---|---|
+| V1.1 | Fill all BaZi rows B01–B20 (pillars, Da Yun start age, hidden stems, Ten Gods) | Cross-check with ≥1 trusted BaZi app; ≥2 for the boundary cases (B02–B14) | open |
+| V1.2 | Fill all Qimen rows Q01–Q19, for each layout, Ju method and borrowing option | Cross-check with Qimen software that supports the same config | open |
+| V1.3 | Fill almanac rows A01–A04 and flying-star rows F01–F04 | Printed Tong Shu or a trusted almanac app | open |
+| V1.4 | Confirm memory-sourced values already written in the docs: T0.1–T0.3, B01 pillars, 2024/2025 Five Yellow (W / NE), monthly-star mnemonic (8/5/2) | Any trusted reference. *2026-11-29: all agree with tyme4ts (T0.2's date was wrong in my notes: 2024's term list starts with 冬至 2023-12-22; Dec 2024's is `fromName(2025,…)`). Still needs one non-library reference.* | in_progress |
+
+## V2. Practitioner review of mappings and thresholds
+| id | Item | Spec | Status |
+|---|---|---|---|
+| V2.1 | Intent table: favoured officers and Qimen primary/secondary symbols for all 9 intents | DOMAIN §5.1 | open |
+| V2.2 | Day Master strength weights (stem 1.0; hidden 1.0/0.5/0.3; month ×2) and thresholds (strong > 0.50, weak < 0.35, special < 0.15 or > 0.80) | DOMAIN §3.2–3.3.1 | open |
+| V2.3 | Strength-method primary Yong Shen rules (strong → officer/wealth; weak → companion/resource) | DOMAIN §3.3.1 | open |
+| V2.4 | BaZi red/green signal rule (clash on day/year branch; punishment/harm + unfavourable stem) | DOMAIN §5.2 | open |
+| V2.5 | Qimen green rule (San Ji Men, not void, no Men Po, no Ji Xing, no Fu/Fan Yin) | DOMAIN §4.9 | open |
+| V2.6 | Date finder weights (+30 / +25 / ±10 / −15 / +20 / +10) | DOMAIN §9 | open |
+| V2.7 | Direction ranking (matter palace > Kai > Xiu > Sheng > Joy God) | DOMAIN §7 | open |
+| V2.8 | Officer base signals (the 建满平收黑 verse) and the intent overrides for 破 / 闭 | DOMAIN §5.2, GLOSSARY §5 | open |
+
+## V3. Provisional or simplified algorithms (added as configurable alternatives)
+| id | Item | What is uncertain | Spec | Status |
+|---|---|---|---|---|
+| V3.1 | Fei Pan | Whether Yin Dun stars and deities fly backward (`follow_dun`) or forward; the empty door slot; the 9-deity sequences; Fu/Fan Yin criteria | DOMAIN §4.6 | open |
+| V3.2 | Zhi Run | The anchor rule (≤ 9 days 超神, else 接气), using local dates, and the 13th block as 闰. *2026-11-29: output follows the classical rhythm (超神 grows ~3 days per half-year; 闰 at 芒种 2022, 大雪 2024, 大雪 2027, 大雪 2030), but the specific 闰 dates still need a reference almanac* | DOMAIN §4.2.2 | in_progress |
+| V3.3 | Daily flying star *(matches tyme4ts over 730 days)* | The 甲子-nearest-solstice anchor and tie-break, and whether daily placement should fly backward in the Yin half-year | DOMAIN §6.3 | open |
+| V3.4 | Tiao Hou | A seasonal simplification of 穷通宝鉴; the full 10 × 12 table is a future upgrade | DOMAIN §3.3.2 | open |
+| V3.5 | Ge Ju | The structure-selection rule and the favourable-group table | DOMAIN §3.3.3 | open |
+| V3.6 | Transformations (`evaluate`) | The adjacency, month-support and clash-breaks conditions; precedence; DM never transforms | DOMAIN §3.4 | open |
+| V3.7 | Center borrowing `by_dun` | Whether Yang→8 / Yin→2 matches your preferred lineage | DOMAIN §4.5 | open |
+| V3.8 | Monthly Five Yellow *(matches tyme4ts over 45 years)* | The 寅-month center mnemonic (子午卯酉 → 8, 辰戌丑未 → 5, 寅申巳亥 → 2) | DOMAIN §6.3 | open |
+
+## V5. Chinese language review
+| id | Item | How to verify | Status |
+|---|---|---|---|
+| V5.1 | The banner seal phrases (UI_UX §2.1) are natural and carry the intended tone, e.g. that 按兵不动 and 以守为攻 don't read as too military for the audience. Also: 4-character seals use traditional order (right column first: 天时地利 shows as 地天/利时); confirm this reads naturally, or switch to row order | A fluent native reader, using the `/design/` page | open |
+| V5.2 | GLOSSARY hanzi, tone-marked pinyin and one-line meanings for every term | A fluent reader with metaphysics vocabulary | open |
+| V5.3 | UI labels (GLOSSARY §15), especially 误 for "inaccurate" and 半 for "partial" | A fluent native reader | open |
+| V5.4 | Lunar date format in the header (e.g. 丙午年 十月初九; day 20 must read 二十, not 廿十) | Compare with a printed almanac | open |
+
+## V4. Library assumptions (resolve in build step 0)
+| id | Item | Spec | Status |
+|---|---|---|---|
+| V4.1 | tyme4ts solar-term instants are in UTC+8 | DOMAIN §0, §1.3 | verified (2024 立春 = 16:27:07) |
+| V4.2 | Which tyme4ts classes expose officers, Twelve Gods, Ten Gods, hidden stems, Kong Wang and directions | DOMAIN §0 | verified (all built in; Zi-hour provider mapping corrected) |
