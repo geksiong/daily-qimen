@@ -38,6 +38,8 @@
   │   ├── qimen/page.tsx           # Intent-Driven Qimen Dunjia Caster
   │   ├── date-finder/page.tsx     # Personalized 30-90 Day Smart Date Finder
   │   ├── journal/page.tsx         # Outcome Journal & .sqlite Backup/Restore
+  │   ├── learn/page.tsx           # Learn index
+  │   ├── learn/[topic]/page.tsx   # Topic pages (generateStaticParams, dynamicParams = false)
   │   └── settings/page.tsx        # School settings per profile + display settings (UI §3b)
   ├── engine/                      # Pure TS, no React/DOM imports
   │   ├── version.ts               # ENGINE_VERSION (bump on any output change)
@@ -70,6 +72,7 @@
   │   ├── repo.ts                  # Queries over any sql.js Database (tested in Node)
   │   └── migrations.ts            # Ordered migrations (DATA_MODEL.md)
   ├── content/                     # bannerCopy.ts (UI §2 copy), schoolOptions.ts (settings labels)
+  │   └── learn/                   # topics.ts, glossaryIndex.ts (+ tests)
   ├── lib/                         # cities.ts (search), format.ts (time ranges, tokens)
   └── components/
       ├── AppShell.tsx, DataProvider.tsx, PreferencesProvider.tsx, ServiceWorker.tsx
@@ -81,4 +84,5 @@
       ├── settings/                # Profiles, school settings, display, about
       ├── Onboarding.tsx, ProfileForm.tsx, CitySearch.tsx, LocationPicker.tsx
       ├── CopyForAI.tsx            # Clipboard prompt + JSON preview dialog
+      ├── learn/                   # TopicPage, LearnBody, topics/*, FiveElementsDiagram, SolarTermTable, GlossaryBrowser
       └── ui/                      # Term, Seal, Zh, PageHeader, form primitives

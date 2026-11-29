@@ -13,6 +13,20 @@ export const SOLAR_TERM_NAMES = [
   "夏至", "小暑", "大暑", "立秋", "处暑", "白露", "秋分", "寒露", "霜降", "立冬", "小雪", "大雪",
 ] as const;
 
+/** Conventional English names, same order as SOLAR_TERM_NAMES. */
+export const SOLAR_TERM_ENGLISH = [
+  "Winter Solstice", "Minor Cold", "Major Cold", "Start of Spring", "Rain Water", "Awakening of Insects",
+  "Spring Equinox", "Clear and Bright", "Grain Rain", "Start of Summer", "Grain Buds", "Grain in Ear",
+  "Summer Solstice", "Minor Heat", "Major Heat", "Start of Autumn", "End of Heat", "White Dew",
+  "Autumn Equinox", "Cold Dew", "Frost's Descent", "Start of Winter", "Minor Snow", "Major Snow",
+] as const;
+
+/** Pinyin for the solar terms, same order. */
+export const SOLAR_TERM_PINYIN = [
+  "Dōngzhì", "Xiǎohán", "Dàhán", "Lìchūn", "Yǔshuǐ", "Jīngzhé", "Chūnfēn", "Qīngmíng", "Gǔyǔ", "Lìxià", "Xiǎomǎn", "Mángzhòng",
+  "Xiàzhì", "Xiǎoshǔ", "Dàshǔ", "Lìqiū", "Chǔshǔ", "Báilù", "Qiūfēn", "Hánlù", "Shuāngjiàng", "Lìdōng", "Xiǎoxuě", "Dàxuě",
+] as const;
+
 export const dunOfTermIndex = (i: number): Dun => (i < 12 ? "yang" : "yin");
 
 /** Ju numbers [upper, middle, lower] per solar term (DOMAIN §4.3). */

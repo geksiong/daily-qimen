@@ -54,27 +54,27 @@ export function transitRelation(dm: Stem, transit: Stem): { relation: TransitRel
 
 // ── Interaction tables (DOMAIN §3.4) ────────────────────────────────────────
 
-const STEM_COMBOS: readonly [Stem, Stem, Element][] = [
+export const STEM_COMBOS: readonly [Stem, Stem, Element][] = [
   ["jia", "ji", "earth"], ["yi", "geng", "metal"], ["bing", "xin", "water"], ["ding", "ren", "wood"], ["wu", "gui", "fire"],
 ];
-const STEM_CLASHES: readonly [Stem, Stem][] = [["jia", "geng"], ["yi", "xin"], ["bing", "ren"], ["ding", "gui"]];
-const SIX_COMBOS: readonly [Branch, Branch, Element][] = [
+export const STEM_CLASHES: readonly [Stem, Stem][] = [["jia", "geng"], ["yi", "xin"], ["bing", "ren"], ["ding", "gui"]];
+export const SIX_COMBOS: readonly [Branch, Branch, Element][] = [
   ["zi", "chou", "earth"], ["yin", "hai", "wood"], ["mao", "xu", "fire"], ["chen", "you", "metal"], ["si", "shen", "water"], ["wu_branch", "wei", "fire"],
 ];
-const THREE_HARMONY: readonly [Branch, Branch, Branch, Element][] = [
+export const THREE_HARMONY: readonly [Branch, Branch, Branch, Element][] = [
   ["shen", "zi", "chen", "water"], ["hai", "mao", "wei", "wood"], ["yin", "wu_branch", "xu", "fire"], ["si", "you", "chou", "metal"],
 ];
-const DIRECTIONAL: readonly [Branch, Branch, Branch, Element][] = [
+export const DIRECTIONAL: readonly [Branch, Branch, Branch, Element][] = [
   ["yin", "mao", "chen", "wood"], ["si", "wu_branch", "wei", "fire"], ["shen", "you", "xu", "metal"], ["hai", "zi", "chou", "water"],
 ];
-const SIX_CLASHES: readonly [Branch, Branch][] = [["zi", "wu_branch"], ["chou", "wei"], ["yin", "shen"], ["mao", "you"], ["chen", "xu"], ["si", "hai"]];
-const SIX_HARMS: readonly [Branch, Branch][] = [["zi", "wei"], ["chou", "wu_branch"], ["yin", "si"], ["mao", "chen"], ["shen", "hai"], ["you", "xu"]];
-const PUNISH_GROUPS: readonly { members: Branch[]; kind: PunishmentKind }[] = [
+export const SIX_CLASHES: readonly [Branch, Branch][] = [["zi", "wu_branch"], ["chou", "wei"], ["yin", "shen"], ["mao", "you"], ["chen", "xu"], ["si", "hai"]];
+export const SIX_HARMS: readonly [Branch, Branch][] = [["zi", "wei"], ["chou", "wu_branch"], ["yin", "si"], ["mao", "chen"], ["shen", "hai"], ["you", "xu"]];
+export const PUNISH_GROUPS: readonly { members: Branch[]; kind: PunishmentKind }[] = [
   { members: ["yin", "si", "shen"], kind: "ungrateful" },
   { members: ["chou", "xu", "wei"], kind: "bullying" },
   { members: ["zi", "mao"], kind: "uncivil" },
 ];
-const SELF_PUNISH: readonly Branch[] = ["chen", "wu_branch", "you", "hai"];
+export const SELF_PUNISH: readonly Branch[] = ["chen", "wu_branch", "you", "hai"];
 
 export type PunishmentKind = "ungrateful" | "bullying" | "uncivil" | "self";
 export type InteractionType =

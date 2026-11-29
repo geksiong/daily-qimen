@@ -48,7 +48,7 @@ export function CompassRing({ plate, facing, excluded, excludedLabels }: {
                 fill={isFacing ? "var(--ok-fg)" : isExcluded ? "var(--bad-fg)" : "var(--ink)"}>
                 {PALACE_INFO[p].direction}
               </text>
-              <text x={lx} y={ly + 12} textAnchor="middle" fontSize="11" lang="zh-Hans" fill="var(--ink-soft)" style={{ fontFamily: "var(--font-zh)" }}>
+              <text x={lx} y={ly + 12} textAnchor="middle" fontSize="11" lang="zh-Hans" fill="var(--ink-soft)" className="font-zh">
                 {isExcluded && excludedLabels[p] ? excludedLabels[p] : PALACE_INFO[p].directionHanzi}
               </text>
               <text x={tx} y={ty + 6} textAnchor="middle" fontSize="18" fill="var(--ink-faint)">{PALACE_INFO[p].trigramGlyph}</text>

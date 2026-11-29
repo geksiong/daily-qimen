@@ -32,6 +32,7 @@ Config keys live in the profile's `school_config_json` (DOMAIN §2.1) unless mar
 | D21 | Fei Pan flight direction | `follow_dun` | `follow_dun`, `always_forward` | `qimen_fei_pan_direction` | Engine §4.6 | configurable |
 | D22 | Visual direction | Modern minimalist Chinese (新中式极简): paper, ink, single cinnabar accent | — | — | UI §0 | confirmed |
 | D23 | Bilingual display | English-first. Chinese terms always shown for core concepts; English always present | `chinese_labels`: `with_pinyin`, `hanzi_only` | *app setting* `chinese_labels` | UI §0.6 | configurable |
+| D25 | Learner reference | In-app Learn section; tables generated from engine data; pinyin always shown | Separate docs site | — | UI §3c | default |
 | D24 | Fonts | Noto Serif SC (display hanzi), Noto Sans SC (CJK body), Inter (Latin), self-hosted | — | — | UI §0.4 | default |
 
 Methods that are simplified or provisional are tracked in `VERIFICATION.md`.

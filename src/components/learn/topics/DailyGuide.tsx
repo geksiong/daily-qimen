@@ -1,0 +1,93 @@
+import { bannerCopy } from "@/content/bannerCopy";
+import { resolveBanner, type Signal } from "@/engine/conflictResolver";
+import { SCORES } from "@/engine/dateFinder";
+import { Seal } from "../../ui/Seal";
+import { Zh } from "../../ui/Zh";
+import { LearnSection, Note, RefTable } from "../primitives";
+
+const SIGNALS: Signal[] = ["green", "red"];
+const Dot = ({ s }: { s: Signal }) => <span className={`rounded-full px-2 py-0.5 text-xs ${s === "green" ? "st-green" : "st-red"}`}>{s === "green" ? "✓ green" : "✕ red"}</span>;
+
+export function DailyGuide() {
+  const rows = SIGNALS.flatMap((t) => SIGNALS.flatMap((b) => SIGNALS.map((q) => ({ t, b, q }))));
+  return (
+    <>
+      <LearnSection id="signals" title="Three signals" hanzi="三层" pinyin="Sān céng">
+        <p>The Today page asks three separate questions and gives each a green or red answer:</p>
+        <RefTable head={["Layer", "Question", "Red when…"]}>
+          <tr><td><Zh>通书</Zh> Almanac</td><td>Is the day itself good for this kind of task?</td><td className="text-ink-soft">The Day Officer is in the verse&rsquo;s &ldquo;avoid&rdquo; set and not favoured by your intent, or it is a Four Extinction or Four Separation day.</td></tr>
+          <tr><td><Zh>八字</Zh> Personal</td><td>Does today clash with <em>your</em> chart?</td><td className="text-ink-soft">Today&rsquo;s branch clashes your day or year branch, or punishes/harms your day branch while today&rsquo;s stem is an unfavourable element.</td></tr>
+          <tr><td><Zh>奇门</Zh> Tactical</td><td>Is this two-hour window open for your intent?</td><td className="text-ink-soft">The matter palace lacks a lucky door, or has Void, Door Oppression or Punishment Strike, or the chart is in Stagnation or Reversal.</td></tr>
+        </RefTable>
+        <p>
+          Priority runs <strong>personal &gt; almanac &gt; tactical</strong>. A good almanac day cannot override a personal clash, and a good hour
+          can only shelter a bad day, not redeem it.
+        </p>
+      </LearnSection>
+
+      <LearnSection id="banner" title="The eight banner states" hanzi="八态" pinyin="Bā tài">
+        <p>Every combination of the three signals maps to one banner, each with its own four-character seal:</p>
+        <RefTable head={["Almanac", "Personal", "Qimen", "Banner", "Seal"]}>
+          {rows.map(({ t, b, q }) => {
+            const state = resolveBanner({ tongShu: t, bazi: b, qimen: q, intent: "general", officer: "cheng", isFixedDeadline: false }).state;
+            const c = bannerCopy(state);
+            return (
+              <tr key={`${t}${b}${q}`}>
+                <td><Dot s={t} /></td><td><Dot s={b} /></td><td><Dot s={q} /></td>
+                <td>{c.advisor.title.split(" · ")[0]}</td>
+                <td className="flex items-center gap-2"><Seal text={c.seal} label={c.sealGloss} size="sm" /><Zh>{c.seal}</Zh> <span className="text-xs text-ink-soft">{c.sealGloss}</span></td>
+              </tr>
+            );
+          })}
+        </RefTable>
+        <p>
+          Two cases sit outside the table. If your intent is about <strong>releasing or ending</strong> something (medical, declutter, terminate)
+          and the officer is Remove (除) or Destruction (破), the banner becomes <em>Constructive Release</em> (<Zh>除旧布新</Zh>). Ticking
+          <strong> &ldquo;I have a fixed deadline today&rdquo;</strong> on a Personal Veto or Hard Stop day adds advice for meetings you cannot move.
+        </p>
+      </LearnSection>
+
+      <LearnSection id="timeline" title="The two-hour timeline" hanzi="十二时辰" pinyin="Shí'èr Shíchen">
+        <p>Each block on the Today timeline scores one point for each of these:</p>
+        <ul className="ml-5 list-disc space-y-1 max-w-prose">
+          <li>The hour is a Yellow Path (黄道) hour.</li>
+          <li>The hour&rsquo;s branch does not clash your day branch.</li>
+          <li>The Qimen signal for your intent is green.</li>
+        </ul>
+        <p>Three points is ✓, two is ~, and one or none is ✕. Block edges follow True Solar Time, which is why they rarely fall on the hour.</p>
+      </LearnSection>
+
+      <LearnSection id="direction" title="Choosing a direction" hanzi="方位" pinyin="Fāngwèi">
+        <ol className="ml-5 list-decimal space-y-1 max-w-prose">
+          <li>Rule out the Three Killings and Five Yellow directions, and any palace in Void.</li>
+          <li>If the matter palace is favourable and still allowed, face it.</li>
+          <li>Otherwise face the first allowed palace holding Open, then Rest, then Life Door, using the hour&rsquo;s Joy God direction to break ties.</li>
+          <li>&ldquo;Back to&rdquo; is simply the opposite direction. If nothing qualifies, the app says so rather than guess.</li>
+        </ol>
+      </LearnSection>
+
+      <LearnSection id="date-finder" title="How dates are scored" hanzi="择日" pinyin="Zé rì">
+        <p>Days that clash your chart, Destruction days (unless you are releasing something), and Four Extinction or Four Separation days are removed first. The rest are scored:</p>
+        <RefTable head={["Factor", "Points"]}>
+          <tr><td>Day Officer suits your intent</td><td className="tabular-nums">+{SCORES.officerMatch}</td></tr>
+          <tr><td>Day carries a favourable element or your Nobleman (贵人) branch</td><td className="tabular-nums">+{SCORES.favourableOrGuiRen}</td></tr>
+          <tr><td>Yellow Path day / Black Path day</td><td className="tabular-nums">+{SCORES.huangDaoDay} / {SCORES.heiDaoDay}</td></tr>
+          <tr><td>Year Breaker day</td><td className="tabular-nums">{SCORES.suiPo}</td></tr>
+          <tr><td>Best window: Yellow Path hour with a green Qimen signal</td><td className="tabular-nums">+{SCORES.windowHuangDaoAndQimen}</td></tr>
+          <tr><td>Best window: hour branch is your Nobleman</td><td className="tabular-nums">+{SCORES.windowGuiRen}</td></tr>
+        </RefTable>
+      </LearnSection>
+
+      <LearnSection id="limits" title="What is simplified" hanzi="说明" pinyin="Shuōmíng">
+        <Note kind="simplified">
+          <p>
+            The rules on this page are explicit, so you can disagree with them. The weights, intent mappings and favourable rules are reasonable
+            defaults awaiting review by experienced practitioners. Several methods (Fei Pan, intercalation, the simplified Yong Shen methods)
+            are marked provisional in Settings.
+          </p>
+          <p>Use the journal to record how readings turned out. Over time it will show which banners and intents have held up for you.</p>
+        </Note>
+      </LearnSection>
+    </>
+  );
+}

@@ -307,3 +307,11 @@ export function dayTaboos(year: number, month: number, day: number): { recommend
   const d = SolarDay.fromYmd(year, month, day).getSixtyCycleDay();
   return { recommends: d.getRecommends().map((t) => t.getName()), avoids: d.getAvoids().map((t) => t.getName()) };
 }
+
+/** The 24 solar terms that start within Gregorian `year`, in time order. */
+export function solarTermsInYear(year: number): SolarTermInfo[] {
+  const out: SolarTermInfo[] = [];
+  let t = SolarTerm.fromName(year, "小寒"); // first term of each Gregorian year (early January)
+  for (let i = 0; i < 24; i++, t = t.next(1)) out.push(termInfo(t));
+  return out;
+}

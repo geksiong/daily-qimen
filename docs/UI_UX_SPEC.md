@@ -141,6 +141,15 @@ An intent picker (default `general`, remembered per profile) sits above the bann
 - "Reset to defaults" and "Copy settings to all profiles" buttons. New profiles start from `settings.default_school_config`.
 - Every chart header shows a compact config chip (e.g. `转盘 · 拆补 · 寄坤`). Tapping it opens this panel.
 
+## 3c. Learn (`/learn/`, `/learn/<topic>/`)
+- Index of topic cards in reading order (`src/content/learn/topics.ts`). Topic pages are statically generated (`generateStaticParams`, `dynamicParams = false`).
+- Each topic page has a breadcrumb, title in hanzi + pinyin + English, an "On this page" list (sticky on wide screens), anchored sections, and previous/next links.
+- Terms in tables use ruby pinyin above the hanzi, whatever the display mode, because learners need it.
+- Notes are typed `note`, `simplified` or `provisional`. The last two use the amber status colour and point to items in VERIFICATION.md.
+- Tables have a 34rem minimum width: on desktop they wrap, and on phones they scroll sideways inside their own frame.
+- Glossary search folds tones and spacing ("kaimen" = "kāi mén" = 开门) and also matches English and meanings.
+- Navigation: 学习 Learn sits in the desktop sidebar between Journal and Settings; on mobile it is a 学 link in the header beside 设置.
+
 ## 4. Copy-for-AI Clipboard Template (`src/engine/aiExporter.ts`)
 Clicking **Export AI** copies this exact Markdown + JSON bundle to `navigator.clipboard`:
 

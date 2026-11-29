@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import type { ReactNode } from "react";
 import { getSetting, setSetting } from "@/db/repo";
 import { useData } from "../DataProvider";
@@ -38,6 +39,7 @@ export function SettingsView() {
       </Section>
 
       <Section hanzi="流派" english="School settings">
+        <p className="text-sm text-ink-soft">Not sure what these mean? Each option is explained in <Link href="/learn/" className="underline underline-offset-2">Learn</Link>.</p>
         {activeProfile ? <SchoolSettings profile={activeProfile} /> : <p className="text-sm text-ink-soft">Create a profile first.</p>}
       </Section>
 
@@ -59,7 +61,7 @@ export function SettingsView() {
           <p>For reflection and entertainment. Not medical, legal or financial advice. Everything is calculated and stored on this device.</p>
           <p>
             Storage: {client?.persistent ? "saved in this browser" : "not available in this browser window; data will be lost when it closes"}.
-            Back up from the <a href="/journal/" className="underline underline-offset-2">Journal</a>.
+            Back up from the <Link href="/journal/" className="underline underline-offset-2">Journal</Link>.
           </p>
           <p>
             Calendar calculations by <a className="underline underline-offset-2" href="https://github.com/6tail/tyme4ts" rel="noreferrer">tyme4ts</a> (MIT).

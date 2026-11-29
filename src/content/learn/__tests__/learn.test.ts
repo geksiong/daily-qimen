@@ -1,0 +1,77 @@
+import { readFileSync, readdirSync } from "node:fs";
+import { join } from "node:path";
+import { describe, expect, it } from "vitest";
+import { LEARN_SLUGS } from "@/components/learn/LearnBody";
+import { buildPlate } from "@/engine/qimenEngine";
+import { DEFAULT_SCHOOL_CONFIG } from "@/engine/schoolConfig";
+import { solarTermsInYear } from "@/engine/tymeAdapter";
+import { GLOSSARY, foldPinyin, searchGlossary } from "../glossaryIndex";
+import { TOPICS, topicBySlug } from "../topics";
+
+describe("Learn topics", () => {
+  it("every topic has a body and every body has a topic", () => {
+    expect([...LEARN_SLUGS].sort()).toEqual(TOPICS.map((t) => t.slug).sort());
+  });
+  it("section ids are unique within each topic", () => {
+    for (const t of TOPICS) expect(new Set(t.sections.map((s) => s.id)).size).toBe(t.sections.length);
+  });
+  it("every section listed in a topic exists as a LearnSection id in its component", () => {
+    const dir = "src/components/learn/topics";
+    const files: Record<string, string> = { foundations: "Foundations", calendar: "Calendar", bazi: "Bazi", "tong-shu": "TongShu", qimen: "Qimen", "daily-guide": "DailyGuide" };
+    for (const [slug, file] of Object.entries(files)) {
+      const src = readFileSync(join(dir, `${file}.tsx`), "utf8");
+      for (const s of topicBySlug(slug)!.sections) expect(src, `${slug}#${s.id}`).toContain(`id="${s.id}"`);
+    }
+  });
+  it("every cross-link ../<topic>/#<section> points at a real section", () => {
+    const sources = [
+      ...readdirSync("src/components/learn/topics").map((f) => readFileSync(join("src/components/learn/topics", f), "utf8")),
+      readFileSync("src/content/learn/glossaryIndex.ts", "utf8"),
+      readFileSync("src/components/today/TodayBanner.tsx", "utf8"),
+      readFileSync("src/components/qimen/QimenView.tsx", "utf8"),
+      readFileSync("src/components/bazi/BaziView.tsx", "utf8"),
+    ];
+    const links = sources.flatMap((s) => [...s.matchAll(/(?:\.\.|\/learn)\/([a-z-]+)\/#([a-z-]+)/g)].map((m) => [m[1]!, m[2]!] as const));
+    expect(links.length).toBeGreaterThan(10);
+    for (const [slug, id] of links) expect(topicBySlug(slug)?.sections.map((s) => s.id), `${slug}#${id}`).toContain(id);
+  });
+});
+
+describe("glossary search", () => {
+  it("folds tones and spacing", () => {
+    expect(foldPinyin("Kāi Mén")).toBe("kaimen");
+  });
+  it("finds a term by hanzi, toneless pinyin, toned pinyin or English", () => {
+    for (const q of ["开门", "kaimen", "kāi mén", "Open Door"]) expect(searchGlossary(q).some((e) => e.hanzi === "开门"), q).toBe(true);
+  });
+  it("covers the core categories and has unique ids per category", () => {
+    const cats = new Set(GLOSSARY.map((e) => e.category));
+    for (const c of ["Heavenly Stems", "Earthly Branches", "Ten Gods", "Qimen doors", "Solar terms", "Day Officers"]) expect(cats).toContain(c);
+    const keys = GLOSSARY.map((e) => `${e.category}:${e.id}`);
+    expect(new Set(keys).size).toBe(keys.length);
+  });
+});
+
+describe("worked example (Learn → Qimen) matches the engine", () => {
+  const p = buildPlate({ dun: "yang", ju: 1, hourIndex: 1, config: DEFAULT_SCHOOL_CONFIG });
+  it("states the facts the prose claims", () => {
+    expect(p.hourPillar.hanzi).toBe("乙丑");
+    expect([p.zhiFuStar, p.zhiShiDoor, p.leadPalace, p.zhiFuPalace, p.zhiShiPalace]).toEqual(["peng", "xiu", 1, 9, 2]);
+    expect(p.starFanYin).toBe(true);
+    expect(p.palaces[7].door).toBe("sheng");
+    expect([2, 7, 6, 1, 8, 3, 4].map((n) => p.palaces[n as 2].deity)).toEqual(["teng_she", "tai_yin", "liu_he", "bai_hu", "xuan_wu", "jiu_di", "jiu_tian"]);
+    expect(p.palaces[6].kongWang && p.palaces[6].yiMa).toBe(true);
+  });
+});
+
+describe("solar-term table", () => {
+  it("lists 24 terms within the year, in order, starting with 小寒", () => {
+    const t = solarTermsInYear(2026);
+    expect(t).toHaveLength(24);
+    expect(t[0]!.name).toBe("小寒");
+    expect(t.at(-1)!.name).toBe("冬至");
+    for (let i = 1; i < 24; i++) expect(t[i]!.startEpochMs).toBeGreaterThan(t[i - 1]!.startEpochMs);
+    expect(new Date(t[0]!.startEpochMs).getUTCFullYear()).toBe(2026);
+    expect(new Date(t.at(-1)!.startEpochMs).getUTCFullYear()).toBe(2026);
+  });
+});

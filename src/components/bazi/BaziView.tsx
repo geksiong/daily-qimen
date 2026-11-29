@@ -10,7 +10,6 @@ import { pillarFromIndex, type Pillar } from "@/engine/tymeAdapter";
 import { CopyForAI } from "../CopyForAI";
 import { useData } from "../DataProvider";
 import { PageHeader } from "../ui/PageHeader";
-import { Term } from "../ui/Term";
 import { Zh } from "../ui/Zh";
 
 const ORDER: Slot[] = ["hour", "day", "month", "year"]; // traditional right-to-left reading, rendered left-to-right
@@ -219,7 +218,9 @@ export function BaziView() {
           element_weights: y.weights,
           transits: transits.map((it) => ({ type: it.type, members: it.members.map((m) => m.key) })),
         }} />
-        <span className="text-xs text-ink-faint">Ten Gods shown above each stem and beside each hidden stem: <Term id="zheng_guan" /> etc.</span>
+        <span className="text-xs text-ink-faint">
+          Ten Gods appear above each stem and beside each hidden stem. <Link href="/learn/bazi/#ten-gods" className="underline underline-offset-2">Learn to read them</Link>
+        </span>
       </div>
     </div>
   );

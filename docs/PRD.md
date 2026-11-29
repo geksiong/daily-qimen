@@ -35,6 +35,12 @@ A privacy-first, 100% static browser application (`output: 'export'`) that unifi
    - One-tap **"Copy Prompt for AI"** button bundling pre-calculated JSON + strict anti-hallucination system instructions.
    - Export/Import full `.sqlite` database backup file.
 
+8. **Learn: reference materials for learners (学习):**
+   - Seven topics in reading order: Foundations, Calendar and time, BaZi, Tong Shu, Qimen Dunjia, How the daily guide works, and a searchable Glossary.
+   - Reference tables are generated from the engine's own data (hidden stems, Ju table, interactions, intent mappings, scoring weights), so the material always matches what the app calculates.
+   - Pinyin is always shown on Learn pages. Simplified or unverified methods are labelled as such (VERIFICATION.md).
+   - Contextual "learn more" links from the banner, the Qimen plate, BaZi and Settings.
+
 ## 4. Non-Goals (v1)
 
 - No server-side authentication, user accounts, or cloud sync.

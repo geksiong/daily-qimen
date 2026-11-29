@@ -1,0 +1,141 @@
+import {
+  DIRECTIONAL, PUNISH_GROUPS, SELF_PUNISH, SIX_CLASHES, SIX_COMBOS, SIX_HARMS, STEM_CLASHES, STEM_COMBOS, STRENGTH, THREE_HARMONY, tenGodOf,
+} from "@/engine/baziEngine";
+import { BRANCH_INFO, ELEMENT_INFO, STEMS, STEM_INFO, TEN_GODS, TEN_GOD_INFO, type Branch, type Element, type Stem } from "@/engine/glossary";
+import { Zh } from "../../ui/Zh";
+import { ElementTag, HanziPinyin, LearnSection, Note, RefTable } from "../primitives";
+
+const GROUP_LABEL = { companion: "Companion 比劫", output: "Output 食伤", wealth: "Wealth 财", officer: "Officer 官杀", resource: "Resource 印" } as const;
+const RELATION = {
+  companion: "Same element as you", output: "What you produce", wealth: "What you control", officer: "What controls you", resource: "What produces you",
+} as const;
+const b = (x: Branch) => BRANCH_INFO[x].hanzi;
+const s = (x: Stem) => STEM_INFO[x].hanzi;
+const el = (e: Element) => <ElementTag el={e}>{ELEMENT_INFO[e].english}</ElementTag>;
+
+export function Bazi() {
+  return (
+    <>
+      <LearnSection id="pillars" title="Four pillars, eight characters" hanzi="四柱八字" pinyin="Sìzhù Bāzì">
+        <p>
+          A birth moment is written as four pillars (year, month, day and hour), each a stem over a branch. Eight characters in all, hence
+          &ldquo;BaZi&rdquo;. Traditionally they are written right to left: hour, day, month, year. The year pillar speaks to roots and
+          family background, the month to upbringing and career environment, the day to you and your partner, and the hour to later life
+          and children.
+        </p>
+        <p>If the birth time is unknown, you can still read three pillars. The app shows the hour as blank and marks luck-pillar timing as approximate.</p>
+      </LearnSection>
+
+      <LearnSection id="day-master" title="The Day Master" hanzi="日主" pinyin="Rìzhǔ">
+        <p>
+          The stem of the day pillar represents you. Everything else in the chart is read by how it relates to this one stem: whether it
+          supports you, drains you, controls you or is controlled by you.
+        </p>
+      </LearnSection>
+
+      <LearnSection id="ten-gods" title="The Ten Gods" hanzi="十神" pinyin="Shí Shén">
+        <p>
+          The Ten Gods name each relationship to the Day Master: five element relationships, each split by whether the polarity is the same or
+          different. The last column shows them worked out for a 甲 (Yang Wood) Day Master.
+        </p>
+        <RefTable head={["Ten God", "English", "Group", "Relation to you", "Polarity", "For a 甲 Day Master", "Themes"]}>
+          {TEN_GODS.map((t) => {
+            const info = TEN_GOD_INFO[t];
+            const examples = STEMS.filter((x) => tenGodOf("jia", x) === t);
+            return (
+              <tr key={t}>
+                <td><HanziPinyin hanzi={info.hanzi} pinyin={info.pinyin} /></td>
+                <td>{info.english}</td>
+                <td className="text-ink-soft"><Zh>{GROUP_LABEL[info.group]}</Zh></td>
+                <td className="text-ink-soft">{RELATION[info.group]}</td>
+                <td className="text-ink-soft">{["bi_jian", "shi_shen", "pian_cai", "qi_sha", "pian_yin"].includes(t) ? "Same" : "Different"}</td>
+                <td>{examples.map((x) => <span key={x} className={`el-${STEM_INFO[x].element}`}><Zh serif className="text-lg">{s(x)}</Zh></span>)}</td>
+                <td className="text-ink-soft">{info.meaning}</td>
+              </tr>
+            );
+          })}
+        </RefTable>
+      </LearnSection>
+
+      <LearnSection id="hidden-stems" title="Hidden stems" hanzi="藏干" pinyin="Cánggān">
+        <p>
+          Each branch contains up to three stems: a main qi, plus middle and residual qi. A Ten God may be absent from the visible stems yet present
+          inside a branch. Practitioners pay special attention when a hidden stem is also &ldquo;exposed&rdquo; (透出) as a visible stem. The full
+          table is in <a href="../foundations/#branches" className="underline">Foundations</a>.
+        </p>
+      </LearnSection>
+
+      <LearnSection id="strength" title="Strength and favourable elements" hanzi="旺衰与用神" pinyin="Wàngshuāi yǔ Yòngshén">
+        <p>
+          A chart is judged by balance. If the Day Master is <strong>strong</strong> (well supported by its own element and by the element that
+          produces it), it benefits from being drained or disciplined: Output, Wealth and Officer elements are favourable. If it is <strong>weak</strong>,
+          it benefits from support: Resource and Companion elements. The chosen favourable element is called the <em>Yong Shen</em> (用神).
+        </p>
+        <p>The app offers four methods, set per profile in Settings:</p>
+        <ul className="ml-5 list-disc space-y-1 max-w-prose">
+          <li><strong>Strength balance (扶抑):</strong> weigh every stem and hidden stem, counting the month branch double because season matters most, then support the weak side.</li>
+          <li><strong>Climate adjustment (调候):</strong> a winter chart is &ldquo;cold&rdquo; and needs Fire; a summer chart is &ldquo;hot&rdquo; and needs Water.</li>
+          <li><strong>Structure (格局):</strong> name the chart by the Ten God of the month branch, then follow that structure&rsquo;s classical remedy.</li>
+          <li><strong>Manual:</strong> enter the favourable elements your teacher or your own study gives you.</li>
+        </ul>
+        <Note kind="simplified">
+          <p>
+            Strength uses fixed weights (stems 1, hidden stems 1 · ½ · 0.3, month ×{STRENGTH.monthMultiplier}). It calls a chart strong above
+            {" "}{STRENGTH.strongAbove * 100}% support and weak below {STRENGTH.weakBelow * 100}%. Climate adjustment uses only the season, not the
+            full 穷通宝鉴 table. Follow-the-strong and other special structures (从格) are flagged but not handled. Treat the result as a starting
+            point for your own judgement.
+          </p>
+        </Note>
+      </LearnSection>
+
+      <LearnSection id="interactions" title="Combinations, clashes and punishments" hanzi="合冲刑害" pinyin="Hé Chōng Xíng Hài">
+        <p>
+          Pillars interact with each other, and with the luck pillar, the year and the day you are living through. Combinations bind and
+          cooperate. Clashes shake things loose and bring movement or conflict. Harms and punishments bring quieter friction. The app draws these
+          as arcs on your BaZi page: green for combinations, red for clashes and punishments, dashed when only part of a group is present.
+        </p>
+        <div className="grid gap-4 md:grid-cols-2">
+          <RefTable caption="Stem combinations 天干五合 (combined element)" head={["Pair", "Becomes"]}>
+            {STEM_COMBOS.map(([x, y, e]) => <tr key={x}><td><Zh serif>{s(x)}{s(y)}</Zh></td><td>{el(e)}</td></tr>)}
+          </RefTable>
+          <RefTable caption="Stem clashes 天干相冲" head={["Pair"]}>
+            {STEM_CLASHES.map(([x, y]) => <tr key={x}><td><Zh serif>{s(x)} ↔ {s(y)}</Zh></td></tr>)}
+          </RefTable>
+          <RefTable caption="Six combinations 六合" head={["Pair", "Becomes"]}>
+            {SIX_COMBOS.map(([x, y, e]) => <tr key={x}><td><Zh serif>{b(x)}{b(y)}</Zh></td><td>{el(e)}</td></tr>)}
+          </RefTable>
+          <RefTable caption="Six clashes 六冲 (opposite branches)" head={["Pair"]}>
+            {SIX_CLASHES.map(([x, y]) => <tr key={x}><td><Zh serif>{b(x)} ↔ {b(y)}</Zh> <span className="text-ink-soft">{BRANCH_INFO[x].animal} ↔ {BRANCH_INFO[y].animal}</span></td></tr>)}
+          </RefTable>
+          <RefTable caption="Three harmony 三合 (two of three = half)" head={["Group", "Element"]}>
+            {THREE_HARMONY.map(([x, y, z, e]) => <tr key={x}><td><Zh serif>{b(x)}{b(y)}{b(z)}</Zh></td><td>{el(e)}</td></tr>)}
+          </RefTable>
+          <RefTable caption="Directional 三会 (a full season)" head={["Group", "Element"]}>
+            {DIRECTIONAL.map(([x, y, z, e]) => <tr key={x}><td><Zh serif>{b(x)}{b(y)}{b(z)}</Zh></td><td>{el(e)}</td></tr>)}
+          </RefTable>
+          <RefTable caption="Six harms 六害" head={["Pair"]}>
+            {SIX_HARMS.map(([x, y]) => <tr key={x}><td><Zh serif>{b(x)} – {b(y)}</Zh></td></tr>)}
+          </RefTable>
+          <RefTable caption="Punishments 刑" head={["Group", "Kind"]}>
+            {PUNISH_GROUPS.map((g) => <tr key={g.kind}><td><Zh serif>{g.members.map(b).join("")}</Zh></td><td className="text-ink-soft capitalize">{g.kind}</td></tr>)}
+            <tr><td><Zh serif>{SELF_PUNISH.map((x) => b(x) + b(x)).join(" ")}</Zh></td><td className="text-ink-soft">Self</td></tr>
+          </RefTable>
+        </div>
+        <Note>
+          Whether a combination actually <em>transforms</em> into its new element depends on conditions such as season support and adjacency.
+          The app shows combinations by default and only lets them change the strength calculation if you turn on &ldquo;Evaluate
+          transformations&rdquo; in Settings.
+        </Note>
+      </LearnSection>
+
+      <LearnSection id="luck" title="Luck pillars and annual flow" hanzi="大运与流年" pinyin="Dàyùn yǔ Liúnián">
+        <p>
+          From the month pillar, the chart unfolds in ten-year luck pillars (大运). For a Yang year stem they run forward for the male calculation
+          and backward for the female; for a Yin year stem the reverse. The first one begins some years after birth, counted from the days to
+          the nearest <em>jie</em> term (three days to a year). Each calendar year also brings its own pillar (流年), and the app lists how both
+          interact with your natal chart.
+        </p>
+      </LearnSection>
+    </>
+  );
+}

@@ -1,6 +1,7 @@
 "use client";
 
 import { Briefcase, Clock, EyeOff, House, LifeBuoy, Octagon, ShieldAlert, Sparkles, Scissors } from "lucide-react";
+import Link from "next/link";
 import type { CSSProperties } from "react";
 import { FIXED_DEADLINE_NOTE, bannerCopy, fillTokens } from "@/content/bannerCopy";
 import type { BannerState } from "@/engine/conflictResolver";
@@ -34,10 +35,13 @@ export function TodayBanner({ state, tokens, isFixedDeadline, onToggleFixed, dis
           </h2>
           <p className="mt-2 max-w-prose leading-relaxed opacity-90">{fillTokens(copy.body, tokens)}</p>
           {c.fixedDeadline && <p className="mt-3 max-w-prose text-sm font-medium">{FIXED_DEADLINE_NOTE}</p>}
-          <label className="mt-4 inline-flex cursor-pointer items-center gap-2 text-sm">
-            <input type="checkbox" checked={isFixedDeadline} disabled={disabledFixed} onChange={(e) => onToggleFixed(e.target.checked)} />
-            I have a fixed deadline today
-          </label>
+          <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
+            <label className="inline-flex cursor-pointer items-center gap-2">
+              <input type="checkbox" checked={isFixedDeadline} disabled={disabledFixed} onChange={(e) => onToggleFixed(e.target.checked)} />
+              I have a fixed deadline today
+            </label>
+            <Link href="/learn/daily-guide/#banner" className="underline underline-offset-2 opacity-80 hover:opacity-100">How is this decided?</Link>
+          </div>
         </div>
       </div>
     </section>

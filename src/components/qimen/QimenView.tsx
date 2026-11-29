@@ -110,7 +110,8 @@ export function QimenView() {
           <div className="space-y-3">
             <QimenGrid3x3 plate={r.chart.plate} selfPalace={r.analysis.selfPalace} matterPalace={r.analysis.matterPalace} dimOthers={mode === "advisor"} />
             <p className="text-xs text-ink-faint">
-              Each palace: deity (top left), star, heaven stem (right, bold), door, earth stem. <Zh>空</Zh> void · <Zh>马</Zh> horse star.
+              Each palace: deity (top left), star, heaven stem (right, bold), door, earth stem. <Zh>空</Zh> void · <Zh>马</Zh> horse star.{" "}
+              <Link href="/learn/qimen/#reading" className="underline underline-offset-2">How to read a plate</Link>
             </p>
           </div>
 

@@ -46,6 +46,12 @@ Status: `open` · `in_progress` · `verified` · `accepted` (owner keeps the rul
 | V5.3 | UI labels (GLOSSARY §15), especially 误 for "inaccurate" and 半 for "partial" | A fluent native reader | open |
 | V5.4 | Lunar date format in the header (e.g. 丙午年 十月初九; day 20 must read 二十, not 廿十) | Compare with a printed almanac | open |
 
+## V6. Learn content review
+| id | Item | How to verify | Status |
+|---|---|---|---|
+| V6.1 | Narrative explanations on the Learn pages (pillar meanings, element qualities, star/door/deity meanings, formation meanings) | Practitioner read-through | open |
+| V6.2 | English names for solar terms, stars and deities | Fluent reader with metaphysics vocabulary | open |
+
 ## V4. Library assumptions (resolve in build step 0)
 | id | Item | Spec | Status |
 |---|---|---|---|
