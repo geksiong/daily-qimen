@@ -66,7 +66,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
 
   return (
-    <div className="min-h-dvh lg:grid lg:grid-cols-[13rem_1fr]">
+    <div className="min-h-dvh lg:grid lg:grid-cols-[13rem_minmax(0,1fr)]">
       {/* Sidebar ≥1024px */}
       <aside className="hidden border-r border-hairline lg:flex lg:flex-col lg:gap-10 lg:px-6 lg:py-8">
         <Link href="/" className="flex items-center gap-3" aria-label="Daily Qimen, home">
@@ -96,7 +96,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         </nav>
       </aside>
 
-      <div className="flex min-h-dvh flex-col">
+      <div className="flex min-h-dvh min-w-0 flex-col">
         <header className="flex items-center justify-between gap-4 border-b border-hairline px-4 py-3 lg:px-10">
           <Link href="/" className="flex items-center gap-2 lg:hidden" aria-label="Daily Qimen, home">
             <Seal text="奇" label="Daily Qimen" size="sm" />

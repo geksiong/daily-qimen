@@ -56,8 +56,8 @@ export function SchoolSettings({ profile }: { profile: Profile }) {
             const value = cfg[s.key] as string;
             return (
               <fieldset key={s.key} className="border-b border-hairline py-4 last:border-b-0">
-                <legend className="flex items-baseline gap-2 text-sm font-medium">{s.label} <Zh className="font-normal text-ink-soft">{s.hanzi}</Zh></legend>
-                <p className="mt-1 text-xs text-ink-soft">{s.help}</p>
+                <legend className="float-left flex w-full items-baseline gap-2 text-sm font-medium">{s.label} <Zh className="font-normal text-ink-soft">{s.hanzi}</Zh></legend>
+                <p className="clear-left pt-1 text-xs text-ink-soft">{s.help}</p>
                 <div className="mt-3 flex flex-wrap gap-2">
                   {Object.entries(s.options as Record<string, OptionLabel>).map(([v, o]) => (
                     <label key={v} className={`cursor-pointer rounded-[var(--radius-card)] border px-3 py-1.5 text-sm has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-focus ${

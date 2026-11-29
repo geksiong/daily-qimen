@@ -133,13 +133,11 @@ export function TodayView() {
         hanzi="今日"
         english="Today"
         subtitle={
-          <span className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-            <span>{gregorian}</span>
+          <span className="flex flex-wrap items-baseline gap-x-4 gap-y-1.5">
+            <span className="whitespace-nowrap">{gregorian}</span>
             <Zh className="text-ink">{model.almanac.lunarLabel}</Zh>
-            <span className="text-ink-faint">·</span>
             <Zh className="text-ink">{model.almanac.solarTerm}</Zh>
-            <span className="text-ink-faint">·</span>
-            <span title="True Solar Time offset from the clock at your current location" className="rounded-full border border-hairline px-2 py-0.5 text-xs">
+            <span title="True Solar Time offset from the clock at your current location" className="whitespace-nowrap rounded-full border border-hairline px-2 py-0.5 text-xs">
               <Zh>真太阳时</Zh> {model.chart.tstOffsetMinutes !== 0 ? formatOffsetBadge(model.chart.tstOffsetMinutes) : "off"}
             </span>
             {!locationIsSet && <Link href="/settings/" className="text-xs underline underline-offset-2">Set your location</Link>}

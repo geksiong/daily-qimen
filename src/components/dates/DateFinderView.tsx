@@ -145,12 +145,14 @@ export function DateFinderView() {
               const key = `${d.date.year}-${d.date.month}-${d.date.day}`;
               return (
                 <li key={key} className="rounded-[var(--radius-card)] border border-hairline bg-paper-raised p-5">
-                  <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
-                    <span className="text-xs tabular-nums text-ink-faint">#{rank + 1}</span>
-                    <span className="text-lg font-medium">{fmtDate(d.date)}</span>
-                    <Zh serif className="text-lg">{d.dayPillar.hanzi}</Zh>
-                    <span className="text-sm"><Zh>{OFFICER_INFO[d.officer].hanzi}</Zh> {OFFICER_INFO[d.officer].english}</span>
-                    <span className="ml-auto rounded-full border border-hairline px-2 py-0.5 text-xs tabular-nums">score {d.total}</span>
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
+                      <span className="text-xs tabular-nums text-ink-faint">#{rank + 1}</span>
+                      <span className="whitespace-nowrap text-lg font-medium">{fmtDate(d.date)}</span>
+                      <Zh serif className="text-lg">{d.dayPillar.hanzi}</Zh>
+                      <span className="whitespace-nowrap text-sm"><Zh>{OFFICER_INFO[d.officer].hanzi}</Zh> {OFFICER_INFO[d.officer].english}</span>
+                    </div>
+                    <span className="mt-1 shrink-0 rounded-full border border-hairline px-2 py-0.5 text-xs tabular-nums">score {d.total}</span>
                   </div>
                   <p className="mt-1 text-xs text-ink-soft">{d.reasons.map((r) => REASON[r] ?? r).join(" · ")}</p>
                   <ul className="mt-3 grid gap-2 sm:grid-cols-3">
@@ -164,9 +166,10 @@ export function DateFinderView() {
                       </li>
                     ))}
                   </ul>
-                  <div className="mt-3">
-                    <Button variant="ghost" className="px-0" disabled={saved.has(key)} onClick={() => void save(d)}>{saved.has(key) ? "Saved to journal" : "Save to journal"}</Button>
-                  </div>
+                  <button type="button" className="mt-3 text-sm text-ink-soft underline-offset-2 hover:text-ink hover:underline disabled:no-underline disabled:opacity-50"
+                    disabled={saved.has(key)} onClick={() => void save(d)}>
+                    {saved.has(key) ? "Saved to journal" : "Save to journal"}
+                  </button>
                 </li>
               );
             })}

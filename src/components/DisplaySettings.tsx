@@ -16,10 +16,10 @@ function Choice<T extends string>({
 }) {
   return (
     <fieldset className="border-b border-hairline py-5 last:border-b-0">
-      <legend className="flex items-baseline gap-2 text-sm font-medium">
+      <legend className="float-left flex w-full items-baseline gap-2 text-sm font-medium">
         {legend} <Zh className="font-normal text-ink-soft">{hanzi}</Zh>
       </legend>
-      <p className="mt-1 text-sm text-ink-soft">{help}</p>
+      <p className="clear-left pt-1 text-sm text-ink-soft">{help}</p>
       <div className="mt-3 flex flex-wrap gap-2">
         {options.map((o) => (
           <label
