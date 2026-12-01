@@ -1,0 +1,84 @@
+import { BRANCH_INFO, PALACE_INFO, QIMEN_DEITY_INFO, QIMEN_DOOR_INFO, QIMEN_STAR_INFO, STEM_INFO, type PalaceNumber } from "@/engine/glossary";
+import type { QimenChart } from "@/engine/qimenEngine";
+import { instantToWall } from "@/engine/solarTime";
+import { Zh } from "../ui/Zh";
+import "./QimenMingPan.css";
+
+const LAYOUT: PalaceNumber[] = [4, 9, 2, 3, 5, 7, 8, 1, 6];
+const BRANCHES: Record<PalaceNumber, string> = { 1: "子", 2: "未 申", 3: "卯", 4: "辰 巳", 5: "", 6: "戌 亥", 7: "酉", 8: "丑 寅", 9: "午" };
+const NUMERALS = "一二三四五六七八九";
+
+export function QimenMingPan({ chart, title }: { chart: QimenChart; title: string }) {
+  const wall = instantToWall(chart.epochMs, chart.zone);
+  const date = `${wall.day}/${wall.month}/${wall.year}`;
+  const time = `${String(wall.hour).padStart(2, "0")}:${String(wall.minute).padStart(2, "0")}`;
+  const ju = chart.ju;
+  const plate = chart.plate;
+  const pillars = [
+    ["时 Hour", chart.pillars.hour], ["日 Day", chart.pillars.day],
+    ["月 Month", chart.pillars.month], ["年 Year", chart.pillars.year],
+  ] as const;
+
+  return (
+    <section className="mingpan" aria-label={`${title} Qimen chart`}>
+      <header className="mingpan-banner">
+        <div><span className="mingpan-eyebrow">奇门遁甲 · QIMEN DUNJIA</span><h2>{title}</h2></div>
+        <span className="mingpan-banner-mark" aria-hidden>奇門</span>
+      </header>
+      <div className="mingpan-summary">
+        <div className="mingpan-pillars" aria-label="Four pillars">
+          {pillars.map(([label, pillar]) => (
+            <div className="mingpan-pillar" key={label}>
+              <div className="mingpan-table-head">{label}</div>
+              <div className={`mingpan-pillar-glyph el-${STEM_INFO[pillar.stem].element}`}><Zh serif>{STEM_INFO[pillar.stem].hanzi}</Zh><small><Zh>{STEM_INFO[pillar.stem].element === "wood" ? "木" : STEM_INFO[pillar.stem].element === "fire" ? "火" : STEM_INFO[pillar.stem].element === "earth" ? "土" : STEM_INFO[pillar.stem].element === "metal" ? "金" : "水"}</Zh></small></div>
+              <div className={`mingpan-pillar-glyph el-${BRANCH_INFO[pillar.branch].element}`}><Zh serif>{BRANCH_INFO[pillar.branch].hanzi}</Zh><small>{BRANCH_INFO[pillar.branch].animal}</small></div>
+            </div>
+          ))}
+        </div>
+        <dl className="mingpan-facts">
+          <div><dt>阳历 · Solar</dt><dd>{date}</dd></div>
+          <div><dt>时间 · Time</dt><dd>{time} <span className="mingpan-muted">{chart.zone}</span></dd></div>
+          <div><dt>节气 · Term</dt><dd><Zh>{ju.termName}</Zh></dd></div>
+          <div><dt>局数 · Ju</dt><dd><Zh>{ju.dun === "yin" ? "阴遁" : "阳遁"}{NUMERALS[ju.ju - 1]}局</Zh> · <Zh>{{ upper: "上元", middle: "中元", lower: "下元" }[ju.yuan]}</Zh></dd></div>
+          <div><dt>值使 · Lead door</dt><dd><Zh>{QIMEN_DOOR_INFO[plate.zhiShiDoor].hanzi}</Zh> · {PALACE_INFO[plate.zhiShiPalace].direction}</dd></div>
+          <div><dt>值符 · Lead star</dt><dd><Zh>{QIMEN_STAR_INFO[plate.zhiFuStar].hanzi}</Zh> · {PALACE_INFO[plate.zhiFuPalace].direction}</dd></div>
+          <div><dt>旬首 · Lead</dt><dd><Zh>{plate.xunShou.hanzi}</Zh> · <Zh>{STEM_INFO[plate.xunShou.hiddenYi].hanzi}</Zh></dd></div>
+          <div><dt>格局 · Formation</dt><dd><Zh>{plate.starFanYin ? "星反吟" : plate.starFuYin ? "星伏吟" : plate.doorFanYin ? "门反吟" : plate.doorFuYin ? "门伏吟" : "无"}</Zh></dd></div>
+        </dl>
+      </div>
+      <div className="mingpan-compass" aria-hidden>
+        <span>东南 <b>SE</b></span><span>南 <b>S</b></span><span>西南 <b>SW</b></span>
+      </div>
+      <div className="mingpan-plate-wrap">
+        <div className="mingpan-side" aria-hidden><span>东 E</span></div>
+        <div className="mingpan-plate" style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))" }} role="grid" aria-label="Nine palace Qimen plate">
+          {LAYOUT.map((p) => {
+            const cell = plate.palaces[p];
+            const info = PALACE_INFO[p];
+            const door = cell.door ? QIMEN_DOOR_INFO[cell.door] : null;
+            const deity = cell.deity ? QIMEN_DEITY_INFO[cell.deity] : null;
+            const stars = cell.stars.map((s) => QIMEN_STAR_INFO[s]);
+            const heaven = cell.heavenStems.map((s) => STEM_INFO[s]);
+            return (
+              <div className="mingpan-cell" role="gridcell" key={p} aria-label={`${info.english} palace ${p}, ${info.direction}; ${deity?.english ?? "no deity"}; ${stars.map((s) => s.english).join(" and ") || "no star"}; ${door?.english ?? "no door"}; heaven ${heaven.map((s) => s.hanzi).join("")}; earth ${STEM_INFO[cell.earthStem].hanzi}${cell.kongWang ? "; void" : ""}${cell.yiMa ? "; horse" : ""}`}>
+                <div className="mingpan-cell-top"><span className={`el-${info.element}`}><Zh>{info.hanzi}</Zh><small>{info.element === "wood" ? "木" : info.element === "fire" ? "火" : info.element === "earth" ? "土" : info.element === "metal" ? "金" : "水"}</small></span><span className={`mingpan-heaven el-${heaven[0]?.element ?? "earth"}`}><Zh>{heaven.map((s) => s.hanzi).join("·")}</Zh></span></div>
+                <div className="mingpan-cell-main"><span className={`mingpan-star el-${stars[0]?.element ?? "earth"}`}><Zh>{stars.map((s) => s.hanzi).join("·")}</Zh></span>{door
+                  ? <span className={`mingpan-door el-${door.element}`}><Zh serif>{door.hanzi.slice(0, 1)}</Zh></span>
+                  : p === 5
+                    ? <span className="mingpan-center-label" aria-label="Center palace, no door"><Zh serif>命</Zh></span>
+                    : <span className="mingpan-no-door" aria-label="No door">—</span>}
+                  <span className="mingpan-deity-name"><Zh>{deity?.hanzi ?? ""}</Zh></span></div>
+                <div className="mingpan-cell-bottom"><span className="mingpan-earth-label"><Zh>地盘</Zh></span><span className={`mingpan-earth el-${STEM_INFO[cell.earthStem].element}`}><Zh>{STEM_INFO[cell.earthStem].hanzi}</Zh></span></div>
+                <div className="mingpan-cell-foot"><span><Zh>{BRANCHES[p]}</Zh> {cell.kongWang && <Zh>空亡</Zh>}{cell.yiMa && <Zh> 驿马</Zh>}{cell.jiXing.length > 0 && <Zh> 击刑</Zh>}{cell.menPo && <Zh> 门迫</Zh>}</span><span><Zh>{info.hanzi}</Zh> {p} · {info.direction}</span></div>
+              </div>
+            );
+          })}
+        </div>
+        <div className="mingpan-side" aria-hidden><span>西 W</span></div>
+      </div>
+      <div className="mingpan-compass mingpan-compass-bottom" aria-hidden>
+        <span>东北 <b>NE</b></span><span>北 <b>N</b></span><span>西北 <b>NW</b></span>
+      </div>
+    </section>
+  );
+}

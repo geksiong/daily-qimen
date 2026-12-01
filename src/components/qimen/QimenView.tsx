@@ -6,7 +6,7 @@ import { createEntry } from "@/db/repo";
 import { optimalDirection } from "@/engine/direction";
 import { PALACE_INFO, QIMEN_DOOR_INFO, QIMEN_STAR_INFO, STEM_INFO } from "@/engine/glossary";
 import { INTENTS, INTENT_INFO, type Intent } from "@/engine/intents";
-import { analyseIntent, castQimen, type ZhuKe } from "@/engine/qimenEngine";
+import { analyseIntent, castQimen, dayStemPalace, type ZhuKe } from "@/engine/qimenEngine";
 import { configChip } from "@/engine/schoolConfig";
 import { formatOffsetBadge, instantToWall, wallToInstant } from "@/engine/solarTime";
 import { dayAlmanac } from "@/engine/tongShuEngine";
@@ -19,7 +19,9 @@ import { PageHeader } from "../ui/PageHeader";
 import { Term } from "../ui/Term";
 import { Zh } from "../ui/Zh";
 import { CopyForAI } from "../CopyForAI";
-import { QimenGrid3x3 } from "./QimenGrid3x3";
+import { AdvisorQimenPlate } from "./AdvisorQimenPlate";
+import { BirthChartAnalysis } from "./BirthChartAnalysis";
+import { QimenMingPan } from "./QimenMingPan";
 
 const ZHU_KE: Record<ZhuKe, string> = {
   host_advantage: "Host advantage: the waiting side (主) controls the acting side. Let others move first.",
@@ -46,6 +48,7 @@ export function QimenView() {
   const { status, activeProfile, location, locationIsSet, write } = useData();
   const { mode } = usePreferences();
   const [intent, setIntent] = useState<Intent>("general");
+  const [chartSource, setChartSource] = useState<"birth" | "moment">("birth");
   const [question, setQuestion] = useState("");
   const [when, setWhen] = useState<string>("");
   const [savedId, setSavedId] = useState<string | null>(null);
@@ -56,26 +59,35 @@ export function QimenView() {
     setWhen(toLocalInput(Date.now(), location.tz));
   }, [location.tz]);
 
-  const epochMs = when ? fromLocalInput(when, location.tz) : null;
+  const birthAvailable = Boolean(activeProfile?.birthTime);
+  const useBirth = chartSource === "birth" && birthAvailable;
+  const chartZone = useBirth ? activeProfile!.birthTz : location.tz;
+  const chartLongitude = useBirth ? activeProfile!.birthLng : location.lng;
+  const epochMs = useBirth
+    ? fromLocalInput(`${activeProfile!.birthDate}T${activeProfile!.birthTime}`, chartZone)
+    : when ? fromLocalInput(when, location.tz) : null;
   const result = useMemo(() => {
     if (!activeProfile || epochMs === null) return null;
-    const chart = castQimen({ epochMs, zone: location.tz, longitude: location.lng, config: activeProfile.schoolConfig });
+    const chart = castQimen({ epochMs, zone: chartZone, longitude: chartLongitude, config: activeProfile.schoolConfig });
+    if (useBirth) return { chart, analysis: null, direction: null };
     const analysis = analyseIntent(chart.plate, intent, chart.pillars.day.index);
-    const w = instantToWall(epochMs, location.tz);
-    const almanac = dayAlmanac({ year: w.year, month: w.month, day: w.day }, location.tz, activeProfile.schoolConfig);
-    return { chart, analysis, almanac, direction: optimalDirection(chart.plate, analysis, almanac.excludedPalaces) };
-  }, [activeProfile, epochMs, location.tz, location.lng, intent]);
+    const w = instantToWall(epochMs, chartZone);
+    const almanac = dayAlmanac({ year: w.year, month: w.month, day: w.day }, chartZone, activeProfile.schoolConfig);
+    return { chart, analysis, direction: optimalDirection(chart.plate, analysis, almanac.excludedPalaces) };
+  }, [activeProfile, epochMs, chartZone, chartLongitude, intent, useBirth]);
 
   if (status !== "ready") return null;
   if (!activeProfile) return <p className="text-sm text-ink-soft">Create a profile first: <Link href="/welcome/" className="underline">get started</Link>.</p>;
 
   const save = async () => {
-    if (!result || epochMs === null) return;
+    if (!result?.analysis || epochMs === null) return;
     const e = await write((db) => createEntry(db, {
       profileId: activeProfile.id, kind: "qimen", intent, question: question.trim() || null,
       eventAtUtc: new Date(epochMs).toISOString(),
-      location: { city: location.label ?? undefined, lat: location.lat ?? undefined, lng: location.lng ?? undefined, tz: location.tz },
-      chartInputs: { epochMs, zone: location.tz, longitude: location.lng, config: activeProfile.schoolConfig, intent },
+      location: useBirth
+        ? { city: activeProfile.birthCity ?? undefined, lat: activeProfile.birthLat ?? undefined, lng: activeProfile.birthLng ?? undefined, tz: chartZone }
+        : { city: location.label ?? undefined, lat: location.lat ?? undefined, lng: location.lng ?? undefined, tz: chartZone },
+      chartInputs: { epochMs, zone: chartZone, longitude: chartLongitude, config: activeProfile.schoolConfig, intent, source: useBirth ? "birth" : "moment" },
       chartSnapshot: { ju: result.chart.ju, pillars: result.chart.pillars, plate: result.chart.plate, analysis: result.analysis, direction: result.direction },
       bannerState: null, engineVersion: ENGINE_VERSION, notes: null, reviewDate: reviewDate || null,
     }));
@@ -84,38 +96,53 @@ export function QimenView() {
 
   const r = result;
   const ju = r?.chart.ju;
+  const birthPosition = useBirth && r ? dayStemPalace(r.chart.plate, r.chart.pillars.day.index) : null;
   return (
     <div className="mx-auto max-w-5xl">
-      <PageHeader hanzi="奇门" english="Qimen Dunjia" subtitle={<>Cast a chart for any moment. <Zh>{configChip(activeProfile.schoolConfig)}</Zh> · <Link href="/settings/" className="underline underline-offset-2">change</Link></>} />
+      <PageHeader hanzi="奇门" english="Qimen Dunjia" subtitle={<>Explore your birth chart or cast a chart for a moment. <Zh>{configChip(activeProfile.schoolConfig)}</Zh> · <Link href="/settings/" className="underline underline-offset-2">change</Link></>} />
+
+      <div className="mb-4 flex flex-wrap gap-2" role="group" aria-label="Chart source">
+        <Button variant={useBirth ? "primary" : "secondary"} onClick={() => { setChartSource("birth"); setSavedId(null); }} disabled={!birthAvailable}>命盘 · Birth chart</Button>
+        <Button variant={!useBirth ? "primary" : "secondary"} onClick={() => { setChartSource("moment"); setSavedId(null); }}>时盘 · Moment chart</Button>
+        {!birthAvailable && <p className="self-center text-xs text-ink-soft">Add a birth time in your profile to cast a birth chart.</p>}
+      </div>
 
       <div className="grid gap-6 rounded-[var(--radius-card)] border border-hairline bg-paper-raised p-5 md:grid-cols-[1fr_1fr_auto] md:items-end">
-        <Field label="What is it about?" hanzi="所问" htmlFor="q-intent">
+        {!useBirth && <Field label="What is it about?" hanzi="所问" htmlFor="q-intent">
           <select id="q-intent" className={inputClass} value={intent} onChange={(e) => { setIntent(e.target.value as Intent); setSavedId(null); }}>
             {INTENTS.map((i) => <option key={i} value={i}>{INTENT_INFO[i].label} · {INTENT_INFO[i].hanzi}</option>)}
           </select>
-        </Field>
-        <Field label="Moment" hanzi="起局时间" htmlFor="q-when" help={`${location.tz}${locationIsSet ? ` · ${location.label}` : ""}`}>
-          <input id="q-when" type="datetime-local" className={inputClass} value={when} onChange={(e) => { setWhen(e.target.value); setSavedId(null); }} />
-        </Field>
-        <Button variant="secondary" onClick={() => { setWhen(toLocalInput(Date.now(), location.tz)); setSavedId(null); }}>Now</Button>
-        <div className="md:col-span-3">
+        </Field>}
+        {useBirth ? <div className="md:col-span-3 text-sm text-ink-soft">Hour chart cast at {activeProfile.name}&rsquo;s birth time · {activeProfile.birthDate} {activeProfile.birthTime} · {activeProfile.birthTz}</div> : <>
+          <Field label="Moment" hanzi="起局时间" htmlFor="q-when" help={`${location.tz}${locationIsSet ? ` · ${location.label}` : ""}`}>
+            <input id="q-when" type="datetime-local" className={inputClass} value={when} onChange={(e) => { setWhen(e.target.value); setSavedId(null); }} />
+          </Field>
+          <Button variant="secondary" onClick={() => { setWhen(toLocalInput(Date.now(), location.tz)); setSavedId(null); }}>Now</Button>
+        </>}
+        {!useBirth && <div className="md:col-span-3">
           <Field label="Your question (optional)" hanzi="问事" htmlFor="q-question">
             <input id="q-question" className={inputClass} value={question} onChange={(e) => setQuestion(e.target.value)} placeholder="e.g. Should I accept the offer from…" />
           </Field>
-        </div>
+        </div>}
       </div>
 
       {r && ju && (
-        <div className="mt-8 grid gap-8 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
+        <div className="mt-8 space-y-8">
           <div className="space-y-3">
-            <QimenGrid3x3 plate={r.chart.plate} selfPalace={r.analysis.selfPalace} matterPalace={r.analysis.matterPalace} dimOthers={mode === "advisor"} />
+            {mode === "practitioner"
+              ? <QimenMingPan chart={r.chart} title={useBirth ? "奇门命盘 · Birth chart" : "奇门时盘 · Moment chart"} />
+              : <AdvisorQimenPlate plate={r.chart.plate} selfPalace={useBirth ? birthPosition?.palace : r.analysis?.selfPalace} matterPalace={useBirth ? undefined : r.analysis?.matterPalace} />}
             <p className="text-xs text-ink-faint">
-              Each palace: deity (top left), star, heaven stem (right, bold), door, earth stem. <Zh>空</Zh> void · <Zh>马</Zh> horse star.{" "}
+              {mode === "practitioner"
+                ? <>Each palace shows its trigram, heaven stem, deity, door, star and earth stem. <Zh>空亡</Zh> void · <Zh>驿马</Zh> horse star. </>
+                : <>English names lead each palace; Chinese door, deity, star and stem symbols remain visible. <Zh>空</Zh> void · <Zh>马</Zh> horse star. </>}
               <Link href="/learn/qimen/#reading" className="underline underline-offset-2">How to read a plate</Link>
             </p>
           </div>
 
-          <div className="space-y-6 text-sm">
+          {birthPosition && <BirthChartAnalysis chart={r.chart} position={birthPosition} />}
+
+          {!useBirth && r.analysis && <div className="space-y-6 text-sm">
             <div className={`rounded-[var(--radius-card)] p-4 ${r.analysis.signal === "green" ? "st-green" : "st-red"}`}>
               <p className="font-medium">{r.analysis.signal === "green" ? "Favourable" : "Unfavourable"} for {INTENT_INFO[intent].label.toLowerCase()}</p>
               <p className="mt-1 opacity-90">
@@ -174,7 +201,7 @@ export function QimenView() {
               </div>
               {savedId && <p className="text-xs text-ink-soft">Saved. Log how it turned out in the <Link href="/journal/" className="underline">journal</Link>.</p>}
             </div>
-          </div>
+          </div>}
         </div>
       )}
     </div>

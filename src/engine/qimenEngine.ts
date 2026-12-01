@@ -162,6 +162,15 @@ function palaceWith(plate: QimenPlate, pred: (p: QimenPalace) => boolean): Palac
   return PALACES.find((p) => pred(plate.palaces[p])) ?? null;
 }
 
+/** Locate the day stem on the heaven plate; 甲 uses its hidden 六仪 stem. */
+export function dayStemPalace(plate: QimenPlate, dayIndex: number): { stem: Stem; plateStem: Stem; palace: PalaceNumber } {
+  const stem = stemOfIndex(dayIndex);
+  const plateStem = stem === "jia" ? XUN_YI[xunOf(dayIndex)]! : stem;
+  const palace = palaceWith(plate, (p) => p.heavenStems.includes(plateStem));
+  if (palace === null) throw new Error(`Cannot locate day stem ${stem} on Qimen plate`);
+  return { stem, plateStem, palace };
+}
+
 function locate(plate: QimenPlate, sym: QimenSymbol): PalaceNumber | null {
   switch (sym.kind) {
     case "door": return palaceWith(plate, (p) => p.door === sym.id);
@@ -192,11 +201,9 @@ function zhuKeOf(host: Element, guest: Element): ZhuKe {
  */
 export function analyseIntent(plate: QimenPlate, intent: Intent, dayIndex: number): QimenIntentAnalysis {
   const info = INTENT_INFO[intent];
-  const dayStem = stemOfIndex(dayIndex);
-  const selfStem = dayStem === "jia" ? XUN_YI[xunOf(dayIndex)]! : dayStem;
-  const selfPalace = palaceWith(plate, (p) => p.heavenStems.includes(selfStem));
+  const selfPalace = dayStemPalace(plate, dayIndex).palace;
   const matterPalace = locate(plate, info.qimenPrimary);
-  if (selfPalace === null || matterPalace === null) throw new Error(`Cannot locate Yong Shen for ${intent}`);
+  if (matterPalace === null) throw new Error(`Cannot locate Yong Shen for ${intent}`);
   const secondaryPalaces = [...new Set(info.qimenSecondary.map((s) => locate(plate, s)).filter((p): p is PalaceNumber => p !== null))];
 
   const m = plate.palaces[matterPalace];

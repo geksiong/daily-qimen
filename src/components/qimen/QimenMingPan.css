@@ -1,0 +1,53 @@
+/* Full Qimen chart, with south at the top as on a traditional plate. */
+.mingpan { --mp-olive: #777a4d; border: 1px solid var(--hairline); background: var(--paper-raised); color: var(--ink); overflow: hidden; }
+.mingpan-banner { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1rem 1.25rem; background: var(--mp-olive); color: white; }
+.mingpan-eyebrow { font-size: .65rem; letter-spacing: .16em; opacity: .85; }
+.mingpan-banner h2 { font-family: var(--font-zh-serif); font-size: clamp(1.45rem, 3vw, 2.3rem); line-height: 1.2; }
+.mingpan-banner-mark { font-family: var(--font-zh-serif); font-size: 1.6rem; opacity: .32; }
+.mingpan-summary { display: grid; grid-template-columns: 1.12fr 1fr; gap: .4rem; padding: .5rem; }
+.mingpan-pillars { display: grid; grid-template-columns: repeat(4, 1fr); border: 1px solid var(--hairline); }
+.mingpan-pillar + .mingpan-pillar { border-left: 1px solid var(--hairline); }
+.mingpan-table-head { padding: .25rem; text-align: center; background: var(--mp-olive); color: white; font-size: .7rem; font-weight: 600; }
+.mingpan-pillar-glyph { display: flex; justify-content: center; align-items: baseline; min-height: 3.1rem; gap: .15rem; font-size: clamp(1.35rem, 3.5vw, 2.5rem); font-weight: 700; line-height: 1.25; }
+.mingpan-pillar-glyph + .mingpan-pillar-glyph { border-top: 1px solid var(--hairline); }
+.mingpan-pillar-glyph small { font-family: var(--font-sans); font-size: .55rem; font-weight: 400; color: var(--ink-soft); }
+.mingpan-facts { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); align-content: start; border-top: 1px solid var(--hairline); border-left: 1px solid var(--hairline); }
+.mingpan-facts > div { display: grid; grid-template-columns: minmax(4.2rem,auto) 1fr; min-width: 0; border-right: 1px solid var(--hairline); border-bottom: 1px solid var(--hairline); font-size: .71rem; }
+.mingpan-facts dt { padding: .35rem .4rem; background: var(--mp-olive); color: white; white-space: nowrap; }
+.mingpan-facts dd { min-width: 0; padding: .35rem .4rem; overflow-wrap: anywhere; }
+.mingpan-muted { display: block; color: var(--ink-soft); font-size: .65rem; }
+.mingpan-compass { display: grid; grid-template-columns: repeat(3,1fr); margin: 0 1.45rem; padding: .23rem .45rem; background: var(--mp-olive); color: white; font-size: .8rem; text-align: center; }
+.mingpan-compass span { display: flex; justify-content: space-between; gap: .3rem; padding: 0 .3rem; }
+.mingpan-compass b { font-size: .9rem; }
+.mingpan-plate-wrap { display: grid; grid-template-columns: 1.45rem minmax(0,1fr) 1.45rem; }
+.mingpan-side { display: flex; align-items: center; justify-content: center; background: var(--mp-olive); color: white; font-size: .62rem; text-align: center; }
+.mingpan-side span { writing-mode: vertical-rl; }
+.mingpan-plate { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); border-top: 2px solid var(--ink-soft); border-left: 2px solid var(--ink-soft); }
+.mingpan-cell { display: flex; flex-direction: column; justify-content: space-between; min-width: 0; min-height: clamp(8.8rem,22vw,13.5rem); padding: .45rem .5rem .3rem; border-right: 2px solid var(--ink-soft); border-bottom: 2px solid var(--ink-soft); }
+.mingpan-cell-top,.mingpan-cell-bottom,.mingpan-cell-foot { display: flex; justify-content: space-between; align-items: baseline; gap: .2rem; }
+.mingpan-cell-top { font-size: clamp(.9rem,2vw,1.25rem); font-weight: 700; }
+.mingpan-cell-top small { margin-left: .1rem; font-size: .55rem; }
+.mingpan-heaven,.mingpan-earth { font-size: clamp(1.25rem,2.6vw,1.9rem); font-weight: 700; }
+.mingpan-cell-main { display: grid; grid-template-columns: minmax(0,1fr) 1.2fr minmax(0,1fr); align-items: center; gap: .25rem; }
+.mingpan-star,.mingpan-deity-name { font-size: clamp(.8rem,1.65vw,1.15rem); font-weight: 700; line-height: 1.15; writing-mode: vertical-rl; }
+.mingpan-deity-name { justify-self: end; color: var(--ink); }
+.mingpan-door,.mingpan-center-label,.mingpan-no-door { display: grid; place-items: center; aspect-ratio: 1; max-width: 5rem; width: 100%; margin: auto; border: 3px solid var(--ink-faint); font-size: clamp(1.8rem,4vw,3.2rem); font-weight: 700; }
+.mingpan-center-label { color: var(--ink-soft); border-color: var(--hairline); }
+.mingpan-no-door { color: var(--ink-faint); border-style: dashed; }
+.mingpan-earth-label { color: var(--ink-faint); font-size: .62rem; }
+.mingpan-cell-foot { color: var(--ink-soft); font-size: .59rem; }
+.mingpan-compass-bottom { margin-bottom: .5rem; }
+.dark .mingpan { --mp-olive: #555a35; }
+@media (max-width: 700px) {
+  .mingpan-summary { grid-template-columns: 1fr; }
+  .mingpan-facts { grid-template-columns: 1fr 1fr; }
+  .mingpan-cell { min-height: 8.2rem; padding: .3rem; }
+  .mingpan-cell-main { gap: .1rem; }
+}
+@media (max-width: 450px) {
+  .mingpan-facts { grid-template-columns: 1fr; }
+  .mingpan-cell { min-height: 7.1rem; }
+  .mingpan-cell-top small, .mingpan-earth-label { display: none; }
+  .mingpan-door,.mingpan-center-label,.mingpan-no-door { border-width: 2px; }
+  .mingpan-cell-foot { font-size: .52rem; }
+}
