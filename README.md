@@ -14,6 +14,10 @@ npm run build      # static export to out/
 
 Serve `out/` from any static host. Set `NEXT_PUBLIC_BASE_PATH` at build time to deploy under a sub-path. The service worker (`public/sw.js`) only registers in production builds.
 
+## GitHub Pages
+
+The workflow in `.github/workflows/pages.yml` checks, builds, and publishes the static export on pushes to `main` or manual runs. First enable Pages in the repository's **Settings → Pages** and select **GitHub Actions** as the build and deployment source. Private repositories require a GitHub plan that supports Pages. The workflow uses the Pages base path automatically, so project sites work under `/daily-qimen/`.
+
 ## Layout
 
 - `docs/`: specs. Start with `PRD.md`, then `DECISIONS.md` (school choices), `DOMAIN_ENGINE_SPEC.md`, and `VERIFICATION.md` (what still needs checking).
