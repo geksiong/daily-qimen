@@ -8,7 +8,7 @@ const LAYOUT: PalaceNumber[] = [4, 9, 2, 3, 5, 7, 8, 1, 6];
 const BRANCHES: Record<PalaceNumber, string> = { 1: "子", 2: "未 申", 3: "卯", 4: "辰 巳", 5: "", 6: "戌 亥", 7: "酉", 8: "丑 寅", 9: "午" };
 const NUMERALS = "一二三四五六七八九";
 
-export function QimenMingPan({ chart, title }: { chart: QimenChart; title: string }) {
+export function QimenMingPan({ chart, source, title }: { chart: QimenChart; source: "birth" | "moment"; title: string }) {
   const wall = instantToWall(chart.epochMs, chart.zone);
   const date = `${wall.day}/${wall.month}/${wall.year}`;
   const time = `${String(wall.hour).padStart(2, "0")}:${String(wall.minute).padStart(2, "0")}`;
@@ -61,15 +61,15 @@ export function QimenMingPan({ chart, title }: { chart: QimenChart; title: strin
             const heaven = cell.heavenStems.map((s) => STEM_INFO[s]);
             return (
               <div className="mingpan-cell" role="gridcell" key={p} aria-label={`${info.english} palace ${p}, ${info.direction}; ${deity?.english ?? "no deity"}; ${stars.map((s) => s.english).join(" and ") || "no star"}; ${door?.english ?? "no door"}; heaven ${heaven.map((s) => s.hanzi).join("")}; earth ${STEM_INFO[cell.earthStem].hanzi}${cell.kongWang ? "; void" : ""}${cell.yiMa ? "; horse" : ""}`}>
-                <div className="mingpan-cell-top"><span className={`el-${info.element}`}><Zh>{info.hanzi}</Zh><small>{info.element === "wood" ? "木" : info.element === "fire" ? "火" : info.element === "earth" ? "土" : info.element === "metal" ? "金" : "水"}</small></span><span className={`mingpan-heaven el-${heaven[0]?.element ?? "earth"}`}><Zh>{heaven.map((s) => s.hanzi).join("·")}</Zh></span></div>
-                <div className="mingpan-cell-main"><span className={`mingpan-star el-${stars[0]?.element ?? "earth"}`}><Zh>{stars.map((s) => s.hanzi).join("·")}</Zh></span>{door
-                  ? <span className={`mingpan-door el-${door.element}`}><Zh serif>{door.hanzi.slice(0, 1)}</Zh></span>
+                <div className="mingpan-cell-top"><span className={`el-${info.element}`} title={`Palace: ${info.english} (${info.hanzi}), ${info.direction}`}><Zh>{info.hanzi}</Zh><small>{info.element === "wood" ? "木" : info.element === "fire" ? "火" : info.element === "earth" ? "土" : info.element === "metal" ? "金" : "水"}</small></span><span className={`mingpan-heaven el-${heaven[0]?.element ?? "earth"}`} title={`Heaven plate (天盘): ${heaven.map((s) => `${s.english} (${s.hanzi})`).join(", ") || "none"}`}><Zh>{heaven.map((s) => s.hanzi).join("·")}</Zh></span></div>
+                <div className="mingpan-cell-main"><span className={`mingpan-star el-${stars[0]?.element ?? "earth"}`} title={`Nine Stars (九星): ${stars.map((s) => `${s.english} (${s.hanzi})`).join(", ") || "none"}`}><Zh>{stars.map((s) => s.hanzi).join("·")}</Zh></span>{door
+                  ? <span className={`mingpan-door el-${door.element}`} title={`Eight Doors (八门): ${door.english} (${door.hanzi})`}><Zh serif>{door.hanzi.slice(0, 1)}</Zh></span>
                   : p === 5
-                    ? <span className="mingpan-center-label" aria-label="Center palace, no door"><Zh serif>命</Zh></span>
-                    : <span className="mingpan-no-door" aria-label="No door">—</span>}
-                  <span className="mingpan-deity-name"><Zh>{deity?.hanzi ?? ""}</Zh></span></div>
-                <div className="mingpan-cell-bottom"><span className="mingpan-earth-label"><Zh>地盘</Zh></span><span className={`mingpan-earth el-${STEM_INFO[cell.earthStem].element}`}><Zh>{STEM_INFO[cell.earthStem].hanzi}</Zh></span></div>
-                <div className="mingpan-cell-foot"><span><Zh>{BRANCHES[p]}</Zh> {cell.kongWang && <Zh>空亡</Zh>}{cell.yiMa && <Zh> 驿马</Zh>}{cell.jiXing.length > 0 && <Zh> 击刑</Zh>}{cell.menPo && <Zh> 门迫</Zh>}</span><span><Zh>{info.hanzi}</Zh> {p} · {info.direction}</span></div>
+                    ? <span className="mingpan-center-label" aria-label={`${source === "moment" ? "Moment" : "Birth"} chart center palace, no door`} title={`${source === "moment" ? "Moment chart (时盘)" : "Birth chart (命盘)"}: center palace, no door`}><Zh serif>{source === "moment" ? "时" : "命"}</Zh></span>
+                    : <span className="mingpan-no-door" aria-label="No door" title="Eight Doors (八门): no door in this palace">—</span>}
+                  {deity && <span className="mingpan-deity-name" title={`Eight Deities (八神): ${deity.english} (${deity.hanzi})`}><Zh>{deity.hanzi}</Zh></span>}</div>
+                <div className="mingpan-cell-bottom"><span className={`mingpan-earth el-${STEM_INFO[cell.earthStem].element}`} title={`Earth plate (地盘): ${STEM_INFO[cell.earthStem].english} (${STEM_INFO[cell.earthStem].hanzi})`}><Zh>{STEM_INFO[cell.earthStem].hanzi}</Zh></span></div>
+                <div className="mingpan-cell-foot"><span><span title="Earthly branches (地支)"><Zh>{BRANCHES[p]}</Zh></span> {cell.kongWang && <span title="Void (空亡)"><Zh>空亡</Zh></span>}{cell.yiMa && <span title="Horse star (驿马)"><Zh> 驿马</Zh></span>}{cell.jiXing.length > 0 && <span title="Punishment (击刑)"><Zh> 击刑</Zh></span>}{cell.menPo && <span title="Door oppression (门迫)"><Zh> 门迫</Zh></span>}</span><span title={`Palace: ${info.english} (${info.hanzi}), ${info.direction}`}><Zh>{info.hanzi}</Zh> {p} · {info.direction}</span></div>
               </div>
             );
           })}

@@ -11,7 +11,7 @@ const OPTIONS = {
   bazi_yong_shen_method: ["strength", "tiao_hou", "ge_ju", "manual"],
   bazi_transformations: ["display_only", "evaluate"],
   qimen_layout: ["zhuan_pan", "fei_pan"],
-  qimen_ju_method: ["chai_bu", "zhi_run"],
+  qimen_ju_method: ["zhi_run", "chai_bu"],
   qimen_center_borrow: ["kun_2", "gen_8", "by_dun"],
   qimen_yin_dun_deities: ["bai_hu_xuan_wu", "gou_chen_zhu_que"],
   qimen_fei_pan_direction: ["follow_dun", "always_forward"],

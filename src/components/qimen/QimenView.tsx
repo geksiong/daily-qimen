@@ -48,7 +48,7 @@ export function QimenView() {
   const { status, activeProfile, location, locationIsSet, write } = useData();
   const { mode } = usePreferences();
   const [intent, setIntent] = useState<Intent>("general");
-  const [chartSource, setChartSource] = useState<"birth" | "moment">("birth");
+  const [chartSource, setChartSource] = useState<"birth" | "moment">("moment");
   const [question, setQuestion] = useState("");
   const [when, setWhen] = useState<string>("");
   const [savedId, setSavedId] = useState<string | null>(null);
@@ -130,7 +130,7 @@ export function QimenView() {
         <div className="mt-8 space-y-8">
           <div className="space-y-3">
             {mode === "practitioner"
-              ? <QimenMingPan chart={r.chart} title={useBirth ? "奇门命盘 · Birth chart" : "奇门时盘 · Moment chart"} />
+              ? <QimenMingPan chart={r.chart} source={useBirth ? "birth" : "moment"} title={useBirth ? "奇门命盘 · Birth chart" : "奇门时盘 · Moment chart"} />
               : <AdvisorQimenPlate plate={r.chart.plate} selfPalace={useBirth ? birthPosition?.palace : r.analysis?.selfPalace} matterPalace={useBirth ? undefined : r.analysis?.matterPalace} />}
             <p className="text-xs text-ink-faint">
               {mode === "practitioner"

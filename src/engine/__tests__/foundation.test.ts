@@ -26,14 +26,14 @@ describe("glossary", () => {
 describe("schoolConfig", () => {
   it("defaults to the first option of every setting", () => {
     expect(DEFAULT_SCHOOL_CONFIG).toMatchObject({
-      bazi_zi_hour: "split", qimen_layout: "zhuan_pan", qimen_ju_method: "chai_bu",
+      bazi_zi_hour: "split", qimen_layout: "zhuan_pan", qimen_ju_method: "zhi_run",
       qimen_center_borrow: "kun_2", five_yellow_basis: "annual", san_sha_basis: "day",
     });
   });
   it("drops invalid values and unknown keys, keeps valid ones", () => {
     const c = parseSchoolConfig('{"qimen_layout":"fei_pan","qimen_ju_method":"bogus","extra":1}');
     expect(c.qimen_layout).toBe("fei_pan");
-    expect(c.qimen_ju_method).toBe("chai_bu");
+    expect(c.qimen_ju_method).toBe("zhi_run");
     expect(c).not.toHaveProperty("extra");
   });
   it("survives malformed JSON", () => {
@@ -46,7 +46,7 @@ describe("schoolConfig", () => {
     expect(c.bazi_manual_favourable).toEqual(["fire"]);
   });
   it("renders the config chip", () => {
-    expect(configChip(DEFAULT_SCHOOL_CONFIG)).toBe("转盘 · 拆补 · 寄坤");
+    expect(configChip(DEFAULT_SCHOOL_CONFIG)).toBe("转盘 · 置闰 · 寄坤");
   });
 });
 
