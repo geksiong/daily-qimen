@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { Monitor, Moon, Sun } from "lucide-react";
 import type { ReactNode } from "react";
 import { UI_LABELS } from "@/engine/glossary";
 import { useData } from "./DataProvider";
@@ -63,6 +64,33 @@ function ProfileSwitcher() {
   );
 }
 
+function ThemeToggle() {
+  const { theme, setTheme } = usePreferences();
+  const options = [
+    { value: "system", label: "System", Icon: Monitor },
+    { value: "light", label: "Light", Icon: Sun },
+    { value: "dark", label: "Dark", Icon: Moon },
+  ] as const;
+  return (
+    <div role="group" aria-label="Theme" className="flex overflow-hidden rounded-[var(--radius-card)] border border-hairline">
+      {options.map(({ value, label, Icon }) => (
+        <button
+          key={value}
+          type="button"
+          onClick={() => setTheme(value)}
+          aria-label={`${label} theme`}
+          aria-pressed={theme === value}
+          title={`${label} theme`}
+          className={`flex items-center gap-1.5 px-2 py-1 text-xs transition-colors ${theme === value ? "bg-ink text-paper" : "text-ink-soft hover:text-ink"}`}
+        >
+          <Icon size={16} aria-hidden="true" />
+          <span className="hidden sm:inline">{label}</span>
+        </button>
+      ))}
+    </div>
+  );
+}
+
 export function AppShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
 
@@ -98,15 +126,16 @@ export function AppShell({ children }: { children: ReactNode }) {
       </aside>
 
       <div className="flex min-h-dvh min-w-0 flex-col">
-        <header className="flex items-center justify-between gap-4 border-b border-hairline px-4 py-3 lg:px-10">
+        <header className="sticky top-0 z-20 flex flex-wrap items-center justify-between gap-2 border-b border-hairline bg-paper/95 px-4 py-3 backdrop-blur lg:px-10">
           <Link href="/" className="flex items-center gap-2 lg:hidden" aria-label="Daily Qimen, home">
             <Seal text="奇" label="Daily Qimen" size="sm" />
             <span className="text-sm font-semibold">Daily Qimen</span>
           </Link>
           <span className="hidden lg:block" />
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center justify-end gap-2">
             <ProfileSwitcher />
             <ModeToggle />
+            <ThemeToggle />
             <Link href={LEARN.href} className="whitespace-nowrap text-ink-soft hover:text-ink lg:hidden" aria-label="Learn">
               <Zh>学</Zh>
             </Link>

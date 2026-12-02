@@ -107,19 +107,20 @@ export function QimenView() {
         {!birthAvailable && <p className="self-center text-xs text-ink-soft">Add a birth time in your profile to cast a birth chart.</p>}
       </div>
 
-      <div className="grid gap-6 rounded-[var(--radius-card)] border border-hairline bg-paper-raised p-5 md:grid-cols-[1fr_1fr_auto] md:items-end">
-        {!useBirth && <Field label="What is it about?" hanzi="所问" htmlFor="q-intent">
-          <select id="q-intent" className={inputClass} value={intent} onChange={(e) => { setIntent(e.target.value as Intent); setSavedId(null); }}>
-            {INTENTS.map((i) => <option key={i} value={i}>{INTENT_INFO[i].label} · {INTENT_INFO[i].hanzi}</option>)}
-          </select>
-        </Field>}
-        {useBirth ? <div className="md:col-span-3 text-sm text-ink-soft">Hour chart cast at {activeProfile.name}&rsquo;s birth time · {activeProfile.birthDate} {activeProfile.birthTime} · {activeProfile.birthTz}</div> : <>
-          <Field label="Moment" hanzi="起局时间" htmlFor="q-when" help={`${location.tz}${locationIsSet ? ` · ${location.label}` : ""}`}>
-            <input id="q-when" type="datetime-local" className={inputClass} value={when} onChange={(e) => { setWhen(e.target.value); setSavedId(null); }} />
-          </Field>
-          <Button variant="secondary" onClick={() => { setWhen(toLocalInput(Date.now(), location.tz)); setSavedId(null); }}>Now</Button>
-        </>}
-        {!useBirth && <div className="md:col-span-3">
+      <div className="rounded-[var(--radius-card)] border border-hairline bg-paper-raised p-5">
+        {useBirth ? <div className="text-sm text-ink-soft">Hour chart cast at {activeProfile.name}&rsquo;s birth time · {activeProfile.birthDate} {activeProfile.birthTime} · {activeProfile.birthTz}</div> : <div className="space-y-6">
+          <div className="grid gap-x-6 gap-y-4 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] md:items-end md:gap-y-1.5">
+            <Field label="What is it about?" hanzi="所问" htmlFor="q-intent">
+              <select id="q-intent" className={inputClass} value={intent} onChange={(e) => { setIntent(e.target.value as Intent); setSavedId(null); }}>
+                {INTENTS.map((i) => <option key={i} value={i}>{INTENT_INFO[i].label} · {INTENT_INFO[i].hanzi}</option>)}
+              </select>
+            </Field>
+            <Field label="Moment" hanzi="起局时间" htmlFor="q-when">
+              <input id="q-when" type="datetime-local" className={inputClass} value={when} onChange={(e) => { setWhen(e.target.value); setSavedId(null); }} />
+            </Field>
+            <Button variant="secondary" onClick={() => { setWhen(toLocalInput(Date.now(), location.tz)); setSavedId(null); }}>Now</Button>
+            <p className="text-xs text-ink-soft md:col-start-2">{location.tz}{locationIsSet ? ` · ${location.label}` : ""}</p>
+          </div>
           <Field label="Your question (optional)" hanzi="问事" htmlFor="q-question">
             <input id="q-question" className={inputClass} value={question} onChange={(e) => setQuestion(e.target.value)} placeholder="e.g. Should I accept the offer from…" />
           </Field>
