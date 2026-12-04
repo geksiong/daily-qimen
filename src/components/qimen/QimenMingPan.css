@@ -5,12 +5,6 @@
 .mingpan-banner h2 { font-family: var(--font-zh-serif); font-size: clamp(1.45rem, 3vw, 2.3rem); line-height: 1.2; }
 .mingpan-banner-mark { font-family: var(--font-zh-serif); font-size: 1.6rem; opacity: .32; }
 .mingpan-summary { display: grid; grid-template-columns: 1.12fr 1fr; gap: .4rem; padding: .5rem; }
-.mingpan-pillars { display: grid; grid-template-columns: repeat(4, 1fr); border: 1px solid var(--hairline); }
-.mingpan-pillar + .mingpan-pillar { border-left: 1px solid var(--hairline); }
-.mingpan-table-head { padding: .25rem; text-align: center; background: var(--mp-olive); color: white; font-size: .7rem; font-weight: 600; }
-.mingpan-pillar-glyph { display: flex; justify-content: center; align-items: baseline; min-height: 3.1rem; gap: .15rem; font-size: clamp(1.35rem, 3.5vw, 2.5rem); font-weight: 700; line-height: 1.25; }
-.mingpan-pillar-glyph + .mingpan-pillar-glyph { border-top: 1px solid var(--hairline); }
-.mingpan-pillar-glyph small { font-family: var(--font-sans); font-size: .55rem; font-weight: 400; color: var(--ink-soft); }
 .mingpan-facts { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); align-content: start; border-top: 1px solid var(--hairline); border-left: 1px solid var(--hairline); }
 .mingpan-facts > div { display: grid; grid-template-columns: minmax(4.2rem,auto) 1fr; min-width: 0; border-right: 1px solid var(--hairline); border-bottom: 1px solid var(--hairline); font-size: .71rem; }
 .mingpan-facts dt { padding: .35rem .4rem; background: var(--mp-olive); color: white; white-space: nowrap; }

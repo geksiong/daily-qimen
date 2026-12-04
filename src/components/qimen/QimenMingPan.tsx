@@ -1,6 +1,7 @@
 import { BRANCH_INFO, PALACE_INFO, QIMEN_DEITY_INFO, QIMEN_DOOR_INFO, QIMEN_STAR_INFO, STEM_INFO, type PalaceNumber } from "@/engine/glossary";
 import type { QimenChart } from "@/engine/qimenEngine";
 import { instantToWall } from "@/engine/solarTime";
+import { PillarCard } from "../PillarCard";
 import { Zh } from "../ui/Zh";
 import "./QimenMingPan.css";
 
@@ -24,11 +25,6 @@ export function QimenMingPan({ chart, source, title }: { chart: QimenChart; sour
   const time = `${String(wall.hour).padStart(2, "0")}:${String(wall.minute).padStart(2, "0")}`;
   const ju = chart.ju;
   const plate = chart.plate;
-  const pillars = [
-    ["时 Hour", chart.pillars.hour], ["日 Day", chart.pillars.day],
-    ["月 Month", chart.pillars.month], ["年 Year", chart.pillars.year],
-  ] as const;
-
   return (
     <section className="mingpan" aria-label={`${title} Qimen chart`}>
       <header className="mingpan-banner">
@@ -36,14 +32,11 @@ export function QimenMingPan({ chart, source, title }: { chart: QimenChart; sour
         <span className="mingpan-banner-mark" aria-hidden>奇門</span>
       </header>
       <div className="mingpan-summary">
-        <div className="mingpan-pillars" aria-label="Four pillars">
-          {pillars.map(([label, pillar]) => (
-            <div className="mingpan-pillar" key={label}>
-              <div className="mingpan-table-head">{label}</div>
-              <div className={`mingpan-pillar-glyph el-${STEM_INFO[pillar.stem].element}`}><Zh serif>{STEM_INFO[pillar.stem].hanzi}</Zh><small><Zh>{STEM_INFO[pillar.stem].element === "wood" ? "木" : STEM_INFO[pillar.stem].element === "fire" ? "火" : STEM_INFO[pillar.stem].element === "earth" ? "土" : STEM_INFO[pillar.stem].element === "metal" ? "金" : "水"}</Zh></small></div>
-              <div className={`mingpan-pillar-glyph el-${BRANCH_INFO[pillar.branch].element}`}><Zh serif>{BRANCH_INFO[pillar.branch].hanzi}</Zh><small>{BRANCH_INFO[pillar.branch].animal}</small></div>
-            </div>
-          ))}
+        <div className="grid grid-cols-4 gap-2 sm:gap-4" aria-label="Four pillars">
+          <PillarCard hanziLabel="时" englishLabel="Hour" pillar={chart.pillars.hour} />
+          <PillarCard hanziLabel="日" englishLabel="Day" pillar={chart.pillars.day} emphasis />
+          <PillarCard hanziLabel="月" englishLabel="Month" pillar={chart.pillars.month} />
+          <PillarCard hanziLabel="年" englishLabel="Year" pillar={chart.pillars.year} />
         </div>
         <dl className="mingpan-facts">
           <div><dt>阳历 · Solar</dt><dd>{date}</dd></div>
