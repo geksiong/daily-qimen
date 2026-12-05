@@ -42,7 +42,7 @@ function MiniGrid({ cell, label }: { cell: (p: PalaceNumber) => React.ReactNode;
 }
 
 export function Qimen() {
-  const example = buildPlate({ dun: "yang", ju: 1, hourIndex: 1, config: DEFAULT_SCHOOL_CONFIG }); // 乙丑 hour
+  const example = buildPlate({ dun: "yang", ju: 1, hourIndex: 1, dayIndex: 1, config: DEFAULT_SCHOOL_CONFIG }); // 乙丑 hour and day
   const exampleEarth = earthPlate("yang", 1);
 
   return (
@@ -162,8 +162,8 @@ export function Qimen() {
 
       <LearnSection id="markers" title="Void, Horse Star and formations" hanzi="空亡 · 驿马 · 格局" pinyin="Kōngwáng · Yìmǎ · Géjú">
         <ul className="ml-5 list-disc space-y-2 max-w-prose">
-          <li><strong>空 Void (Kong Wang):</strong> the two branches missing from the hour&rsquo;s xun. Their palaces are &ldquo;empty&rdquo;: what is promised there tends not to arrive, or arrives late.</li>
-          <li><strong>马 Horse Star (Yi Ma):</strong> the travel and movement palace, from the hour branch&rsquo;s three-harmony group.</li>
+          <li><strong>空 Void (Kong Wang):</strong> the two branches missing from the selected hour or day pillar&rsquo;s xun. Their palaces are &ldquo;empty&rdquo;: what is promised there tends not to arrive, or arrives late.</li>
+          <li><strong>马 Horse Star (Yi Ma):</strong> the travel and movement palace, from the selected hour or day branch&rsquo;s three-harmony group. Choose each basis in School Settings.</li>
         </ul>
         <RefTable head={["Formation", "English", "What it means", "How it is detected"]}>
           <tr><td><Zh>{FORMATION_LABEL.fu_yin.hanzi}</Zh></td><td>{FORMATION_LABEL.fu_yin.english}</td><td className="text-ink-soft">Everything sits at home; matters stall or repeat.</td><td className="text-ink-soft">Stars at their home palaces</td></tr>

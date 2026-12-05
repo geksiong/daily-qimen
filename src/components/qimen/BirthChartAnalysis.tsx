@@ -21,8 +21,8 @@ export function BirthChartAnalysis({ chart, position }: {
     plate.doorFuYin && { hanzi: "门伏吟", english: "Door Fu Yin" },
   ].filter((x): x is { hanzi: string; english: string } => Boolean(x));
   const markers = [
-    cell.kongWang && { hanzi: "空亡", english: "Void" },
-    cell.yiMa && { hanzi: "驿马", english: "Horse star" },
+    cell.kongWang && { hanzi: "空亡", english: `Void (${plate.voidBasis} pillar)` },
+    cell.yiMa && { hanzi: "驿马", english: `Horse star (${plate.horseBasis} pillar)` },
     cell.menPo && { hanzi: "门迫", english: "Door oppression" },
     cell.jiXing.length > 0 && { hanzi: "击刑", english: "Punishment strike" },
   ].filter((x): x is { hanzi: string; english: string } => Boolean(x));

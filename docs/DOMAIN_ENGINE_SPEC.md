@@ -54,10 +54,12 @@ Stored per profile in `school_config_json`. All options ship in v1. Defaults are
   "bazi_manual_favourable": [],               // Element[]; used only when method = manual
   "bazi_transformations": "display_only",     // display_only | evaluate              (D7, §3.4)
   "qimen_layout": "zhuan_pan",                // zhuan_pan | fei_pan                  (D2, §4.5 / §4.6)
-  "qimen_ju_method": "chai_bu",               // chai_bu | zhi_run                    (D3, §4.2)
+  "qimen_ju_method": "zhi_run",               // zhi_run | chai_bu                    (D3, §4.2)
   "qimen_center_borrow": "kun_2",             // kun_2 | gen_8 | by_dun               (D4, §4.5)
   "qimen_yin_dun_deities": "bai_hu_xuan_wu",  // bai_hu_xuan_wu | gou_chen_zhu_que    (D5, Zhuan Pan only)
   "qimen_fei_pan_direction": "follow_dun",    // follow_dun | always_forward          (§4.6)
+  "qimen_void_basis": "day",                   // day | hour                            (§4.7)
+  "qimen_horse_basis": "day",                  // day | hour                            (§4.7)
   "tong_shu_day_signal": "officer_verse",     // officer_verse | twelve_god | both    (D12, §5.2)
   "five_yellow_basis": "annual",              // annual | annual_monthly | daily      (D14, §6.3)
   "san_sha_basis": "day"                      // day | year | year_and_day            (D15, §6.3)
@@ -239,8 +241,8 @@ All nine palaces are used, center included; nothing is borrowed except the Zhi S
 Formations, Kong Wang, Horse star, Yong Shen palaces and the Qimen signal (§4.7–4.9) apply unchanged. A palace with no door counts as "not San Ji Men".
 
 ### 4.7 Markers & formations
-- **Kong Wang (hour):** by hour xun — 甲子:戌亥, 甲戌:申酉, 甲申:午未, 甲午:辰巳, 甲辰:寅卯, 甲寅:子丑 → palaces via GLOSSARY §3. Mark `空`.
-- **Horse star (hour):** from the hour branch triad (§6.1) → palace. Mark `马`.
+- **Kong Wang:** by the selected day (default) or hour xun — 甲子:戌亥, 甲戌:申酉, 甲申:午未, 甲午:辰巳, 甲辰:寅卯, 甲寅:子丑 → palaces via GLOSSARY §3. Mark `空`.
+- **Horse star:** from the selected day (default) or hour branch triad (§6.1) → palace. Mark `马`. The two bases are configured independently per profile.
 - **Fu Yin (Zhuan Pan):** `k === 0` (stars at home); door Fu Yin if doors at home. Fei Pan: §4.6 step 5.
 - **Fan Yin (Zhuan Pan):** `k === 4` (stars opposite); door Fan Yin likewise. Fei Pan: §4.6 step 5.
 - **Men Po** (per palace): door element controls palace element.
@@ -327,7 +329,7 @@ From tyme4ts (§0.2) for both day and hour; path per GLOSSARY §6.
 
 ## 7. Optimal Direction (`src/engine/direction.ts`)
 For a Shi Chen + intent:
-1. Exclude palaces in the San Sha direction(s) and Five Yellow palace(s) selected by config (§6.3), and hour Kong Wang palaces.
+1. Exclude palaces in the San Sha direction(s) and Five Yellow palace(s) selected by config (§6.3), and Kong Wang palaces under the configured basis.
 2. Rank remaining outer palaces: (a) the matter palace if Qimen signal is green; (b) door `kai` > `xiu` > `sheng`; (c) tie-break: hour Joy God direction, then palace order `1,8,3,4,9,2,7,6`.
 3. `facing` = winner's direction; `backing` = opposite palace. If no palace qualifies → `null` ("No favourable direction this hour").
 

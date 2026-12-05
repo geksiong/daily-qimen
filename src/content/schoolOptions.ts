@@ -69,6 +69,16 @@ export const SCHOOL_SETTINGS = [
     visible: (c) => c.qimen_layout === "fei_pan",
   }),
   spec({
+    key: "qimen_void_basis", group: "qimen", label: "Void basis", hanzi: "空亡依据",
+    help: "Use the hour or day pillar's xun to place the Void markers. This also changes Qimen signals and excluded directions.",
+    options: { day: { label: "Day pillar", hanzi: "日空" }, hour: { label: "Hour pillar", hanzi: "时空" } },
+  }),
+  spec({
+    key: "qimen_horse_basis", group: "qimen", label: "Horse Star basis", hanzi: "驿马依据",
+    help: "Use the hour or day branch to place the Horse Star marker and any reading that follows it.",
+    options: { day: { label: "Day pillar", hanzi: "日马" }, hour: { label: "Hour pillar", hanzi: "时马" } },
+  }),
+  spec({
     key: "tong_shu_day_signal", group: "almanac", label: "Day signal", hanzi: "择日依据",
     help: "What makes a day green or red in the almanac.",
     options: { officer_verse: { label: "Day officer", hanzi: "建除" }, twelve_god: { label: "Yellow/Black Path", hanzi: "黄黑道" }, both: { label: "Both", hanzi: "兼取" } },

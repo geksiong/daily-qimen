@@ -53,7 +53,7 @@ describe("glossary search", () => {
 });
 
 describe("worked example (Learn → Qimen) matches the engine", () => {
-  const p = buildPlate({ dun: "yang", ju: 1, hourIndex: 1, config: DEFAULT_SCHOOL_CONFIG });
+  const p = buildPlate({ dun: "yang", ju: 1, hourIndex: 1, dayIndex: 1, config: DEFAULT_SCHOOL_CONFIG });
   it("states the facts the prose claims", () => {
     expect(p.hourPillar.hanzi).toBe("乙丑");
     expect([p.zhiFuStar, p.zhiShiDoor, p.leadPalace, p.zhiFuPalace, p.zhiShiPalace]).toEqual(["peng", "xiu", 1, 9, 2]);

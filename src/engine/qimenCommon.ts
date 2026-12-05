@@ -8,7 +8,7 @@ export const PALACES: readonly PalaceNumber[] = [1, 2, 3, 4, 5, 6, 7, 8, 9];
 
 export type LayoutConfig = Pick<
   SchoolConfig,
-  "qimen_layout" | "qimen_center_borrow" | "qimen_yin_dun_deities" | "qimen_fei_pan_direction"
+  "qimen_layout" | "qimen_center_borrow" | "qimen_yin_dun_deities" | "qimen_fei_pan_direction" | "qimen_void_basis" | "qimen_horse_basis"
 >;
 
 export interface PlateParams {
@@ -16,6 +16,8 @@ export interface PlateParams {
   ju: number;
   /** Sixty-cycle index of the hour pillar. */
   hourIndex: number;
+  /** Day pillar index, required when either marker uses the day basis. */
+  dayIndex?: number;
   config: LayoutConfig;
 }
 

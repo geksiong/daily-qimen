@@ -15,6 +15,8 @@ const OPTIONS = {
   qimen_center_borrow: ["kun_2", "gen_8", "by_dun"],
   qimen_yin_dun_deities: ["bai_hu_xuan_wu", "gou_chen_zhu_que"],
   qimen_fei_pan_direction: ["follow_dun", "always_forward"],
+  qimen_void_basis: ["day", "hour"],
+  qimen_horse_basis: ["day", "hour"],
   tong_shu_day_signal: ["officer_verse", "twelve_god", "both"],
   five_yellow_basis: ["annual", "annual_monthly", "daily"],
   san_sha_basis: ["day", "year", "year_and_day"],
@@ -69,5 +71,6 @@ export function configChip(c: SchoolConfig): string {
   const layout = c.qimen_layout === "zhuan_pan" ? "转盘" : "飞盘";
   const ju = c.qimen_ju_method === "chai_bu" ? "拆补" : "置闰";
   const borrow = { kun_2: "寄坤", gen_8: "寄艮", by_dun: "阴阳寄" }[c.qimen_center_borrow];
-  return [layout, ju, borrow].join(" · ");
+  return [layout, ju, borrow, c.qimen_void_basis === "hour" ? "时空" : null, c.qimen_horse_basis === "hour" ? "时马" : null]
+    .filter(Boolean).join(" · ");
 }

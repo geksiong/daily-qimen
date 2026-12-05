@@ -20,7 +20,7 @@ import { luckCycles, pillarFromIndex } from "../tymeAdapter";
 
 const P = (hanzi: string) => pillarFromIndex(SixtyCycle.fromName(hanzi).getIndex());
 const natal = (y: string, m: string, d: string, h: string | null): NatalPillars => ({ year: P(y), month: P(m), day: P(d), hour: h ? P(h) : null });
-const cfg = (over: Partial<SchoolConfig> = {}): SchoolConfig => ({ ...DEFAULT_SCHOOL_CONFIG, ...over });
+const cfg = (over: Partial<SchoolConfig> = {}): SchoolConfig => ({ ...DEFAULT_SCHOOL_CONFIG, qimen_void_basis: "hour", qimen_horse_basis: "hour", ...over });
 
 /** B01: 2000-01-01 12:00 Beijing → 己卯 丙子 戊午 戊午 (Day Master 戊 earth). */
 const B01 = natal("己卯", "丙子", "戊午", "戊午");

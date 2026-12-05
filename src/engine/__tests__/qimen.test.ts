@@ -14,7 +14,7 @@ import { DEFAULT_SCHOOL_CONFIG, parseSchoolConfig, type SchoolConfig } from "../
 import { wallToInstant } from "../solarTime";
 import { pillarFromIndex } from "../tymeAdapter";
 
-const cfg = (over: Partial<SchoolConfig> = {}) => ({ ...DEFAULT_SCHOOL_CONFIG, ...over });
+const cfg = (over: Partial<SchoolConfig> = {}) => ({ ...DEFAULT_SCHOOL_CONFIG, qimen_void_basis: "hour" as const, qimen_horse_basis: "hour" as const, ...over });
 const idx = (hanzi: string) => SixtyCycle.fromName(hanzi).getIndex();
 const where = <T,>(rec: Record<PalaceNumber, T>, pred: (v: T) => boolean) => PALACES.filter((p) => pred(rec[p]));
 
@@ -127,6 +127,32 @@ describe("Fei Pan", () => {
     // Yin Ju 9: 戊 at 9 (L = 9), 乙 at 1 (T = 1). Star home 8 (天任) → fly(1, ±(8 − 9)).
     expect(back.palaces[2].stars).toContain("ren_star");
     expect(fwd.palaces[9].stars).toContain("ren_star");
+  });
+});
+
+describe("marker bases", () => {
+  const hourIndex = idx("庚辰");
+  const dayIndex = idx("庚午");
+
+  it("places day Void and day Horse independently of the hour-based plate", () => {
+    const plate = buildPlate({ dun: "yin", ju: 8, hourIndex, dayIndex, config: cfg({ qimen_void_basis: "day", qimen_horse_basis: "day" }) });
+    expect(plate.xunShou.hanzi).toBe("甲戌");
+    expect(plate.kongWang).toEqual(["xu", "hai"]);
+    expect(where(plate.palaces, (p) => p.kongWang)).toEqual([6]);
+    expect(plate.horse).toBe("shen");
+    expect(plate.horsePalace).toBe(2);
+    expect(where(plate.palaces, (p) => p.yiMa)).toEqual([2]);
+  });
+
+  it("can mix day Void with hour Horse", () => {
+    const plate = buildPlate({ dun: "yin", ju: 8, hourIndex, dayIndex, config: cfg({ qimen_void_basis: "day" }) });
+    expect(plate.kongWang).toEqual(["xu", "hai"]);
+    expect(plate.horse).toBe("yin");
+    expect(plate.horsePalace).toBe(8);
+  });
+
+  it("requires the day index for day-based markers", () => {
+    expect(() => buildPlate({ dun: "yin", ju: 8, hourIndex, config: cfg({ qimen_horse_basis: "day" }) })).toThrow("Day pillar index is required");
   });
 });
 

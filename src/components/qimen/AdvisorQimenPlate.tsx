@@ -25,7 +25,7 @@ export function AdvisorQimenPlate({ plate, selfPalace, matterPalace }: {
         const dim = matterPalace !== undefined && !isMatter && !isSelf;
         return (
           <div key={p} role="gridcell"
-            aria-label={`${info.english} palace ${p}, ${info.direction}; ${door?.english ?? "no door"}; ${deity?.english ?? "no deity"}; ${stars.map((s) => s.english).join(" and ") || "no star"}; heaven ${heaven || "none"}; earth ${earth}${cell.kongWang ? "; void" : ""}${cell.yiMa ? "; horse star" : ""}${isMatter ? "; matter palace" : ""}${isSelf ? "; your palace" : ""}`}
+            aria-label={`${info.english} palace ${p}, ${info.direction}; ${door?.english ?? "no door"}; ${deity?.english ?? "no deity"}; ${stars.map((s) => s.english).join(" and ") || "no star"}; heaven ${heaven || "none"}; earth ${earth}${cell.kongWang ? `; void from ${plate.voidBasis} pillar` : ""}${cell.yiMa ? `; horse star from ${plate.horseBasis} pillar` : ""}${isMatter ? "; matter palace" : ""}${isSelf ? "; your palace" : ""}`}
             className={`min-h-36 min-w-0 border-hairline p-2 transition-opacity sm:min-h-40 sm:p-3 [&:nth-child(-n+6)]:border-b [&:not(:nth-child(3n))]:border-r ${isMatter ? "bg-[var(--ok-bg)]" : ""} ${dim ? "opacity-60" : ""}`}>
             <div className="flex items-start justify-between gap-1 text-[.68rem] font-semibold text-ink-soft sm:text-xs">
               <span>{info.direction === "C" ? "Center" : info.direction} <Zh className="font-normal">{info.hanzi}</Zh></span>
@@ -46,8 +46,8 @@ export function AdvisorQimenPlate({ plate, selfPalace, matterPalace }: {
             {(cell.kongWang || cell.yiMa || isMatter || isSelf) && <div className="mt-1 flex flex-wrap gap-x-2 text-[.6rem] font-medium text-ink-soft sm:text-[.7rem]">
               {isMatter && <span className="text-[var(--ok-fg)]">Matter</span>}
               {isSelf && <span>You</span>}
-              {cell.kongWang && <span>Void <Zh>空</Zh></span>}
-              {cell.yiMa && <span>Horse <Zh>马</Zh></span>}
+              {cell.kongWang && <span title={`Void from the ${plate.voidBasis} pillar`}>Void <Zh>空</Zh></span>}
+              {cell.yiMa && <span title={`Horse Star from the ${plate.horseBasis} pillar`}>Horse <Zh>马</Zh></span>}
             </div>}
           </div>
         );

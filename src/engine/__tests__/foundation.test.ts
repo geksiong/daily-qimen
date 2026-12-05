@@ -28,6 +28,7 @@ describe("schoolConfig", () => {
     expect(DEFAULT_SCHOOL_CONFIG).toMatchObject({
       bazi_zi_hour: "split", qimen_layout: "zhuan_pan", qimen_ju_method: "zhi_run",
       qimen_center_borrow: "kun_2", five_yellow_basis: "annual", san_sha_basis: "day",
+      qimen_void_basis: "day", qimen_horse_basis: "day",
     });
   });
   it("drops invalid values and unknown keys, keeps valid ones", () => {
@@ -38,6 +39,12 @@ describe("schoolConfig", () => {
   });
   it("survives malformed JSON", () => {
     expect(parseSchoolConfig("{not json")).toEqual(DEFAULT_SCHOOL_CONFIG);
+  });
+  it("parses independent hour-based Qimen marker overrides", () => {
+    const c = parseSchoolConfig({ qimen_void_basis: "hour", qimen_horse_basis: "hour" });
+    expect(c.qimen_void_basis).toBe("hour");
+    expect(c.qimen_horse_basis).toBe("hour");
+    expect(configChip(c)).toBe("转盘 · 置闰 · 寄坤 · 时空 · 时马");
   });
   it("falls back from manual Yong Shen when no elements are chosen", () => {
     expect(parseSchoolConfig({ bazi_yong_shen_method: "manual" }).bazi_yong_shen_method).toBe("strength");

@@ -39,6 +39,8 @@ export interface QimenPlate extends Omit<Placement, "stars" | "heavenStems" | "d
   layout: LayoutConfig["qimen_layout"];
   hourPillar: Pillar;
   xunShou: { hanzi: string; hiddenYi: Stem };
+  voidBasis: SchoolConfig["qimen_void_basis"];
+  horseBasis: SchoolConfig["qimen_horse_basis"];
   kongWang: [Branch, Branch];
   horse: Branch;
   horsePalace: PalaceNumber;
@@ -59,9 +61,15 @@ export function buildPlate(params: PlateParams): QimenPlate {
   const earth = earthPlate(params.dun, params.ju);
   const hourPillar = pillarFromIndex(params.hourIndex);
   const xun = xunOf(params.hourIndex);
-  const kongWang = kongWangOfXun(xun);
+  const dayIndex = params.dayIndex;
+  if ((params.config.qimen_void_basis === "day" || params.config.qimen_horse_basis === "day") && dayIndex === undefined) {
+    throw new Error("Day pillar index is required for day-based Qimen markers");
+  }
+  const voidIndex = params.config.qimen_void_basis === "day" ? dayIndex! : params.hourIndex;
+  const horseIndex = params.config.qimen_horse_basis === "day" ? dayIndex! : params.hourIndex;
+  const kongWang = kongWangOfXun(xunOf(voidIndex));
   const kongPalaces = new Set(kongWang.map((b) => BRANCH_INFO[b].palace));
-  const horse = horseOf(branchOfIndex(params.hourIndex));
+  const horse = horseOf(branchOfIndex(horseIndex));
   const horsePalace = BRANCH_INFO[horse].palace;
 
   const palaces = {} as Record<PalaceNumber, QimenPalace>;
@@ -98,6 +106,8 @@ export function buildPlate(params: PlateParams): QimenPlate {
     ju: params.ju,
     layout: params.config.qimen_layout,
     hourPillar,
+    voidBasis: params.config.qimen_void_basis,
+    horseBasis: params.config.qimen_horse_basis,
     xunShou: { hanzi: pillarFromIndex(xun * 10).hanzi, hiddenYi: XUN_YI[xun]! },
     kongWang,
     horse,
@@ -135,7 +145,7 @@ export function castQimen(input: QimenCastInput): QimenChart {
     { epochMs: input.epochMs, zone: input.zone, date: p.dayHourWall, dayIndex: p.day.index },
     input.config.qimen_ju_method,
   );
-  const plate = buildPlate({ dun: ju.dun, ju: ju.ju, hourIndex: p.hour.index, config: input.config });
+  const plate = buildPlate({ dun: ju.dun, ju: ju.ju, hourIndex: p.hour.index, dayIndex: p.day.index, config: input.config });
   return {
     engineVersion: ENGINE_VERSION,
     epochMs: input.epochMs,

@@ -28,7 +28,7 @@ export function QimenGrid3x3({ plate, selfPalace, matterPalace, dimOthers = fals
           c.stars.length && `star ${c.stars.map((s) => QIMEN_STAR_INFO[s].english).join(" and ")}`,
           door && door.english,
           `heaven ${c.heavenStems.map((s) => STEM_INFO[s].hanzi).join("")}, earth ${STEM_INFO[c.earthStem].hanzi}`,
-          c.kongWang && "void", c.yiMa && "horse star", isSelf && "your palace", isMatter && "matter palace",
+          c.kongWang && `void from ${plate.voidBasis} pillar`, c.yiMa && `horse star from ${plate.horseBasis} pillar`, isSelf && "your palace", isMatter && "matter palace",
         ].filter(Boolean).join(", ");
         return (
           <div
@@ -47,8 +47,8 @@ export function QimenGrid3x3({ plate, selfPalace, matterPalace, dimOthers = fals
               <div className="flex items-start justify-between">
                 <Zh className="text-ink-soft">{c.deity ? QIMEN_DEITY_INFO[c.deity].hanzi : ""}</Zh>
                 <span className="flex gap-1">
-                  {c.kongWang && <Zh className="rounded-sm border border-ink-faint px-0.5 text-[0.65rem] text-ink-soft">空</Zh>}
-                  {c.yiMa && <Zh className="rounded-sm border border-ink-faint px-0.5 text-[0.65rem] text-ink-soft">马</Zh>}
+                  {c.kongWang && <Zh title={`Void from the ${plate.voidBasis} pillar`} className="rounded-sm border border-ink-faint px-0.5 text-[0.65rem] text-ink-soft">空</Zh>}
+                  {c.yiMa && <Zh title={`Horse Star from the ${plate.horseBasis} pillar`} className="rounded-sm border border-ink-faint px-0.5 text-[0.65rem] text-ink-soft">马</Zh>}
                 </span>
               </div>
               <div className="flex items-end justify-between gap-1">

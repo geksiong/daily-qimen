@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { castQimen, dayStemPalace } from "../qimenEngine";
+import { analyseIntent, castQimen, dayStemPalace } from "../qimenEngine";
 import { DEFAULT_SCHOOL_CONFIG } from "../schoolConfig";
 import { wallToInstant } from "../solarTime";
 import { QIMEN_DOOR_INFO, type PalaceNumber } from "../glossary";
@@ -17,4 +17,12 @@ it("matches the reference birth-hour chart's pillars, Ju, and doors", () => {
     const door = chart.plate.palaces[p].door;
     return door ? QIMEN_DOOR_INFO[door].hanzi : null;
   })).toEqual(["生门", "伤门", "杜门", "休门", null, "景门", "开门", "惊门", "死门"]);
+  expect(chart.plate.kongWang).toEqual(["xu", "hai"]);
+  expect(chart.plate.palaces[6].kongWang).toBe(true);
+  expect(chart.plate.horse).toBe("shen");
+  expect(chart.plate.horsePalace).toBe(2);
+  const hourMarkers = castQimen({ epochMs, zone, longitude: 103.8, config: { ...DEFAULT_SCHOOL_CONFIG, qimen_void_basis: "hour", qimen_horse_basis: "hour" } }).plate;
+  expect(analyseIntent(hourMarkers, "contract", chart.pillars.day.index).reasons).toContain("kong_wang");
+  expect(analyseIntent(chart.plate, "contract", chart.pillars.day.index).reasons).not.toContain("kong_wang");
+  expect(analyseIntent(chart.plate, "travel", chart.pillars.day.index).secondaryPalaces).toContain(2);
 });
