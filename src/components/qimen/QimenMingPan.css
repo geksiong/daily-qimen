@@ -1,25 +1,25 @@
 /* Full Qimen chart, with south at the top as on a traditional plate. */
-.mingpan { --mp-olive: #777a4d; --mp-detail-size: clamp(.9rem,1.4vw,1rem); border: 1px solid var(--hairline); background: var(--paper-raised); color: var(--ink); overflow: hidden; }
-.mingpan-banner { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1rem 1.25rem; background: var(--mp-olive); color: white; }
-.mingpan-eyebrow { font-size: .65rem; letter-spacing: .16em; opacity: .85; }
-.mingpan-banner h2 { font-family: var(--font-zh-serif); font-size: clamp(1.45rem, 3vw, 2.3rem); line-height: 1.2; }
-.mingpan-banner-mark { font-family: var(--font-zh-serif); font-size: 1.6rem; opacity: .32; }
+.mingpan { --mp-detail-size: clamp(.9rem,1.4vw,1rem); border: 1px solid var(--hairline); background: var(--paper-raised); color: var(--ink); overflow: hidden; }
+.mingpan-banner { padding: 1rem 1.25rem; border-bottom: 1px solid var(--hairline); background: var(--paper); }
+.mingpan-banner h2 { font-family: var(--font-zh-serif); font-size: clamp(1.35rem, 2.5vw, 1.8rem); font-weight: 500; line-height: 1.2; }
 .mingpan-summary { display: grid; grid-template-columns: 1.12fr 1fr; gap: .4rem; padding: .5rem; }
 .mingpan-facts { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); column-gap: 1rem; align-content: start; }
 .mingpan-facts > div { display: flex; flex-direction: column; min-width: 0; padding: .55rem .25rem; border-bottom: 1px solid var(--hairline); }
 .mingpan-facts dt { color: var(--ink-soft); font-size: .75rem; }
 .mingpan-facts dd { min-width: 0; margin-top: .2rem; font-size: .95rem; font-weight: 500; line-height: 1.35; overflow-wrap: anywhere; }
 .mingpan-muted { display: block; color: var(--ink-soft); font-size: .75rem; }
-.mingpan-compass { display: grid; grid-template-columns: 1.6rem repeat(3,minmax(0,1fr)) 1.6rem; padding: .3rem 0; background: var(--mp-olive); color: white; font-size: 1rem; text-align: center; }
+.mingpan-compass { display: grid; grid-template-columns: 1.6rem repeat(3,minmax(0,1fr)) 1.6rem; padding: .3rem 0; background: var(--paper); color: var(--ink-soft); font-size: 1rem; text-align: center; }
 .mingpan-compass > span { align-self: center; white-space: nowrap; line-height: 1.2; font-weight: 600; }
 .mingpan-compass > span:first-child { grid-column: 2; }
 .mingpan-compass > span:nth-child(2) { grid-column: 3; }
 .mingpan-compass > span:nth-child(3) { grid-column: 4; }
 .mingpan-plate-wrap { display: grid; grid-template-columns: 1.6rem minmax(0,1fr) 1.6rem; }
-.mingpan-side { display: flex; align-items: center; justify-content: center; background: var(--mp-olive); color: white; font-size: 1rem; font-weight: 600; text-align: center; }
+.mingpan-side { display: flex; align-items: center; justify-content: center; background: var(--paper); color: var(--ink-soft); font-size: 1rem; font-weight: 600; text-align: center; }
 .mingpan-side > span { writing-mode: vertical-rl; text-orientation: upright; white-space: nowrap; line-height: 1.2; }
-.mingpan-plate { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); grid-template-rows: repeat(3,minmax(0,1fr)); aspect-ratio: 1; border-top: 2px solid var(--ink-soft); border-left: 2px solid var(--ink-soft); }
-.mingpan-cell { position: relative; display: grid; grid-template-rows: minmax(0,1fr) auto minmax(0,1fr); min-width: 0; min-height: 0; padding: .45rem .5rem .3rem; border-right: 2px solid var(--ink-soft); border-bottom: 2px solid var(--ink-soft); }
+.mingpan-plate { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); grid-template-rows: repeat(3,minmax(0,1fr)); aspect-ratio: 1; border: 2px solid var(--ink-faint); }
+.mingpan-cell { position: relative; display: grid; grid-template-rows: minmax(0,1fr) auto minmax(0,1fr); min-width: 0; min-height: 0; padding: .45rem .5rem .3rem; border-right: 1px solid var(--hairline); border-bottom: 1px solid var(--hairline); }
+.mingpan-cell:nth-child(3n) { border-right: 0; }
+.mingpan-cell:nth-last-child(-n+3) { border-bottom: 0; }
 .mingpan-cell-top,.mingpan-cell-bottom { display: grid; align-items: center; gap: .25rem; }
 .mingpan-cell-top,.mingpan-cell-main,.mingpan-cell-bottom { grid-template-columns: minmax(0,1fr) minmax(0,min(5rem,40%)) minmax(0,1fr); }
 .mingpan-component-with-marker { grid-column: 2; display: flex; flex-direction: column; align-items: center; justify-self: center; min-width: 0; gap: .1rem; }
@@ -40,11 +40,9 @@
 .mingpan-center-label { color: var(--ink-soft); border-color: var(--hairline); }
 .mingpan-no-door { color: var(--ink-faint); border-style: dashed; }
 .mingpan-cell-foot { color: var(--ink-soft); font-size: var(--mp-detail-size); }
-.mingpan-compass-bottom { margin-bottom: .5rem; }
-.dark .mingpan { --mp-olive: #555a35; }
 @media (max-width: 700px) {
   .mingpan-summary { grid-template-columns: 1fr; }
-  .mingpan-compass { grid-template-columns: 1.1rem repeat(3,minmax(0,1fr)) 1.1rem; font-size: .8rem; }
+  .mingpan-compass { grid-template-columns: 1.1rem repeat(3,minmax(0,1fr)) 1.1rem; font-size: .95rem; }
   .mingpan-plate-wrap { grid-template-columns: 1.1rem minmax(0,1fr) 1.1rem; }
   .mingpan-side { font-size: .8rem; }
   .mingpan-cell { padding: .3rem; }
@@ -53,7 +51,7 @@
 }
 @media (max-width: 450px) {
   .mingpan { --mp-detail-size: .7rem; }
-  .mingpan-compass { grid-template-columns: .85rem repeat(3,minmax(0,1fr)) .85rem; padding: .2rem 0; font-size: .65rem; }
+  .mingpan-compass { grid-template-columns: .85rem repeat(3,minmax(0,1fr)) .85rem; padding: .2rem 0; font-size: .85rem; }
   .mingpan-plate-wrap { grid-template-columns: .85rem minmax(0,1fr) .85rem; }
   .mingpan-side { font-size: .65rem; }
   .mingpan-cell { grid-template-rows: minmax(0,1.2fr) auto minmax(0,.8fr); padding: .2rem; }

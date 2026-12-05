@@ -26,10 +26,9 @@ export function QimenMingPan({ chart, source, title }: { chart: QimenChart; sour
   const ju = chart.ju;
   const plate = chart.plate;
   return (
-    <section className="mingpan" aria-label={`${title} Qimen chart`}>
+    <section className="mingpan" aria-label={title}>
       <header className="mingpan-banner">
-        <div><span className="mingpan-eyebrow">奇门遁甲 · QIMEN DUNJIA</span><h2>{title}</h2></div>
-        <span className="mingpan-banner-mark" aria-hidden>奇門</span>
+        <h2>{title}</h2>
       </header>
       <div className="mingpan-summary">
         <div className="grid grid-cols-4 gap-2 sm:gap-4" aria-label="Four pillars">
@@ -85,7 +84,7 @@ export function QimenMingPan({ chart, source, title }: { chart: QimenChart; sour
         </div>
         <SidePalace palace={7} />
       </div>
-      <div className="mingpan-compass mingpan-compass-bottom" aria-hidden>
+      <div className="mingpan-compass" aria-hidden>
         {([8, 1, 6] as const).map((p) => <BorderPalace key={p} palace={p} />)}
       </div>
     </section>
