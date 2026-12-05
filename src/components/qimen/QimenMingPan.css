@@ -72,6 +72,10 @@
 .mingpan-cell-top small { margin-left: .1rem; font-size: var(--mp-detail-size); }
 .mingpan-heaven,.mingpan-earth { font-size: clamp(1.25rem,2.6vw,1.9rem); font-weight: 700; }
 .mingpan-heaven,.mingpan-earth { grid-column: 2; justify-self: center; }
+.mingpan-earth-pair { grid-column: 2; display: flex; flex-direction: column; align-items: center; justify-self: center; gap: .05rem; }
+.mingpan-earth-pair .mingpan-earth { line-height: 1; }
+.mingpan-stem-pair-marker { display: grid; place-items: center; min-width: 1.2em; height: 1.2em; font-size: clamp(.9rem,1.9vw,1.25rem); line-height: 1; }
+.mingpan-stem-pair-unknown { border: 1px solid currentColor; border-radius: 50%; color: var(--ink-soft); font-family: sans-serif; font-size: clamp(.8rem,1.6vw,1rem); font-weight: 600; }
 .mingpan-cell-main { display: grid; align-items: center; gap: .25rem; }
 .mingpan-star,.mingpan-deity-name { font-size: clamp(1.25rem,2.6vw,1.9rem); font-weight: 700; line-height: 1.15; writing-mode: vertical-rl; }
 .mingpan-star,.mingpan-deity-name { justify-self: center; }
@@ -105,6 +109,8 @@
   .mingpan-cell-top { font-size: 1rem; }
   .mingpan-cell-top,.mingpan-cell-main,.mingpan-cell-bottom { gap: 0; }
   .mingpan-heaven,.mingpan-earth,.mingpan-star,.mingpan-deity-name { font-size: clamp(1rem,3.8vw,1.2rem); }
+  .mingpan-earth-pair { gap: 0; }
+  .mingpan-stem-pair-marker,.mingpan-stem-pair-unknown { height: 1em; font-size: .72rem; }
   .mingpan-door,.mingpan-center-label,.mingpan-no-door { font-size: clamp(1.25rem,5vw,1.8rem); }
   .mingpan-door,.mingpan-center-label,.mingpan-no-door { border-width: 2px; }
   .mingpan-component-with-marker { gap: .15rem; }
