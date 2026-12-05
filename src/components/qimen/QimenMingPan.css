@@ -87,6 +87,9 @@
 .mingpan-center-label { color: var(--ink-soft); border-color: var(--hairline); }
 .mingpan-no-door { color: var(--ink-faint); border-style: dashed; }
 .mingpan-cell-foot { color: var(--ink-soft); font-size: var(--mp-detail-size); }
+.mingpan-cell-annotations { position: absolute; bottom: .35rem; left: .35rem; display: flex; align-items: flex-end; gap: .12rem; max-width: 42%; max-height: 55%; pointer-events: none; }
+.mingpan-annotation { writing-mode: vertical-rl; text-orientation: upright; color: var(--ink); font-size: clamp(.52rem,.85vw,.7rem); line-height: 1; white-space: nowrap; }
+.mingpan-annotation-favourable { color: var(--cinnabar); }
 @media (max-width: 700px) {
   .mingpan { --mp-outer-side: 2.6rem; --mp-inner-side: 1.1rem; }
   .mingpan-hex-item { gap: .15rem; min-height: 2.65rem; }
@@ -128,4 +131,6 @@
   .mingpan-cell-markers .mingpan-cell-marker { padding: .02rem .08rem; font-size: .6rem; }
   .mingpan-cell-markers .mingpan-symbol-badge { padding: 0; font-size: .7rem; }
   .mingpan-cell-foot { right: .2rem; bottom: .12rem; left: .2rem; }
+  .mingpan-cell-annotations { bottom: .16rem; left: .12rem; gap: .04rem; max-width: 44%; max-height: 55%; }
+  .mingpan-annotation { font-size: .48rem; }
 }

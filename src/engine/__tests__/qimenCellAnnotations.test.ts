@@ -1,0 +1,48 @@
+import { describe, expect, it } from "vitest";
+import { qimenCellAnnotations } from "../qimenCellAnnotations";
+import { buildPlate } from "../qimenEngine";
+import { DEFAULT_SCHOOL_CONFIG } from "../schoolConfig";
+import type { PalaceNumber, QimenDeity, QimenDoor, Stem } from "../glossary";
+
+function fixture(palace: PalaceNumber, heaven: Stem[], earth: Stem, door: QimenDoor, deity: QimenDeity, hiddenYi: Stem = "gui") {
+  const plate = buildPlate({ dun: "yang", ju: 1, hourIndex: 50, dayIndex: 0, config: DEFAULT_SCHOOL_CONFIG });
+  plate.xunShou.hiddenYi = hiddenYi;
+  plate.palaces[palace] = { ...plate.palaces[palace], heavenStems: heaven, earthStem: earth, door, deity, jiXing: [] };
+  return qimenCellAnnotations(plate, palace).map((a) => a.hanzi);
+}
+
+describe("moment chart cell annotations", () => {
+  it("uses the sample charts' door and palace oppression convention", () => {
+    expect(fixture(4, ["ding"], "ji", "kai", "jiu_tian")).toContain("門迫");
+    expect(fixture(4, ["ji"], "xin", "si_door", "jiu_di")).toContain("宮迫");
+  });
+
+  it("keeps multiple favourable and adverse labels on one palace", () => {
+    const labels = fixture(6, ["bing"], "gui", "sheng", "tai_yin", "gui");
+    expect(labels).toEqual(expect.arrayContaining(["真詐", "權怡", "丙奇入墓"]));
+  });
+
+  it("recognises the reference's red combinations", () => {
+    expect(fixture(4, ["yi"], "xin", "du", "jiu_tian")).toContain("乙奇旺相");
+    expect(fixture(3, ["yi"], "geng", "jing_view", "liu_he")).toContain("乙奇昇殿");
+    expect(fixture(9, ["bing"], "ren", "sheng", "jiu_di", "ren")).toEqual(expect.arrayContaining(["丙奇昇殿", "重詐", "權怡"]));
+    expect(fixture(2, ["bing"], "wu", "si_door", "jiu_tian", "wu")).toEqual(expect.arrayContaining(["丙奇得使", "鳥穴"]));
+    expect(fixture(4, ["ji"], "geng", "si_door", "jiu_di")).toContain("鬼假");
+    expect(fixture(7, ["ren"], "ji", "jing_fear", "jiu_tian")).toContain("人假");
+    expect(fixture(8, ["yi"], "ding", "sheng", "liu_he")).toContain("休詐");
+    expect(fixture(2, ["bing"], "bing", "kai", "xuan_wu")).toContain("天遁");
+    const plate = buildPlate({ dun: "yang", ju: 1, hourIndex: 50, dayIndex: 0, config: DEFAULT_SCHOOL_CONFIG });
+    const leadPalace = plate.zhiShiPalace;
+    plate.palaces[leadPalace] = { ...plate.palaces[leadPalace], heavenStems: ["ding"], door: plate.zhiShiDoor };
+    expect(qimenCellAnnotations(plate, leadPalace).map((a) => a.hanzi)).toContain("玉女");
+  });
+
+  it("recognises the reference's black stem and palace conditions", () => {
+    expect(fixture(4, ["xin"], "yi", "xiu", "jiu_di")).toEqual(expect.arrayContaining(["辛入墓", "白虎猖狂"]));
+    expect(fixture(7, ["ren"], "geng", "du", "jiu_tian", "ren")).toContain("飛宮");
+    expect(fixture(1, ["geng"], "gui", "si_door", "tai_yin")).toEqual(expect.arrayContaining(["大格", "門迫"]));
+    expect(fixture(9, ["geng"], "bing", "jing_view", "jiu_di")).toContain("白熒");
+    expect(fixture(6, ["geng"], "geng", "sheng", "teng_she")).toContain("戰格");
+    expect(fixture(2, ["gui"], "ji", "kai", "liu_he")).toContain("癸入墓");
+  });
+});
