@@ -8,7 +8,7 @@ import {
 } from "./glossary";
 import { INTENT_INFO, type Intent, type QimenSymbol } from "./intents";
 import { JI_XING_PALACE, XUN_YI, branchOfIndex, horseOf, kongWangOfXun, stemOfIndex, xunOf } from "./lookupTables";
-import { PALACES, earthPlate, hourFacts, type LayoutConfig, type PlateParams, type Placement } from "./qimenCommon";
+import { PALACES, earthPlate, hourFacts, starWithHome, type LayoutConfig, type PlateParams, type Placement } from "./qimenCommon";
 import { feiPan } from "./qimenFeiPan";
 import { computeJu, type JuResult } from "./qimenJu";
 import { zhuanPan } from "./qimenZhuanPan";
@@ -43,6 +43,14 @@ export interface QimenPlate extends Omit<Placement, "stars" | "heavenStems" | "d
   horse: Branch;
   horsePalace: PalaceNumber;
   palaces: Record<PalaceNumber, QimenPalace>;
+}
+
+/** Tian Yi: the home star of the palace where Zhi Fu lands, located on the current heaven plate. */
+export function tianYi(plate: QimenPlate): { star: QimenStar; palace: PalaceNumber } {
+  const star = starWithHome(plate.zhiFuPalace);
+  const palace = PALACES.find((p) => plate.palaces[p].stars.includes(star));
+  if (!palace) throw new Error(`Tian Yi star ${star} is missing from the plate`);
+  return { star, palace };
 }
 
 /** Build the plate from Dun, Ju and hour (no clock, no tyme4ts time lookups). */

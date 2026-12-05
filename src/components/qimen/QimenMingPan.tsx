@@ -1,8 +1,8 @@
 import { BRANCH_INFO, PALACE_INFO, QIMEN_DEITY_INFO, QIMEN_DOOR_INFO, QIMEN_STAR_INFO, STEM_INFO, type PalaceNumber } from "@/engine/glossary";
 import { XUN_YI } from "@/engine/lookupTables";
-import type { QimenChart } from "@/engine/qimenEngine";
+import { tianYi, type QimenChart } from "@/engine/qimenEngine";
 import { instantToWall } from "@/engine/solarTime";
-import { pillarFromIndex } from "@/engine/tymeAdapter";
+import { lunarDateTimeLabel, pillarFromIndex } from "@/engine/tymeAdapter";
 import { PillarCard } from "../PillarCard";
 import { Zh } from "../ui/Zh";
 import "./QimenMingPan.css";
@@ -28,6 +28,8 @@ export function QimenMingPan({ chart, source, title }: { chart: QimenChart; sour
   const time = `${String(wall.hour).padStart(2, "0")}:${String(wall.minute).padStart(2, "0")}`;
   const ju = chart.ju;
   const plate = chart.plate;
+  const lunarLabel = lunarDateTimeLabel(wall);
+  const tianYiInfo = tianYi(plate);
   return (
     <section className="mingpan" aria-label={title}>
       <header className="mingpan-banner">
@@ -43,6 +45,7 @@ export function QimenMingPan({ chart, source, title }: { chart: QimenChart; sour
         <dl className="mingpan-facts">
           <div><dt>阳历 · Solar</dt><dd>{date}</dd></div>
           <div><dt>时间 · Time</dt><dd>{time} <span className="mingpan-muted">{chart.zone}</span></dd></div>
+          <div><dt>农历 · Lunar</dt><dd><Zh>{lunarLabel}</Zh></dd></div>
           <div><dt>节气 · Term</dt><dd><Zh>{ju.termName}</Zh></dd></div>
           <div><dt>局数 · Ju</dt><dd><Zh>{ju.dun === "yin" ? "阴遁" : "阳遁"}{NUMERALS[ju.ju - 1]}局</Zh> · <Zh>{{ upper: "上元", middle: "中元", lower: "下元" }[ju.yuan]}</Zh></dd></div>
           <div><dt>值使 · Lead door</dt><dd><Zh>{QIMEN_DOOR_INFO[plate.zhiShiDoor].hanzi}</Zh> · {PALACE_INFO[plate.zhiShiPalace].direction}</dd></div>
@@ -64,6 +67,8 @@ export function QimenMingPan({ chart, source, title }: { chart: QimenChart; sour
               </details>
             </dd>
           </div>
+          <div><dt>符首 · Hidden stem</dt><dd><Zh>{STEM_INFO[plate.xunShou.hiddenYi].hanzi}</Zh></dd></div>
+          <div><dt>天乙 · Tian Yi</dt><dd><Zh>{QIMEN_STAR_INFO[tianYiInfo.star].hanzi}</Zh> · <Zh>{PALACE_INFO[tianYiInfo.palace].directionHanzi}</Zh> {PALACE_INFO[tianYiInfo.palace].direction}{tianYiInfo.palace}</dd></div>
           <div><dt>格局 · Formation</dt><dd><Zh>{plate.starFanYin ? "星反吟" : plate.starFuYin ? "星伏吟" : plate.doorFanYin ? "门反吟" : plate.doorFuYin ? "门伏吟" : "无"}</Zh></dd></div>
         </dl>
       </div>

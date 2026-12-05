@@ -8,7 +8,7 @@ import { PALACE_RING, QIMEN_DOORS, QIMEN_STARS, type PalaceNumber } from "../glo
 import { INTENTS } from "../intents";
 import { JU_TABLE, SOLAR_TERM_NAMES, fuTouIndex, kongWangOfXun, xunOf } from "../lookupTables";
 import { PALACES, earthPlate, fly } from "../qimenCommon";
-import { analyseIntent, buildPlate, castQimen } from "../qimenEngine";
+import { analyseIntent, buildPlate, castQimen, tianYi } from "../qimenEngine";
 import { chaiBu } from "../qimenJu";
 import { DEFAULT_SCHOOL_CONFIG, parseSchoolConfig, type SchoolConfig } from "../schoolConfig";
 import { wallToInstant } from "../solarTime";
@@ -66,6 +66,7 @@ describe("Zhuan Pan", () => {
     expect(plate.zhiFuPalace).toBe(9);
     expect(plate.starFanYin).toBe(true);
     expect(plate.palaces[9].stars).toEqual(["peng"]);
+    expect(tianYi(plate)).toEqual({ star: "ying", palace: 1 });
     expect(plate.palaces[9].heavenStems).toEqual(["wu"]);
     expect(plate.palaces[8].stars).toEqual(["rui", "qin"]);
     expect(plate.palaces[8].heavenStems).toEqual(["ji", "ren"]);
@@ -112,6 +113,7 @@ describe("Fei Pan", () => {
     const plate = buildPlate({ dun: "yang", ju: 1, hourIndex: idx("乙丑"), config: cfg({ qimen_layout: "fei_pan" }) });
     const starAt = Object.fromEntries(PALACES.map((p) => [p, plate.palaces[p].stars[0]]));
     expect(starAt).toEqual({ 9: "peng", 1: "rui", 2: "chong", 3: "fu_star", 4: "qin", 5: "xin_star", 6: "zhu_star", 7: "ren_star", 8: "ying" });
+    expect(tianYi(plate)).toEqual({ star: "ying", palace: 8 });
     expect(plate.starFanYin).toBe(true);
     const doorAt = Object.fromEntries(PALACES.map((p) => [p, plate.palaces[p].door]));
     expect(doorAt).toEqual({ 2: "xiu", 3: "si_door", 4: "shang", 5: "du", 6: null, 7: "kai", 8: "jing_fear", 9: "sheng", 1: "jing_view" });

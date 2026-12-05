@@ -167,6 +167,15 @@ export function calendarDay(year: number, month: number, day: number): CalendarD
   };
 }
 
+/** Lunar date and traditional hour for a local wall time, e.g. 一九八〇年九月十六日辰时. */
+export function lunarDateTimeLabel(wall: WallTime): string {
+  const hour = solarTimeOf(wall).getLunarHour();
+  const day = hour.getLunarDay();
+  const month = day.getLunarMonth();
+  const year = String(month.getLunarYear().getYear()).replace(/\d/g, (digit) => "〇一二三四五六七八九"[Number(digit)]!);
+  return `${year}年${month.getName()}${day.getName()}日${hour.getName()}`;
+}
+
 // ── Solar terms & day cycle (used by the Qimen Ju methods) ──────────────────
 
 export interface SolarTermInfo {

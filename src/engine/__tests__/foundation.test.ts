@@ -149,4 +149,9 @@ describe("calendarDay", () => {
       lunarLabel: "丙午年 十月廿一", solarTerm: "小雪", solarTermDay: 7, officer: "cheng", twelveGod: "ming_tang",
     });
   });
+  it("formats the reference chart's lunar date and hour", async () => {
+    const { lunarDateTimeLabel } = await import("../tymeAdapter");
+    expect(lunarDateTimeLabel({ year: 1980, month: 10, day: 24, hour: 8, minute: 25, second: 0 }))
+      .toBe("一九八〇年九月十六日辰时");
+  });
 });
