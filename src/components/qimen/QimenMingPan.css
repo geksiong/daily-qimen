@@ -28,6 +28,7 @@
 .mingpan-cell-top,.mingpan-cell-bottom { display: grid; align-items: center; gap: .25rem; }
 .mingpan-cell-top,.mingpan-cell-main,.mingpan-cell-bottom { grid-template-columns: minmax(0,1fr) minmax(0,min(5rem,40%)) minmax(0,1fr); }
 .mingpan-component-with-marker { grid-column: 2; display: flex; flex-direction: column; align-items: center; justify-self: center; min-width: 0; gap: .1rem; }
+.mingpan-cell-top .mingpan-component-with-marker { position: relative; }
 .mingpan-cell-main > .mingpan-component-with-marker { width: 100%; max-width: 5rem; }
 .mingpan-cell-foot { position: absolute; right: .5rem; bottom: .3rem; left: .5rem; }
 .mingpan-cell-markers { position: absolute; top: .35rem; right: .35rem; display: flex; flex-direction: column; align-items: flex-end; gap: .15rem; }
@@ -37,6 +38,7 @@
 .mingpan-badge-oppression { border-color: var(--warn-fg); background: var(--warn-bg); color: var(--warn-fg); }
 .mingpan-badge-horse { border-color: var(--cinnabar); color: var(--cinnabar); }
 .mingpan-badge-void { border-color: var(--water-fg); background: var(--water-bg); color: var(--water-fg); }
+.mingpan-badge-life { position: absolute; top: .3rem; right: calc(100% + .15rem); border-color: var(--ink); background: var(--ink); color: var(--paper-raised); }
 .mingpan-dun-marker { border-color: var(--ink-soft); border-radius: 999px; background: var(--ink-soft); color: var(--paper-raised); font-weight: 600; }
 .mingpan-cell-top { font-size: clamp(1.1rem,2.3vw,1.5rem); font-weight: 700; }
 .mingpan-cell-top > span:first-child { align-self: start; }
