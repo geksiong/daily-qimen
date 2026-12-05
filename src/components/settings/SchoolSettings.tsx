@@ -15,13 +15,16 @@ function Tag({ status }: { status?: OptionLabel["status"] }) {
 }
 
 /** Per-profile school settings (UI_UX §3b). Advisor mode shows a summary with a reveal. */
-export function SchoolSettings({ profile }: { profile: Profile }) {
+export function SchoolSettings({ profile, settingKeys, onSettingsChange }: { profile: Profile; settingKeys?: readonly string[]; onSettingsChange?: () => void }) {
   const { write, profiles } = useData();
   const { mode } = usePreferences();
   const cfg = profile.schoolConfig;
-  const save = (next: Partial<SchoolConfig>) => write((db) => updateProfile(db, profile.id, { schoolConfig: parseSchoolConfig({ ...cfg, ...next }) }));
+  const save = (next: Partial<SchoolConfig>) => {
+    onSettingsChange?.();
+    return write((db) => updateProfile(db, profile.id, { schoolConfig: parseSchoolConfig({ ...cfg, ...next }) }));
+  };
 
-  if (mode === "advisor") {
+  if (mode === "advisor" && !settingKeys) {
     return (
       <p className="rounded-[var(--radius-card)] border border-hairline bg-paper-raised p-5 text-sm text-ink-soft">
         Using {JSON.stringify(cfg) === JSON.stringify(DEFAULT_SCHOOL_CONFIG) ? "standard" : "custom"} settings (<Zh>{configChip(cfg)}</Zh>).
@@ -34,8 +37,8 @@ export function SchoolSettings({ profile }: { profile: Profile }) {
     <div className="space-y-8">
       <div className="flex flex-wrap items-center gap-3 text-sm">
         <span className="text-ink-soft">Settings for <strong className="text-ink">{profile.name}</strong> · <Zh>{configChip(cfg)}</Zh></span>
-        <Button variant="secondary" onClick={() => void write((db) => updateProfile(db, profile.id, { schoolConfig: DEFAULT_SCHOOL_CONFIG }))}>Reset to defaults</Button>
-        {profiles.length > 1 && (
+        {!settingKeys && <Button variant="secondary" onClick={() => void write((db) => updateProfile(db, profile.id, { schoolConfig: DEFAULT_SCHOOL_CONFIG }))}>Reset to defaults</Button>}
+        {!settingKeys && profiles.length > 1 && (
           <Button variant="secondary" onClick={() => void write((db) => profiles.forEach((p) => updateProfile(db, p.id, { schoolConfig: cfg })))}>
             Copy to all profiles
           </Button>
@@ -47,12 +50,12 @@ export function SchoolSettings({ profile }: { profile: Profile }) {
         Use True Solar Time <Zh className="text-ink-soft">真太阳时</Zh>
       </label>
 
-      {GROUPS.map((g) => (
+      {GROUPS.filter((g) => !settingKeys || SCHOOL_SETTINGS.some((s) => s.group === g.id && settingKeys.includes(s.key))).map((g) => (
         <section key={g.id} className="rounded-[var(--radius-card)] border border-hairline bg-paper-raised px-5">
           <h3 className="flex items-baseline gap-2 border-b border-hairline py-3">
             <Zh serif className="text-lg">{g.hanzi}</Zh><span className="text-sm text-ink-soft">{g.english}</span>
           </h3>
-          {SCHOOL_SETTINGS.filter((s) => s.group === g.id && (!("visible" in s) || !s.visible || s.visible(cfg))).map((s) => {
+          {SCHOOL_SETTINGS.filter((s) => s.group === g.id && (!settingKeys || settingKeys.includes(s.key)) && (!("visible" in s) || !s.visible || s.visible(cfg))).map((s) => {
             const value = cfg[s.key] as string;
             return (
               <fieldset key={s.key} className="border-b border-hairline py-4 last:border-b-0">

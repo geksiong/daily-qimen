@@ -9,6 +9,7 @@ import { instantToWall } from "@/engine/solarTime";
 import { pillarFromIndex, type Pillar } from "@/engine/tymeAdapter";
 import { CopyForAI } from "../CopyForAI";
 import { useData } from "../DataProvider";
+import { ChartSettings } from "../settings/ChartSettings";
 import { PageHeader } from "../ui/PageHeader";
 import { Zh } from "../ui/Zh";
 
@@ -90,7 +91,11 @@ export function BaziView() {
 
   return (
     <div className="mx-auto max-w-4xl space-y-12">
-      <PageHeader hanzi="八字" english="Four Pillars" subtitle={<>{activeProfile.name} · {activeProfile.birthDate} {activeProfile.birthTime ?? "(time unknown)"}</>} />
+      <PageHeader hanzi="八字" english="Four Pillars" subtitle={<>
+        <span>{activeProfile.name} · {activeProfile.birthDate} {activeProfile.birthTime ?? "(time unknown)"}</span>
+        <ChartSettings page="bazi" profile={activeProfile} solarApplied={natal.tstApplied} solarOffsetMinutes={natal.tstApplied ? natal.tstOffsetMinutes : undefined}
+          solarUnavailableReason={activeProfile.schoolConfig.use_true_solar_time ? !activeProfile.birthTime ? "birth time is unknown" : activeProfile.birthLng === null ? "birth longitude is unknown" : undefined : undefined} />
+      </>} />
 
       <section aria-labelledby="pillars">
         <h2 id="pillars" className="sr-only">Natal pillars</h2>

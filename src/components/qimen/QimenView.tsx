@@ -7,13 +7,13 @@ import { optimalDirection } from "@/engine/direction";
 import { PALACE_INFO, QIMEN_DOOR_INFO, QIMEN_STAR_INFO, STEM_INFO } from "@/engine/glossary";
 import { INTENTS, INTENT_INFO, type Intent } from "@/engine/intents";
 import { analyseIntent, castQimen, dayStemPalace, type ZhuKe } from "@/engine/qimenEngine";
-import { configChip } from "@/engine/schoolConfig";
 import { formatOffsetBadge, instantToWall, wallToInstant } from "@/engine/solarTime";
 import { dayAlmanac } from "@/engine/tongShuEngine";
 import { ENGINE_VERSION } from "@/engine/version";
 import { DIRECTION_NAME, FORMATION_LABEL } from "@/lib/format";
 import { useData } from "../DataProvider";
 import { usePreferences } from "../PreferencesProvider";
+import { ChartSettings } from "../settings/ChartSettings";
 import { Button, Field, inputClass } from "../ui/form";
 import { PageHeader } from "../ui/PageHeader";
 import { Term } from "../ui/Term";
@@ -99,7 +99,14 @@ export function QimenView() {
   const birthPosition = useBirth && r ? dayStemPalace(r.chart.plate, r.chart.pillars.day.index) : null;
   return (
     <div className="mx-auto max-w-5xl">
-      <PageHeader hanzi="奇门" english="Qimen Dunjia" subtitle={<>Explore your birth chart or cast a chart for a moment. <Zh>{configChip(activeProfile.schoolConfig)}</Zh> · <Link href="/settings/" className="underline underline-offset-2">change</Link></>} />
+      <PageHeader hanzi="奇门" english="Qimen Dunjia" subtitle={<>
+        <span>Explore your birth chart or cast a chart for a moment.</span>
+        <ChartSettings page="qimen" profile={activeProfile}
+          solarApplied={activeProfile.schoolConfig.use_true_solar_time && chartLongitude !== null}
+          solarOffsetMinutes={r?.chart.tstOffsetMinutes}
+          solarUnavailableReason={activeProfile.schoolConfig.use_true_solar_time && chartLongitude === null ? useBirth ? "birth longitude is unknown" : "current location has no longitude" : undefined}
+          onSettingsChange={() => setSavedId(null)} />
+      </>} />
 
       <div className="mb-4 flex flex-wrap gap-2" role="group" aria-label="Chart source">
         <Button variant={useBirth ? "primary" : "secondary"} onClick={() => { setChartSource("birth"); setSavedId(null); }} disabled={!birthAvailable}>命盘 · Birth chart</Button>
@@ -184,7 +191,7 @@ export function QimenView() {
               </dd>
               <dt>Formations</dt>
               <dd>{r.analysis.formations.length ? r.analysis.formations.map((f) => <span key={f} className="mr-2"><Zh>{FORMATION_LABEL[f].hanzi}</Zh> {FORMATION_LABEL[f].english}</span>) : "None in the matter palace"}</dd>
-              <dt>TST</dt><dd>{r.chart.tstOffsetMinutes ? formatOffsetBadge(r.chart.tstOffsetMinutes) : "off"}</dd>
+              <dt>TST</dt><dd>{activeProfile.schoolConfig.use_true_solar_time && chartLongitude !== null ? `on · ${formatOffsetBadge(r.chart.tstOffsetMinutes)}` : "off"}</dd>
             </dl>
 
             <div className="space-y-3 border-t border-hairline pt-4">
