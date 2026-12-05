@@ -1,15 +1,23 @@
 import { PALACE_INFO, QIMEN_DEITY_INFO, QIMEN_DOOR_INFO, QIMEN_STAR_INFO, STEM_INFO, type PalaceNumber } from "@/engine/glossary";
-import type { QimenPlate } from "@/engine/qimenEngine";
+import { qimenAgeRanges } from "@/engine/qimenAgeRanges";
+import { instantToWall } from "@/engine/solarTime";
+import type { QimenChart, QimenPlate } from "@/engine/qimenEngine";
 import { Zh } from "../ui/Zh";
 
 const LAYOUT: PalaceNumber[] = [4, 9, 2, 3, 5, 7, 8, 1, 6];
 
 /** English-first plate retaining the Chinese symbols and stems from the original grid. */
-export function AdvisorQimenPlate({ plate, selfPalace, matterPalace }: {
+export function AdvisorQimenPlate({ plate, selfPalace, matterPalace, birthChart, currentEpochMs }: {
   plate: QimenPlate;
   selfPalace?: PalaceNumber;
   matterPalace?: PalaceNumber;
+  birthChart?: QimenChart;
+  currentEpochMs?: number | null;
 }) {
+  const ageRanges = birthChart ? qimenAgeRanges(birthChart.pillars.year.branch) : null;
+  const currentAge = birthChart && currentEpochMs != null
+    ? instantToWall(currentEpochMs, birthChart.zone).year - instantToWall(birthChart.epochMs, birthChart.zone).year + 1
+    : null;
   return (
     <div role="grid" aria-label="Qimen plate, south at the top" className="grid grid-cols-3 overflow-hidden rounded-[var(--radius-card)] border border-hairline bg-paper-raised">
       {LAYOUT.map((p) => {
@@ -22,10 +30,12 @@ export function AdvisorQimenPlate({ plate, selfPalace, matterPalace }: {
         const earth = STEM_INFO[cell.earthStem].hanzi;
         const isMatter = p === matterPalace;
         const isSelf = p === selfPalace;
+        const ageRange = ageRanges?.[p];
+        const isCurrentAgeRange = ageRange && currentAge !== null && currentAge >= ageRange.start && currentAge <= ageRange.end;
         const dim = matterPalace !== undefined && !isMatter && !isSelf;
         return (
           <div key={p} role="gridcell"
-            aria-label={`${info.english} palace ${p}, ${info.direction}; ${door?.english ?? "no door"}; ${deity?.english ?? "no deity"}; ${stars.map((s) => s.english).join(" and ") || "no star"}; heaven ${heaven || "none"}; earth ${earth}${cell.kongWang ? `; void from ${plate.voidBasis} pillar` : ""}${cell.yiMa ? `; horse star from ${plate.horseBasis} pillar` : ""}${isMatter ? "; matter palace" : ""}${isSelf ? "; your palace" : ""}`}
+            aria-label={`${info.english} palace ${p}, ${info.direction}${ageRange ? `; ages ${ageRange.start} to ${ageRange.end}${isCurrentAgeRange ? ", current age range" : ""}` : ""}; ${door?.english ?? "no door"}; ${deity?.english ?? "no deity"}; ${stars.map((s) => s.english).join(" and ") || "no star"}; heaven ${heaven || "none"}; earth ${earth}${cell.kongWang ? `; void from ${plate.voidBasis} pillar` : ""}${cell.yiMa ? `; horse star from ${plate.horseBasis} pillar` : ""}${isMatter ? "; matter palace" : ""}${isSelf ? "; your palace" : ""}`}
             className={`min-h-36 min-w-0 border-hairline p-2 transition-opacity sm:min-h-40 sm:p-3 [&:nth-child(-n+6)]:border-b [&:not(:nth-child(3n))]:border-r ${isMatter ? "bg-[var(--ok-bg)]" : ""} ${dim ? "opacity-60" : ""}`}>
             <div className="flex items-start justify-between gap-1 text-[.68rem] font-semibold text-ink-soft sm:text-xs">
               <span>{info.direction === "C" ? "Center" : info.direction} <Zh className="font-normal">{info.hanzi}</Zh></span>
@@ -49,6 +59,7 @@ export function AdvisorQimenPlate({ plate, selfPalace, matterPalace }: {
               {cell.kongWang && <span title={`Void from the ${plate.voidBasis} pillar`}>Void <Zh>空</Zh></span>}
               {cell.yiMa && <span title={`Horse Star from the ${plate.horseBasis} pillar`}>Horse <Zh>马</Zh></span>}
             </div>}
+            {ageRange && <div className="mt-1 text-right text-[.65rem] font-semibold tabular-nums text-ink sm:text-xs" title={`Ages ${ageRange.start}–${ageRange.end}${isCurrentAgeRange ? " · current age range" : ""}`}>{isCurrentAgeRange && <span className="mr-0.5 text-[var(--cinnabar)]" aria-hidden="true">★</span>}{ageRange.start}–{ageRange.end}</div>}
           </div>
         );
       })}

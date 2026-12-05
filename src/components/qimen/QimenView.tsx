@@ -53,11 +53,19 @@ export function QimenView() {
   const [when, setWhen] = useState<string>("");
   const [savedId, setSavedId] = useState<string | null>(null);
   const [reviewDate, setReviewDate] = useState("");
+  const [currentEpochMs, setCurrentEpochMs] = useState<number | null>(null);
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- the clock is read only on the client
     setWhen(toLocalInput(Date.now(), location.tz));
   }, [location.tz]);
+
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- the clock is read only on the client
+    setCurrentEpochMs(Date.now());
+    const timer = window.setInterval(() => setCurrentEpochMs(Date.now()), 60_000);
+    return () => window.clearInterval(timer);
+  }, []);
 
   const birthAvailable = Boolean(activeProfile?.birthTime);
   const useBirth = chartSource === "birth" && birthAvailable;
@@ -138,12 +146,13 @@ export function QimenView() {
         <div className="mt-8 space-y-8">
           <div className="space-y-3">
             {mode === "practitioner"
-              ? <QimenMingPan chart={r.chart} source={useBirth ? "birth" : "moment"} title={useBirth ? "奇门命盘 · Birth chart" : "奇门时盘 · Moment chart"} />
-              : <AdvisorQimenPlate plate={r.chart.plate} selfPalace={useBirth ? birthPosition?.palace : r.analysis?.selfPalace} matterPalace={useBirth ? undefined : r.analysis?.matterPalace} />}
+              ? <QimenMingPan chart={r.chart} source={useBirth ? "birth" : "moment"} title={useBirth ? "奇门命盘 · Birth chart" : "奇门时盘 · Moment chart"} currentEpochMs={currentEpochMs} />
+              : <AdvisorQimenPlate plate={r.chart.plate} selfPalace={useBirth ? birthPosition?.palace : r.analysis?.selfPalace} matterPalace={useBirth ? undefined : r.analysis?.matterPalace} birthChart={useBirth ? r.chart : undefined} currentEpochMs={currentEpochMs} />}
             <p className="text-xs text-ink-faint">
               {mode === "practitioner"
                 ? <>Each palace shows its trigram, heaven stem, deity, door, star and earth stem. <Zh>空亡</Zh> void · <Zh>驿马</Zh> horse star. </>
                 : <>English names lead each palace; Chinese door, deity, star and stem symbols remain visible. <Zh>空</Zh> void · <Zh>马</Zh> horse star. </>}
+              {useBirth && <>Age ranges start at the birth-year branch and move clockwise in ten-year steps; <span className="text-[var(--cinnabar)]">★</span> marks the current range (nominal age). </>}
               <Link href="/learn/qimen/#reading" className="underline underline-offset-2">How to read a plate</Link>
             </p>
           </div>

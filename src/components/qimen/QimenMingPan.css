@@ -30,7 +30,9 @@
 .mingpan-component-with-marker { grid-column: 2; display: flex; flex-direction: column; align-items: center; justify-self: center; min-width: 0; gap: .1rem; }
 .mingpan-cell-top .mingpan-component-with-marker { position: relative; }
 .mingpan-cell-main > .mingpan-component-with-marker { width: 100%; max-width: 5rem; }
-.mingpan-cell-foot { position: absolute; right: .5rem; bottom: .3rem; left: .5rem; }
+.mingpan-cell-foot { position: absolute; right: .5rem; bottom: .3rem; left: .5rem; display: flex; align-items: end; justify-content: space-between; gap: .2rem; }
+.mingpan-age-range { color: var(--ink); font-variant-numeric: tabular-nums; font-weight: 600; white-space: nowrap; }
+.mingpan-age-star { margin-right: .1rem; color: var(--cinnabar); }
 .mingpan-cell-markers { position: absolute; top: .35rem; right: .35rem; display: flex; flex-direction: column; align-items: flex-end; gap: .15rem; }
 .mingpan-cell-marker { border: 1px solid var(--hairline); border-radius: .2rem; background: var(--paper-raised); padding: .05rem .18rem; color: var(--ink-soft); font-size: var(--mp-detail-size); font-weight: 400; line-height: 1.15; white-space: nowrap; }
 .mingpan-symbol-badge { display: inline-grid; place-items: center; min-width: 1.35rem; min-height: 1.35rem; border-radius: 999px; padding: 0; font-size: .8rem; font-weight: 700; line-height: 1; }
