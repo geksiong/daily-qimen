@@ -36,7 +36,7 @@
 .mingpan-cell:nth-last-child(-n+3) { border-bottom: 0; }
 .mingpan-cell-top,.mingpan-cell-bottom { display: grid; align-items: center; gap: .25rem; }
 .mingpan-cell-top,.mingpan-cell-main,.mingpan-cell-bottom { grid-template-columns: minmax(0,1fr) minmax(0,min(5rem,40%)) minmax(0,1fr); }
-.mingpan-component-with-marker { grid-column: 2; display: flex; flex-direction: column; align-items: center; justify-self: center; min-width: 0; gap: .1rem; }
+.mingpan-component-with-marker { grid-column: 2; display: flex; flex-direction: column; align-items: center; justify-self: center; min-width: 0; gap: .3rem; }
 .mingpan-cell-top .mingpan-component-with-marker { position: relative; }
 .mingpan-cell-main > .mingpan-component-with-marker { width: 100%; max-width: 5rem; }
 .mingpan-cell-foot { position: absolute; right: .5rem; bottom: .3rem; left: .5rem; display: flex; align-items: end; justify-content: space-between; gap: .2rem; }
@@ -44,15 +44,15 @@
 .mingpan-life-topics > span { writing-mode: vertical-rl; text-orientation: upright; }
 .mingpan-age-range { color: var(--ink); font-variant-numeric: tabular-nums; font-weight: 600; white-space: nowrap; }
 .mingpan-age-star { margin-right: .1rem; color: var(--cinnabar); }
-.mingpan-cell-markers { position: absolute; top: .35rem; right: .35rem; display: flex; flex-direction: column; align-items: flex-end; gap: .15rem; }
+.mingpan-cell-markers { position: absolute; top: .35rem; right: .35rem; display: flex; flex-direction: column; align-items: flex-end; gap: .25rem; }
 .mingpan-cell-marker { border: 1px solid var(--hairline); border-radius: .2rem; background: var(--paper-raised); padding: .05rem .18rem; color: var(--ink-soft); font-size: var(--mp-detail-size); font-weight: 400; line-height: 1.15; white-space: nowrap; }
 .mingpan-symbol-badge { display: inline-grid; place-items: center; min-width: 1.35rem; min-height: 1.35rem; border-radius: 999px; padding: 0; font-size: .8rem; font-weight: 700; line-height: 1; }
 .mingpan-badge-punishment { border-color: var(--bad-fg); background: var(--bad-bg); color: var(--bad-fg); }
 .mingpan-badge-oppression { border-color: var(--warn-fg); background: var(--warn-bg); color: var(--warn-fg); }
 .mingpan-badge-horse { border-color: var(--cinnabar); color: var(--cinnabar); }
 .mingpan-badge-void { border-color: var(--water-fg); background: var(--water-bg); color: var(--water-fg); }
-.mingpan-badge-life { position: absolute; top: .3rem; right: calc(100% + .15rem); border-color: var(--ink); background: var(--ink); color: var(--paper-raised); }
-.mingpan-dun-marker { border-color: var(--ink-soft); border-radius: 999px; background: var(--ink-soft); color: var(--paper-raised); font-weight: 600; }
+.mingpan-badge-life { position: absolute; top: 50%; right: calc(100% + .35rem); transform: translateY(-50%); border-color: var(--ink); background: var(--ink); color: var(--paper-raised); }
+.mingpan-dun-marker { position: absolute; top: 50%; left: calc(100% + .35rem); transform: translateY(-50%); border-color: var(--ink-soft); border-radius: 999px; background: var(--ink-soft); color: var(--paper-raised); font-weight: 600; }
 .mingpan-cell-top { font-size: clamp(1.1rem,2.3vw,1.5rem); font-weight: 700; }
 .mingpan-cell-top > span:first-child { align-self: start; }
 .mingpan-cell-top small { margin-left: .1rem; font-size: var(--mp-detail-size); }
@@ -61,6 +61,7 @@
 .mingpan-cell-main { display: grid; align-items: center; gap: .25rem; }
 .mingpan-star,.mingpan-deity-name { font-size: clamp(1.25rem,2.6vw,1.9rem); font-weight: 700; line-height: 1.15; writing-mode: vertical-rl; }
 .mingpan-star,.mingpan-deity-name { justify-self: center; }
+.mingpan-star-with-marker { display: flex; flex-direction: column; align-items: center; justify-self: center; gap: .3rem; }
 .mingpan-deity-name { color: var(--ink); }
 .mingpan-door,.mingpan-center-label,.mingpan-no-door { display: grid; place-items: center; aspect-ratio: 1; max-width: 5rem; width: 100%; margin: auto; border: 3px solid var(--ink-faint); font-size: clamp(1.8rem,4vw,3.2rem); font-weight: 700; }
 .mingpan-center-label { color: var(--ink-soft); border-color: var(--hairline); }
@@ -87,10 +88,13 @@
   .mingpan-heaven,.mingpan-earth,.mingpan-star,.mingpan-deity-name { font-size: clamp(1rem,3.8vw,1.2rem); }
   .mingpan-door,.mingpan-center-label,.mingpan-no-door { font-size: clamp(1.25rem,5vw,1.8rem); }
   .mingpan-door,.mingpan-center-label,.mingpan-no-door { border-width: 2px; }
-  .mingpan-component-with-marker { gap: .05rem; }
+  .mingpan-component-with-marker { gap: .15rem; }
+  .mingpan-badge-life { right: calc(100% + .15rem); }
+  .mingpan-dun-marker { left: calc(100% + .15rem); padding: .02rem .08rem; font-size: .6rem; }
+  .mingpan-star-with-marker { gap: .15rem; }
   .mingpan-cell-main > .mingpan-component-with-marker { position: relative; }
-  .mingpan-cell-main > .mingpan-component-with-marker > .mingpan-cell-marker { position: absolute; top: calc(100% + .05rem); left: 50%; transform: translateX(-50%); }
-  .mingpan-cell-markers { top: .15rem; right: .15rem; gap: .08rem; }
+  .mingpan-cell-main > .mingpan-component-with-marker > .mingpan-cell-marker { position: absolute; top: calc(100% + .15rem); left: 50%; transform: translateX(-50%); }
+  .mingpan-cell-markers { top: .15rem; right: .15rem; gap: .15rem; }
   .mingpan-cell-marker { padding: .02rem .12rem; }
   .mingpan-symbol-badge { min-width: 1.2rem; min-height: 1.2rem; padding: 0; font-size: .7rem; }
   .mingpan-cell-markers .mingpan-cell-marker { padding: .02rem .08rem; font-size: .6rem; }
