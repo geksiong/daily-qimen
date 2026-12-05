@@ -1,5 +1,5 @@
 /* Full Qimen chart, with south at the top as on a traditional plate. */
-.mingpan { --mp-detail-size: clamp(.9rem,1.4vw,1rem); border: 1px solid var(--hairline); background: var(--paper-raised); color: var(--ink); overflow: hidden; }
+.mingpan { --mp-detail-size: clamp(.9rem,1.4vw,1rem); --mp-outer-side: 3.4rem; --mp-inner-side: 1.6rem; border: 1px solid var(--hairline); background: var(--paper-raised); color: var(--ink); overflow: hidden; }
 .mingpan-banner { padding: 1rem 1.25rem; border-bottom: 1px solid var(--hairline); background: var(--paper); }
 .mingpan-banner h2 { font-family: var(--font-zh-serif); font-size: clamp(1.35rem, 2.5vw, 1.8rem); font-weight: 500; line-height: 1.2; }
 .mingpan-summary { display: grid; gap: .6rem; padding: .5rem; }
@@ -21,13 +21,27 @@
 .mingpan-xun-details summary { cursor: pointer; }
 .mingpan-xun-pairs { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: .2rem; margin-top: .4rem; }
 .mingpan-xun-current { color: var(--ink); font-weight: 700; }
-.mingpan-compass { display: grid; grid-template-columns: 1.6rem repeat(3,minmax(0,1fr)) 1.6rem; padding: .3rem 0; background: var(--paper); color: var(--ink-soft); font-size: 1rem; text-align: center; }
+.mingpan-outer-frame { display: grid; grid-template-columns: var(--mp-outer-side) minmax(0,1fr) var(--mp-outer-side); background: var(--paper); }
+.mingpan-inner-board { grid-column: 2; grid-row: 2; min-width: 0; }
+.mingpan-hex-row { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); padding-inline: calc(var(--mp-outer-side) + var(--mp-inner-side)); }
+.mingpan-hex-top { grid-row: 1; }
+.mingpan-hex-bottom { grid-row: 3; }
+.mingpan-hex-left,.mingpan-hex-right { display: grid; place-items: center; min-width: 0; }
+.mingpan-hex-left { grid-column: 1; grid-row: 2; }
+.mingpan-hex-right { grid-column: 3; grid-row: 2; }
+.mingpan-hex-item { display: flex; align-items: center; justify-content: center; gap: .3rem; min-width: 0; min-height: 3.1rem; color: var(--ink-soft); text-align: center; }
+.mingpan-hex-ganzhi { color: var(--ink); font-size: .82rem; white-space: nowrap; }
+.mingpan-hex-glyph { color: var(--ink); font-family: serif; font-size: 2.25rem; line-height: 1; }
+.mingpan-hex-name { font-size: .86rem; white-space: nowrap; }
+.mingpan-hex-side-item { flex-direction: column; gap: .15rem; }
+.mingpan-hex-side-item .mingpan-hex-ganzhi,.mingpan-hex-side-item .mingpan-hex-name { writing-mode: vertical-rl; text-orientation: upright; }
+.mingpan-compass { display: grid; grid-template-columns: var(--mp-inner-side) repeat(3,minmax(0,1fr)) var(--mp-inner-side); padding: .3rem 0; background: var(--paper); color: var(--ink-soft); font-size: 1rem; text-align: center; }
 .mingpan-compass > span { align-self: center; white-space: nowrap; line-height: 1.2; font-weight: 600; }
 .mingpan-border-branches { margin-inline-start: .65rem; color: var(--ink); font-weight: 400; }
 .mingpan-compass > span:first-child { grid-column: 2; }
 .mingpan-compass > span:nth-child(2) { grid-column: 3; }
 .mingpan-compass > span:nth-child(3) { grid-column: 4; }
-.mingpan-plate-wrap { display: grid; grid-template-columns: 1.6rem minmax(0,1fr) 1.6rem; }
+.mingpan-plate-wrap { display: grid; grid-template-columns: var(--mp-inner-side) minmax(0,1fr) var(--mp-inner-side); }
 .mingpan-side { display: flex; align-items: center; justify-content: center; background: var(--paper); color: var(--ink-soft); font-size: 1rem; font-weight: 600; text-align: center; }
 .mingpan-side > span { writing-mode: vertical-rl; text-orientation: upright; white-space: nowrap; line-height: 1.2; }
 .mingpan-plate { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); grid-template-rows: repeat(3,minmax(0,1fr)); aspect-ratio: 1; border: 2px solid var(--ink-faint); }
@@ -68,19 +82,24 @@
 .mingpan-no-door { color: var(--ink-faint); border-style: dashed; }
 .mingpan-cell-foot { color: var(--ink-soft); font-size: var(--mp-detail-size); }
 @media (max-width: 700px) {
+  .mingpan { --mp-outer-side: 2.6rem; --mp-inner-side: 1.1rem; }
+  .mingpan-hex-item { gap: .15rem; min-height: 2.65rem; }
+  .mingpan-hex-ganzhi,.mingpan-hex-name { font-size: .7rem; }
+  .mingpan-hex-glyph { font-size: 1.8rem; }
   .mingpan-summary-top { grid-template-columns: 1fr; }
   .mingpan-detail-facts { grid-template-columns: repeat(2,minmax(0,1fr)); }
-  .mingpan-compass { grid-template-columns: 1.1rem repeat(3,minmax(0,1fr)) 1.1rem; font-size: .95rem; }
-  .mingpan-plate-wrap { grid-template-columns: 1.1rem minmax(0,1fr) 1.1rem; }
+  .mingpan-compass { font-size: .95rem; }
   .mingpan-side { font-size: .8rem; }
   .mingpan-cell { padding: .3rem; }
   .mingpan-cell-foot { right: .3rem; left: .3rem; }
   .mingpan-cell-main { gap: .1rem; }
 }
 @media (max-width: 450px) {
-  .mingpan { --mp-detail-size: .7rem; }
-  .mingpan-compass { grid-template-columns: .85rem repeat(3,minmax(0,1fr)) .85rem; padding: .2rem 0; font-size: .85rem; }
-  .mingpan-plate-wrap { grid-template-columns: .85rem minmax(0,1fr) .85rem; }
+  .mingpan { --mp-detail-size: .7rem; --mp-outer-side: 1.85rem; --mp-inner-side: .85rem; }
+  .mingpan-hex-item { gap: .05rem; min-height: 2.2rem; }
+  .mingpan-hex-ganzhi,.mingpan-hex-name { font-size: .56rem; }
+  .mingpan-hex-glyph { font-size: 1.4rem; }
+  .mingpan-compass { padding: .2rem 0; font-size: .85rem; }
   .mingpan-side { font-size: .65rem; }
   .mingpan-cell { grid-template-rows: minmax(0,1.2fr) auto minmax(0,.8fr); padding: .2rem; }
   .mingpan-cell-top { font-size: 1rem; }

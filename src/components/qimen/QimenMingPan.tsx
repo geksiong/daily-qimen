@@ -2,6 +2,7 @@ import { QIMEN_LIFE_TOPICS } from "@/content/qimenLifeTopics";
 import { BRANCH_INFO, PALACE_INFO, QIMEN_DEITY_INFO, QIMEN_DOOR_INFO, QIMEN_STAR_INFO, STEM_INFO, type PalaceNumber } from "@/engine/glossary";
 import { XUN_YI } from "@/engine/lookupTables";
 import { qimenAgeRanges } from "@/engine/qimenAgeRanges";
+import { qimenHexagram } from "@/engine/qimenHexagrams";
 import { dayStemPalace, tianYi, type QimenChart } from "@/engine/qimenEngine";
 import { instantToWall } from "@/engine/solarTime";
 import { lunarDateTimeLabel, pillarFromIndex } from "@/engine/tymeAdapter";
@@ -22,6 +23,17 @@ function BorderPalace({ palace }: { palace: PalaceNumber }) {
 function SidePalace({ palace }: { palace: PalaceNumber }) {
   const info = PALACE_INFO[palace];
   return <div className="mingpan-side" aria-hidden title={`Palace ${palace}: ${info.directionHanzi} ${info.direction}; branches ${BRANCHES[palace]}`}><span><Zh>{info.directionHanzi}</Zh> {info.direction} {palace}<Zh className="mingpan-border-branches">{BRANCHES[palace]}</Zh></span></div>;
+}
+
+function HexagramBorder({ palace, side = false, chart }: { palace: PalaceNumber; side?: boolean; chart: QimenChart }) {
+  const cell = chart.plate.palaces[palace];
+  const hexagram = qimenHexagram(cell.stars[0] ?? null, cell.door);
+  if (!hexagram) return <div className="mingpan-hex-item" title="No hexagram: this palace has no door or contains the center star 天禽" aria-label={`Palace ${palace}: no hexagram`}>—</div>;
+  return <div className={`mingpan-hex-item${side ? " mingpan-hex-side-item" : ""}`} title={`Palace ${palace}: ${hexagram.name} (${hexagram.number}), ${hexagram.jiaZi}`} aria-label={`Palace ${palace} hexagram ${hexagram.name}, ${hexagram.jiaZi}`}>
+    <Zh className="mingpan-hex-ganzhi">{hexagram.jiaZi}</Zh>
+    <span className="mingpan-hex-glyph" aria-hidden="true">{hexagram.glyph}</span>
+    <Zh className="mingpan-hex-name">{hexagram.name}</Zh>
+  </div>;
 }
 
 export function QimenMingPan({ chart, source, title, currentEpochMs }: { chart: QimenChart; source: "birth" | "moment"; title: string; currentEpochMs?: number | null }) {
@@ -83,6 +95,12 @@ export function QimenMingPan({ chart, source, title, currentEpochMs }: { chart: 
           <div><dt>格局 · Formation</dt><dd><Zh>{plate.starFanYin ? "星反吟" : plate.starFuYin ? "星伏吟" : plate.doorFanYin ? "门反吟" : plate.doorFuYin ? "门伏吟" : "无"}</Zh></dd></div>
         </dl>
       </div>
+      <div className="mingpan-outer-frame">
+      <div className="mingpan-hex-row mingpan-hex-top">
+        {([4, 9, 2] as const).map((p) => <HexagramBorder key={p} palace={p} chart={chart} />)}
+      </div>
+      <div className="mingpan-hex-left"><HexagramBorder palace={3} chart={chart} side /></div>
+      <div className="mingpan-inner-board">
       <div className="mingpan-compass" aria-hidden>
         {([4, 9, 2] as const).map((p) => <BorderPalace key={p} palace={p} />)}
       </div>
@@ -126,6 +144,12 @@ export function QimenMingPan({ chart, source, title, currentEpochMs }: { chart: 
       </div>
       <div className="mingpan-compass" aria-hidden>
         {([8, 1, 6] as const).map((p) => <BorderPalace key={p} palace={p} />)}
+      </div>
+      </div>
+      <div className="mingpan-hex-right"><HexagramBorder palace={7} chart={chart} side /></div>
+      <div className="mingpan-hex-row mingpan-hex-bottom">
+        {([8, 1, 6] as const).map((p) => <HexagramBorder key={p} palace={p} chart={chart} />)}
+      </div>
       </div>
     </section>
   );
