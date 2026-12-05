@@ -2,10 +2,18 @@
 .mingpan { --mp-detail-size: clamp(.9rem,1.4vw,1rem); border: 1px solid var(--hairline); background: var(--paper-raised); color: var(--ink); overflow: hidden; }
 .mingpan-banner { padding: 1rem 1.25rem; border-bottom: 1px solid var(--hairline); background: var(--paper); }
 .mingpan-banner h2 { font-family: var(--font-zh-serif); font-size: clamp(1.35rem, 2.5vw, 1.8rem); font-weight: 500; line-height: 1.2; }
-.mingpan-summary { display: grid; grid-template-columns: 1.12fr 1fr; gap: .4rem; padding: .5rem; }
-.mingpan-facts { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); column-gap: 1rem; align-content: start; }
+.mingpan-summary { display: grid; gap: .6rem; padding: .5rem; }
+.mingpan-summary-top { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: .6rem; align-items: stretch; }
+.mingpan-pillars { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: .35rem; }
+.mingpan-pillars figure { min-width: 0; padding: .45rem .15rem; }
+.mingpan-pillars figcaption { margin-bottom: .2rem; font-size: .65rem; }
+.mingpan-pillars figure > span { font-size: clamp(1.5rem,2.5vw,2.1rem); }
+.mingpan-pillars figure > p { margin-top: .2rem; font-size: .6rem; }
+.mingpan-facts { display: grid; column-gap: 1rem; align-content: start; }
+.mingpan-time-facts { grid-template-columns: repeat(2,minmax(0,1fr)); }
+.mingpan-detail-facts { grid-template-columns: repeat(4,minmax(0,1fr)); border-top: 1px solid var(--hairline); }
+.mingpan-lead-fact { grid-column: span 2; }
 .mingpan-facts > div { display: flex; flex-direction: column; min-width: 0; padding: .55rem .25rem; border-bottom: 1px solid var(--hairline); }
-.mingpan-facts > div:last-child { grid-column: 1 / -1; }
 .mingpan-facts dt { color: var(--ink-soft); font-size: .75rem; }
 .mingpan-facts dd { min-width: 0; margin-top: .2rem; font-size: .95rem; font-weight: 500; line-height: 1.35; overflow-wrap: anywhere; }
 .mingpan-muted { display: block; color: var(--ink-soft); font-size: .75rem; }
@@ -59,7 +67,8 @@
 .mingpan-no-door { color: var(--ink-faint); border-style: dashed; }
 .mingpan-cell-foot { color: var(--ink-soft); font-size: var(--mp-detail-size); }
 @media (max-width: 700px) {
-  .mingpan-summary { grid-template-columns: 1fr; }
+  .mingpan-summary-top { grid-template-columns: 1fr; }
+  .mingpan-detail-facts { grid-template-columns: repeat(2,minmax(0,1fr)); }
   .mingpan-compass { grid-template-columns: 1.1rem repeat(3,minmax(0,1fr)) 1.1rem; font-size: .95rem; }
   .mingpan-plate-wrap { grid-template-columns: 1.1rem minmax(0,1fr) 1.1rem; }
   .mingpan-side { font-size: .8rem; }

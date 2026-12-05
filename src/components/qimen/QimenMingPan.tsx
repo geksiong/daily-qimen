@@ -43,21 +43,26 @@ export function QimenMingPan({ chart, source, title, currentEpochMs }: { chart: 
         <h2>{title}</h2>
       </header>
       <div className="mingpan-summary">
-        <div className="grid grid-cols-4 gap-2 sm:gap-4" aria-label="Four pillars">
-          <PillarCard hanziLabel="时" englishLabel="Hour" pillar={chart.pillars.hour} />
-          <PillarCard hanziLabel="日" englishLabel="Day" pillar={chart.pillars.day} emphasis />
-          <PillarCard hanziLabel="月" englishLabel="Month" pillar={chart.pillars.month} />
-          <PillarCard hanziLabel="年" englishLabel="Year" pillar={chart.pillars.year} />
+        <div className="mingpan-summary-top">
+          <div className="mingpan-pillars" aria-label="Four pillars">
+            <PillarCard hanziLabel="时" englishLabel="Hour" pillar={chart.pillars.hour} />
+            <PillarCard hanziLabel="日" englishLabel="Day" pillar={chart.pillars.day} emphasis />
+            <PillarCard hanziLabel="月" englishLabel="Month" pillar={chart.pillars.month} />
+            <PillarCard hanziLabel="年" englishLabel="Year" pillar={chart.pillars.year} />
+          </div>
+          <dl className="mingpan-facts mingpan-time-facts">
+            <div><dt>阳历 · Solar</dt><dd>{date}</dd></div>
+            <div><dt>时间 · Time</dt><dd>{time} <span className="mingpan-muted">{chart.zone}</span></dd></div>
+            <div><dt>农历 · Lunar</dt><dd><Zh>{lunarLabel}</Zh></dd></div>
+            <div><dt>节气 · Term</dt><dd><Zh>{ju.termName}</Zh></dd></div>
+          </dl>
         </div>
-        <dl className="mingpan-facts">
-          <div><dt>阳历 · Solar</dt><dd>{date}</dd></div>
-          <div><dt>时间 · Time</dt><dd>{time} <span className="mingpan-muted">{chart.zone}</span></dd></div>
-          <div><dt>农历 · Lunar</dt><dd><Zh>{lunarLabel}</Zh></dd></div>
-          <div><dt>节气 · Term</dt><dd><Zh>{ju.termName}</Zh></dd></div>
+        <dl className="mingpan-facts mingpan-detail-facts">
           <div><dt>局数 · Ju</dt><dd><Zh>{ju.dun === "yin" ? "阴遁" : "阳遁"}{NUMERALS[ju.ju - 1]}局</Zh> · <Zh>{{ upper: "上元", middle: "中元", lower: "下元" }[ju.yuan]}</Zh></dd></div>
           <div><dt>值使 · Lead door</dt><dd><Zh>{QIMEN_DOOR_INFO[plate.zhiShiDoor].hanzi}</Zh> · {PALACE_INFO[plate.zhiShiPalace].direction}</dd></div>
           <div><dt>值符 · Lead star</dt><dd><Zh>{QIMEN_STAR_INFO[plate.zhiFuStar].hanzi}</Zh> · {PALACE_INFO[plate.zhiFuPalace].direction}</dd></div>
-          <div>
+          <div><dt>天乙 · Tian Yi</dt><dd><Zh>{QIMEN_STAR_INFO[tianYiInfo.star].hanzi}</Zh> · <Zh>{PALACE_INFO[tianYiInfo.palace].directionHanzi}</Zh> {PALACE_INFO[tianYiInfo.palace].direction}{tianYiInfo.palace}</dd></div>
+          <div className="mingpan-lead-fact">
             <dt>旬首 · Lead</dt>
             <dd>
               <Zh>{plate.xunShou.hanzi} → {STEM_INFO[plate.xunShou.hiddenYi].hanzi}</Zh>
@@ -75,7 +80,6 @@ export function QimenMingPan({ chart, source, title, currentEpochMs }: { chart: 
             </dd>
           </div>
           <div><dt>符首 · Hidden stem</dt><dd><Zh>{STEM_INFO[plate.xunShou.hiddenYi].hanzi}</Zh></dd></div>
-          <div><dt>天乙 · Tian Yi</dt><dd><Zh>{QIMEN_STAR_INFO[tianYiInfo.star].hanzi}</Zh> · <Zh>{PALACE_INFO[tianYiInfo.palace].directionHanzi}</Zh> {PALACE_INFO[tianYiInfo.palace].direction}{tianYiInfo.palace}</dd></div>
           <div><dt>格局 · Formation</dt><dd><Zh>{plate.starFanYin ? "星反吟" : plate.starFuYin ? "星伏吟" : plate.doorFanYin ? "门反吟" : plate.doorFuYin ? "门伏吟" : "无"}</Zh></dd></div>
         </dl>
       </div>
