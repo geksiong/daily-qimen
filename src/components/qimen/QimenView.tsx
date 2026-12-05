@@ -152,7 +152,7 @@ export function QimenView() {
               {mode === "practitioner"
                 ? <>Each palace shows its trigram, heaven stem, deity, door, star and earth stem. <Zh>空亡</Zh> void · <Zh>驿马</Zh> horse star. </>
                 : <>English names lead each palace; Chinese door, deity, star and stem symbols remain visible. <Zh>空</Zh> void · <Zh>马</Zh> horse star. </>}
-              {useBirth && <>Age ranges start at the birth-year branch and move clockwise in ten-year steps; <span className="text-[var(--cinnabar)]">★</span> marks the current range (nominal age). </>}
+              {useBirth && <>Life topics follow each door. Age ranges start at the birth-year branch and move clockwise in ten-year steps; <span className="text-[var(--cinnabar)]">★</span> marks the current range (nominal age). </>}
               <Link href="/learn/qimen/#reading" className="underline underline-offset-2">How to read a plate</Link>
             </p>
           </div>
