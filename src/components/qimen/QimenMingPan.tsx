@@ -1,6 +1,8 @@
 import { BRANCH_INFO, PALACE_INFO, QIMEN_DEITY_INFO, QIMEN_DOOR_INFO, QIMEN_STAR_INFO, STEM_INFO, type PalaceNumber } from "@/engine/glossary";
+import { XUN_YI } from "@/engine/lookupTables";
 import type { QimenChart } from "@/engine/qimenEngine";
 import { instantToWall } from "@/engine/solarTime";
+import { pillarFromIndex } from "@/engine/tymeAdapter";
 import { PillarCard } from "../PillarCard";
 import { Zh } from "../ui/Zh";
 import "./QimenMingPan.css";
@@ -8,6 +10,7 @@ import "./QimenMingPan.css";
 const LAYOUT: PalaceNumber[] = [4, 9, 2, 3, 5, 7, 8, 1, 6];
 const BRANCHES: Record<PalaceNumber, string> = { 1: "子", 2: "未 申", 3: "卯", 4: "辰 巳", 5: "", 6: "戌 亥", 7: "酉", 8: "丑 寅", 9: "午" };
 const NUMERALS = "一二三四五六七八九";
+const XUN_PAIRS = XUN_YI.map((hiddenYi, index) => ({ leader: pillarFromIndex(index * 10).hanzi, hiddenYi }));
 
 function BorderPalace({ palace }: { palace: PalaceNumber }) {
   const info = PALACE_INFO[palace];
@@ -44,7 +47,23 @@ export function QimenMingPan({ chart, source, title }: { chart: QimenChart; sour
           <div><dt>局数 · Ju</dt><dd><Zh>{ju.dun === "yin" ? "阴遁" : "阳遁"}{NUMERALS[ju.ju - 1]}局</Zh> · <Zh>{{ upper: "上元", middle: "中元", lower: "下元" }[ju.yuan]}</Zh></dd></div>
           <div><dt>值使 · Lead door</dt><dd><Zh>{QIMEN_DOOR_INFO[plate.zhiShiDoor].hanzi}</Zh> · {PALACE_INFO[plate.zhiShiPalace].direction}</dd></div>
           <div><dt>值符 · Lead star</dt><dd><Zh>{QIMEN_STAR_INFO[plate.zhiFuStar].hanzi}</Zh> · {PALACE_INFO[plate.zhiFuPalace].direction}</dd></div>
-          <div><dt>旬首 · Lead</dt><dd><Zh>{plate.xunShou.hanzi}</Zh> · <Zh>{STEM_INFO[plate.xunShou.hiddenYi].hanzi}</Zh></dd></div>
+          <div>
+            <dt>旬首 · Lead</dt>
+            <dd>
+              <Zh>{plate.xunShou.hanzi} → {STEM_INFO[plate.xunShou.hiddenYi].hanzi}</Zh>
+              <span className="mingpan-muted"><Zh>甲</Zh> hides under <Zh>{STEM_INFO[plate.xunShou.hiddenYi].hanzi}</Zh></span>
+              <details className="mingpan-xun-details">
+                <summary>Six Jia pairs <Zh>六甲遁六仪</Zh></summary>
+                <div className="mingpan-xun-pairs">
+                  {XUN_PAIRS.map(({ leader, hiddenYi }) => (
+                    <span key={leader} className={hiddenYi === plate.xunShou.hiddenYi ? "mingpan-xun-current" : undefined}>
+                      <Zh>{leader} → {STEM_INFO[hiddenYi].hanzi}</Zh>
+                    </span>
+                  ))}
+                </div>
+              </details>
+            </dd>
+          </div>
           <div><dt>格局 · Formation</dt><dd><Zh>{plate.starFanYin ? "星反吟" : plate.starFuYin ? "星伏吟" : plate.doorFanYin ? "门反吟" : plate.doorFuYin ? "门伏吟" : "无"}</Zh></dd></div>
         </dl>
       </div>
@@ -61,11 +80,12 @@ export function QimenMingPan({ chart, source, title }: { chart: QimenChart; sour
             const deity = cell.deity ? QIMEN_DEITY_INFO[cell.deity] : null;
             const stars = cell.stars.map((s) => QIMEN_STAR_INFO[s]);
             const heaven = cell.heavenStems.map((s) => STEM_INFO[s]);
+            const hiddenJiaHere = cell.heavenStems.includes(plate.xunShou.hiddenYi);
             const voidBranches = plate.kongWang.filter((branch) => BRANCH_INFO[branch].palace === p);
             const voidLabel = voidBranches.map((branch) => BRANCH_INFO[branch].hanzi).join("");
             return (
-              <div className="mingpan-cell" role="gridcell" key={p} aria-label={`${info.english} palace ${p}, ${info.direction}; ${deity?.english ?? "no deity"}; ${stars.map((s) => s.english).join(" and ") || "no star"}; ${door?.english ?? "no door"}; heaven ${heaven.map((s) => s.hanzi).join("")}; earth ${STEM_INFO[cell.earthStem].hanzi}${voidBranches.length ? `; void ${voidLabel}` : ""}${cell.yiMa ? `; horse ${BRANCH_INFO[plate.horse].hanzi}` : ""}`}>
-                <div className="mingpan-cell-top"><span className={`el-${info.element}`} title={`Palace: ${info.english} (${info.hanzi}), ${info.direction}`}><Zh>{info.hanzi}</Zh><small>{info.element === "wood" ? "木" : info.element === "fire" ? "火" : info.element === "earth" ? "土" : info.element === "metal" ? "金" : "水"}</small></span><span className="mingpan-component-with-marker"><span className={`mingpan-heaven el-${heaven[0]?.element ?? "earth"}`} title={`Heaven plate (天盘): ${heaven.map((s) => `${s.english} (${s.hanzi})`).join(", ") || "none"}`}><Zh>{heaven.map((s) => s.hanzi).join("·")}</Zh></span>{cell.jiXing.length > 0 && <span className="mingpan-cell-marker" title={`Six Instruments Punishment (六仪击刑): ${cell.jiXing.map((s) => STEM_INFO[s].hanzi).join("·")}`}><Zh>击刑</Zh></span>}</span></div>
+              <div className="mingpan-cell" role="gridcell" key={p} aria-label={`${info.english} palace ${p}, ${info.direction}; ${deity?.english ?? "no deity"}; ${stars.map((s) => s.english).join(" and ") || "no star"}; ${door?.english ?? "no door"}; heaven ${heaven.map((s) => s.hanzi).join("")}; earth ${STEM_INFO[cell.earthStem].hanzi}${hiddenJiaHere ? `; hidden Jia ${plate.xunShou.hanzi} under ${STEM_INFO[plate.xunShou.hiddenYi].hanzi}` : ""}${voidBranches.length ? `; void ${voidLabel}` : ""}${cell.yiMa ? `; horse ${BRANCH_INFO[plate.horse].hanzi}` : ""}`}>
+                <div className="mingpan-cell-top"><span className={`el-${info.element}`} title={`Palace: ${info.english} (${info.hanzi}), ${info.direction}`}><Zh>{info.hanzi}</Zh><small>{info.element === "wood" ? "木" : info.element === "fire" ? "火" : info.element === "earth" ? "土" : info.element === "metal" ? "金" : "水"}</small></span><span className="mingpan-component-with-marker"><span className={`mingpan-heaven el-${heaven[0]?.element ?? "earth"}`} title={`Heaven plate (天盘): ${heaven.map((s) => `${s.english} (${s.hanzi})`).join(", ") || "none"}`}><Zh>{heaven.map((s) => s.hanzi).join("·")}</Zh></span>{hiddenJiaHere && <span className="mingpan-cell-marker mingpan-dun-marker" title={`${plate.xunShou.hanzi} hides under ${STEM_INFO[plate.xunShou.hiddenYi].hanzi} (六甲遁六仪)`}><Zh>遁</Zh></span>}{cell.jiXing.length > 0 && <span className="mingpan-cell-marker" title={`Six Instruments Punishment (六仪击刑): ${cell.jiXing.map((s) => STEM_INFO[s].hanzi).join("·")}`}><Zh>击刑</Zh></span>}</span></div>
                 <div className="mingpan-cell-main"><span className={`mingpan-star el-${stars[0]?.element ?? "earth"}`} title={`Nine Stars (九星): ${stars.map((s) => `${s.english} (${s.hanzi})`).join(", ") || "none"}`}><Zh>{stars.map((s) => s.hanzi).join("·")}</Zh></span>{door
                   ? <span className="mingpan-component-with-marker"><span className={`mingpan-door el-${door.element}`} title={`Eight Doors (八门): ${door.english} (${door.hanzi})`}><Zh serif>{door.hanzi.slice(0, 1)}</Zh></span>{cell.menPo && <span className="mingpan-cell-marker" title="Door oppression (门迫): the Door controls the palace"><Zh>门迫</Zh></span>}</span>
                   : p === 5
