@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Monitor, Moon, Sun } from "lucide-react";
-import type { ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { UI_LABELS } from "@/engine/glossary";
 import { useData } from "./DataProvider";
 import { usePreferences } from "./PreferencesProvider";
@@ -16,11 +16,12 @@ const NAV = [
   { href: "/qimen/", label: UI_LABELS.nav_qimen },
   { href: "/date-finder/", label: UI_LABELS.nav_dates },
   { href: "/journal/", label: UI_LABELS.nav_journal },
+  { href: "/bone-weight/", label: { hanzi: "称骨", english: "Bone Weight" } },
+  { href: "/learn/", label: UI_LABELS.nav_learn },
+  { href: "/settings/", label: UI_LABELS.nav_settings },
 ] as const;
-
-const SETTINGS = { href: "/settings/", label: UI_LABELS.nav_settings };
-const LEARN = { href: "/learn/", label: UI_LABELS.nav_learn };
-const BONE_WEIGHT = { href: "/bone-weight/", label: { hanzi: "称骨", english: "Bone Weight" } };
+const MOBILE_PRIMARY = NAV.slice(0, 4);
+const MOBILE_MORE = NAV.slice(4);
 
 function isActive(pathname: string, href: string): boolean {
   const p = pathname.endsWith("/") ? pathname : `${pathname}/`;
@@ -94,6 +95,15 @@ function ThemeToggle() {
 
 export function AppShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
+  const [moreOpen, setMoreOpen] = useState(false);
+  const moreActive = MOBILE_MORE.some(({ href }) => isActive(pathname, href));
+
+  useEffect(() => {
+    if (!moreOpen) return;
+    const closeOnEscape = (event: KeyboardEvent) => { if (event.key === "Escape") setMoreOpen(false); };
+    document.addEventListener("keydown", closeOnEscape);
+    return () => document.removeEventListener("keydown", closeOnEscape);
+  }, [moreOpen]);
 
   return (
     <div className="min-h-dvh lg:grid lg:grid-cols-[13rem_minmax(0,1fr)]">
@@ -107,7 +117,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           </span>
         </Link>
         <nav aria-label="Main" className="flex flex-col gap-1">
-          {[...NAV, BONE_WEIGHT, LEARN, SETTINGS].map(({ href, label }) => {
+          {NAV.map(({ href, label }) => {
             const active = isActive(pathname, href);
             return (
               <Link
@@ -137,15 +147,6 @@ export function AppShell({ children }: { children: ReactNode }) {
             <ProfileSwitcher />
             <ModeToggle />
             <ThemeToggle />
-            <Link href={LEARN.href} className="whitespace-nowrap text-ink-soft hover:text-ink lg:hidden" aria-label="Learn">
-              <Zh>学</Zh>
-            </Link>
-            <Link href={BONE_WEIGHT.href} className="whitespace-nowrap text-ink-soft hover:text-ink lg:hidden" aria-label="Bone Weight">
-              <Zh>骨</Zh>
-            </Link>
-            <Link href={SETTINGS.href} className="whitespace-nowrap text-ink-soft hover:text-ink lg:hidden" aria-label="Settings">
-              <Zh>{SETTINGS.label.hanzi}</Zh>
-            </Link>
           </div>
         </header>
 
@@ -156,19 +157,22 @@ export function AppShell({ children }: { children: ReactNode }) {
         </footer>
       </div>
 
-      {/* Bottom tab bar <1024px */}
+      {moreOpen && <button type="button" aria-label="Close More menu" onClick={() => setMoreOpen(false)} className="fixed inset-0 z-20 bg-black/35 lg:hidden" />}
+
+      {/* Four primary destinations and a menu for the rest, below 1024px. */}
       <nav
         aria-label="Main"
-        className="fixed inset-x-0 bottom-0 z-10 grid grid-cols-5 border-t border-hairline bg-paper/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden"
+        className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t border-hairline bg-paper/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden"
       >
-        {NAV.map(({ href, label }) => {
+        {MOBILE_PRIMARY.map(({ href, label }) => {
           const active = isActive(pathname, href);
           return (
             <Link
               key={href}
               href={href}
+              onClick={() => setMoreOpen(false)}
               aria-current={active ? "page" : undefined}
-              className={`relative flex flex-col items-center gap-0.5 py-2.5 ${active ? "text-ink" : "text-ink-faint"}`}
+              className={`relative flex min-h-14 flex-col items-center justify-center gap-0.5 py-2 ${active ? "text-ink" : "text-ink-faint"}`}
             >
               {active && <span aria-hidden className="absolute top-0 h-0.5 w-8 bg-cinnabar" />}
               <Zh serif className="text-base leading-none">{label.hanzi}</Zh>
@@ -176,6 +180,24 @@ export function AppShell({ children }: { children: ReactNode }) {
             </Link>
           );
         })}
+        <button type="button" aria-expanded={moreOpen} aria-controls="mobile-more-navigation" onClick={() => setMoreOpen((open) => !open)}
+          className={`relative flex min-h-14 flex-col items-center justify-center gap-0.5 py-2 ${moreOpen || moreActive ? "text-ink" : "text-ink-faint"}`}>
+          {(moreOpen || moreActive) && <span aria-hidden className="absolute top-0 h-0.5 w-8 bg-cinnabar" />}
+          <Zh serif className="text-base leading-none">更多</Zh>
+          <span className="text-[0.65rem]">More</span>
+        </button>
+        <div id="mobile-more-navigation" className={`${moreOpen ? "absolute" : "hidden"} inset-x-0 bottom-full max-h-[calc(100dvh-6rem)] overflow-y-auto rounded-t-[var(--radius-card)] border-t border-hairline bg-paper-raised p-4 shadow-lg`}>
+          <p className="mb-2 text-xs font-medium uppercase tracking-[0.18em] text-ink-faint">More destinations</p>
+          <div className="grid gap-1 sm:grid-cols-2">
+            {MOBILE_MORE.map(({ href, label }) => {
+              const active = isActive(pathname, href);
+              return <Link key={href} href={href} onClick={() => setMoreOpen(false)} aria-current={active ? "page" : undefined}
+                className={`flex items-center gap-3 rounded-[var(--radius-card)] border-l-2 px-3 py-3 ${active ? "border-cinnabar bg-paper text-ink" : "border-transparent text-ink-soft hover:bg-paper hover:text-ink"}`}>
+                <Zh serif className="text-lg">{label.hanzi}</Zh><span className="text-sm">{label.english}</span>
+              </Link>;
+            })}
+          </div>
+        </div>
       </nav>
     </div>
   );

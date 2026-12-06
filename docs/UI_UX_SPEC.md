@@ -129,7 +129,7 @@ Each state carries a four-character phrase on a `<Seal>` next to the title, with
 An intent picker (default `general`, remembered per profile) sits above the banner, because the banner and direction depend on intent.
 
 ## 3a. Navigation, Onboarding & Empty States
-- **Mobile-first.** Below 1024px: bottom tab bar with a hanzi label over a small English label: `今日 Today · 八字 BaZi · 奇门 Qimen · 择日 Dates · 日志 Journal`. At 1024px and above: left sidebar. Profile switcher and mode toggle sit in the top bar.
+- **Mobile-first.** Below 1024px: bottom tab bar with four primary destinations (`今日 Today · 八字 BaZi · 奇门 Qimen · 择日 Dates`) and `更多 More`. More opens a menu for Journal, Bone Weight, Learn, Settings and future secondary destinations. At 1024px and above: left sidebar. Profile switcher and mode toggle sit in the top bar.
 - **Onboarding (first run):** (1) disclaimer → (2) create profile: name, birth date, time or "I don't know", city search or manual coordinates, luck-direction basis → (3) set current location (city or "use my location") → (4) choose Advisor or Practitioner → Today.
 - **Empty states:** no profile → onboarding; no journal entries → "Cast a chart and tap Save"; date finder with no results → "No qualifying dates. Try 90 days or another intent."
 - **Unknown birth time:** BaZi shows a dashed, empty hour pillar with "Add birth time" and an "approximate" badge on Da Yun.
@@ -148,7 +148,7 @@ An intent picker (default `general`, remembered per profile) sits above the bann
 - Notes are typed `note`, `simplified` or `provisional`. The last two use the amber status colour and point to items in VERIFICATION.md.
 - Tables have a 34rem minimum width: on desktop they wrap, and on phones they scroll sideways inside their own frame.
 - Glossary search folds tones and spacing ("kaimen" = "kāi mén" = 开门) and also matches English and meanings.
-- Navigation: 学习 Learn sits in the desktop sidebar between Journal and Settings; on mobile it is a 学 link in the header beside 设置.
+- Navigation: 学习 Learn sits in the desktop sidebar and the mobile More menu.
 
 ## 4. Copy-for-AI Clipboard Template (`src/engine/aiExporter.ts`)
 Clicking **Export AI** copies this exact Markdown + JSON bundle to `navigator.clipboard`:
