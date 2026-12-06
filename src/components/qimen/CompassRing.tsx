@@ -27,7 +27,7 @@ export function CompassRing({ plate, facing, excluded, excludedLabels }: {
   const facingText = facing ? `Face ${DIRECTION_NAME[PALACE_INFO[facing].direction]}` : "No favourable direction this hour";
   return (
     <figure className="mx-auto w-full max-w-[320px]">
-      <svg viewBox="0 0 300 300" role="img" aria-label={`${facingText}. Avoid ${excluded.map((p) => DIRECTION_NAME[PALACE_INFO[p].direction]).join(", ") || "nothing"}.`}>
+      <svg viewBox="0 0 300 300" role="img" aria-label={`North-up compass. ${facingText}. Avoid ${excluded.map((p) => DIRECTION_NAME[PALACE_INFO[p].direction]).join(", ") || "nothing"}.`}>
         <circle cx="150" cy="150" r="140" fill="none" stroke="var(--hairline)" />
         <circle cx="150" cy="150" r="96" fill="none" stroke="var(--hairline)" />
         <circle cx="150" cy="150" r="58" fill="none" stroke="var(--hairline)" />

@@ -21,6 +21,7 @@ import { Zh } from "../ui/Zh";
 import { CopyForAI } from "../CopyForAI";
 import { AdvisorQimenPlate } from "./AdvisorQimenPlate";
 import { BirthChartAnalysis } from "./BirthChartAnalysis";
+import { BirthChartInterpretation } from "./BirthChartInterpretation";
 import { QimenMingPan } from "./QimenMingPan";
 
 const ZHU_KE: Record<ZhuKe, string> = {
@@ -147,15 +148,17 @@ export function QimenView() {
           <div className="space-y-3">
             {mode === "practitioner"
               ? <QimenMingPan chart={r.chart} source={useBirth ? "birth" : "moment"} title={useBirth ? "奇门命盘 · Birth chart" : "奇门时盘 · Moment chart"} currentEpochMs={currentEpochMs} />
-              : <AdvisorQimenPlate plate={r.chart.plate} selfPalace={useBirth ? birthPosition?.palace : r.analysis?.selfPalace} matterPalace={useBirth ? undefined : r.analysis?.matterPalace} birthChart={useBirth ? r.chart : undefined} currentEpochMs={currentEpochMs} />}
+              : <AdvisorQimenPlate plate={r.chart.plate} selfPalace={useBirth ? birthPosition?.palace : r.analysis?.selfPalace} matterPalace={useBirth ? undefined : r.analysis?.matterPalace} />}
             <p className="text-xs text-ink-faint">
               {mode === "practitioner"
                 ? <>Each palace shows its trigram, heaven stem, deity, door, star and earth stem. <Zh>空亡</Zh> void · <Zh>驿马</Zh> horse star. </>
                 : <>English names lead each palace; Chinese door, deity, star and stem symbols remain visible. <Zh>空</Zh> void · <Zh>马</Zh> horse star. </>}
-              {useBirth && <>Life topics follow each door. Age ranges start at the birth-year branch and move clockwise in ten-year steps; <span className="text-[var(--cinnabar)]">★</span> marks the current range (nominal age). </>}
+              {useBirth && mode === "practitioner" && <>Life topics follow each door. Age ranges start at the birth-year branch and move clockwise in ten-year steps; <span className="text-[var(--cinnabar)]">★</span> marks the current range (nominal age). </>}
               <Link href="/learn/qimen/#reading" className="underline underline-offset-2">How to read a plate</Link>
             </p>
           </div>
+
+          {useBirth && mode === "advisor" && <BirthChartInterpretation chart={r.chart} currentEpochMs={currentEpochMs} />}
 
           {birthPosition && <BirthChartAnalysis chart={r.chart} position={birthPosition} />}
 

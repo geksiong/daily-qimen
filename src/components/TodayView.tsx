@@ -19,7 +19,7 @@ import { useData } from "./DataProvider";
 import { PillarCard } from "./PillarCard";
 import { usePreferences } from "./PreferencesProvider";
 import { CompassRing } from "./qimen/CompassRing";
-import { QimenGrid3x3 } from "./qimen/QimenGrid3x3";
+import { AdvisorQimenPlate } from "./qimen/AdvisorQimenPlate";
 import { Scrubber } from "./today/Scrubber";
 import { TodayBanner } from "./today/TodayBanner";
 import { PageHeader } from "./ui/PageHeader";
@@ -264,7 +264,7 @@ export function TodayView() {
             {plateView ? "Show compass" : "Show Qimen plate"}
           </button>
         </div>
-        <div className="mt-5 grid gap-8 md:grid-cols-[1fr_1fr] md:items-center">
+        <div className="mt-5 grid gap-5">
           <div className="space-y-3 text-sm">
             <p className={`inline-block rounded-full px-2.5 py-0.5 text-xs ${sel.qimen.signal === "green" ? "st-green" : "st-red"}`}>
               Qimen {sel.qimen.signal === "green" ? "favourable" : "unfavourable"} for {INTENT_INFO[intent].label.toLowerCase()}
@@ -287,11 +287,12 @@ export function TodayView() {
             </p>
           </div>
           {plateView ? (
-            <QimenGrid3x3 plate={plate} selfPalace={sel.qimen.selfPalace} matterPalace={matter} dimOthers={mode === "advisor"} compact />
+            <AdvisorQimenPlate plate={plate} selfPalace={sel.qimen.selfPalace} matterPalace={matter} />
           ) : (
             <CompassRing plate={plate} facing={sel.direction?.facing ?? null} excluded={model.almanac.excludedPalaces} excludedLabels={excludedLabels} />
           )}
         </div>
+        <p className="mt-4 text-xs text-ink-soft">The compass shows real-world bearings with north at the top. The Qimen plate follows the traditional Luo Shu layout with south at the top. Both show the same palace directions.</p>
       </section>
 
       <Scrubber hours={model.hours} zone={zone} currentIndex={model.currentIndex} selectedIndex={model.selectedIndex} onSelect={setSelected} />

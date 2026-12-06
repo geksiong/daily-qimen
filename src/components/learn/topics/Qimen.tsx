@@ -8,7 +8,7 @@ import { earthPlate } from "@/engine/qimenCommon";
 import { buildPlate } from "@/engine/qimenEngine";
 import { DEFAULT_SCHOOL_CONFIG } from "@/engine/schoolConfig";
 import { FORMATION_LABEL } from "@/lib/format";
-import { QimenGrid3x3 } from "../../qimen/QimenGrid3x3";
+import { AdvisorQimenPlate } from "../../qimen/AdvisorQimenPlate";
 import { Zh } from "../../ui/Zh";
 import { ElementTag, HanziPinyin, LearnSection, Note, RefTable } from "../primitives";
 
@@ -212,7 +212,7 @@ export function Qimen() {
 
       <LearnSection id="example" title="Worked example: Yang Dun Ju 1, 乙丑 hour" hanzi="例" pinyin="Lì">
         <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-          <QimenGrid3x3 plate={example} />
+          <AdvisorQimenPlate plate={example} />
           <ol className="ml-5 list-decimal space-y-2 text-sm">
             <li>Earth plate for Yang Ju 1: 戊 in 1, then 己 2, 庚 3 … 乙 9 (shown above).</li>
             <li>The 乙丑 hour belongs to the 甲子 xun, which hides behind 戊. 戊 sits in palace 1, so the lead palace is 1: Zhi Fu is <Zh>天蓬</Zh> and Zhi Shi is <Zh>休门</Zh>.</li>
@@ -224,7 +224,7 @@ export function Qimen() {
         </div>
         <p className="text-sm text-ink-soft">
           You can cast this exact chart in the app: Yang Dun Ju 1 falls, for example, in the upper Yuan of the Winter Solstice. Use the Qimen page
-          and switch to Practitioner mode to see every palace.
+          to see the same nine-palace layout. Switch to Practitioner mode for detailed chart annotations.
         </p>
       </LearnSection>
     </>
