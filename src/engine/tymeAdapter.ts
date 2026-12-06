@@ -176,6 +176,20 @@ export function lunarDateTimeLabel(wall: WallTime): string {
   return `${year}年${month.getName()}${day.getName()}日${hour.getName()}`;
 }
 
+/** Lunar components used by the traditional bone-weight table. Leap months use their numbered month's weight. */
+export function boneWeightLunarDate(year: number, month: number, day: number) {
+  const lunarDay = SolarDay.fromYmd(year, month, day).getLunarDay();
+  const lunarMonth = lunarDay.getLunarMonth();
+  return {
+    yearName: lunarMonth.getLunarYear().getSixtyCycle().getName(),
+    month: Math.abs(lunarMonth.getMonth()),
+    day: lunarDay.getDay(),
+    monthName: lunarMonth.getName(),
+    dayName: lunarDay.getName(),
+    leap: lunarMonth.getMonth() < 0,
+  };
+}
+
 // ── Solar terms & day cycle (used by the Qimen Ju methods) ──────────────────
 
 export interface SolarTermInfo {

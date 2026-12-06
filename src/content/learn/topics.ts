@@ -35,6 +35,15 @@ export const TOPICS: readonly LearnTopic[] = [
     ],
   },
   {
+    slug: "bone-weight", hanzi: "称骨", pinyin: "Chēnggǔ", english: "Bone Weight",
+    summary: "Browse the four weight tables and all 52 verses, with English translations, reading notes and source information.",
+    sections: [
+      { id: "method", title: "The four weights" }, { id: "calendar-rules", title: "Calendar and hour rules" },
+      { id: "weight-tables", title: "Weight tables" }, { id: "example", title: "Worked example" },
+      { id: "verses", title: "All 52 verses" }, { id: "sources", title: "Sources and attribution" },
+    ],
+  },
+  {
     slug: "tong-shu", hanzi: "通书", pinyin: "Tōngshū", english: "The Tong Shu almanac",
     summary: "The twelve Day Officers, Yellow and Black Path days and hours, inauspicious days, and the directions to avoid.",
     sections: [

@@ -17,7 +17,7 @@ describe("Learn topics", () => {
   });
   it("every section listed in a topic exists as a LearnSection id in its component", () => {
     const dir = "src/components/learn/topics";
-    const files: Record<string, string> = { foundations: "Foundations", calendar: "Calendar", bazi: "Bazi", "tong-shu": "TongShu", qimen: "Qimen", "daily-guide": "DailyGuide" };
+    const files: Record<string, string> = { foundations: "Foundations", calendar: "Calendar", bazi: "Bazi", "bone-weight": "BoneWeight", "tong-shu": "TongShu", qimen: "Qimen", "daily-guide": "DailyGuide" };
     for (const [slug, file] of Object.entries(files)) {
       const src = readFileSync(join(dir, `${file}.tsx`), "utf8");
       for (const s of topicBySlug(slug)!.sections) expect(src, `${slug}#${s.id}`).toContain(`id="${s.id}"`);

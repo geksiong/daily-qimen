@@ -20,6 +20,7 @@ const NAV = [
 
 const SETTINGS = { href: "/settings/", label: UI_LABELS.nav_settings };
 const LEARN = { href: "/learn/", label: UI_LABELS.nav_learn };
+const BONE_WEIGHT = { href: "/bone-weight/", label: { hanzi: "称骨", english: "Bone Weight" } };
 
 function isActive(pathname: string, href: string): boolean {
   const p = pathname.endsWith("/") ? pathname : `${pathname}/`;
@@ -106,7 +107,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           </span>
         </Link>
         <nav aria-label="Main" className="flex flex-col gap-1">
-          {[...NAV, LEARN, SETTINGS].map(({ href, label }) => {
+          {[...NAV, BONE_WEIGHT, LEARN, SETTINGS].map(({ href, label }) => {
             const active = isActive(pathname, href);
             return (
               <Link
@@ -138,6 +139,9 @@ export function AppShell({ children }: { children: ReactNode }) {
             <ThemeToggle />
             <Link href={LEARN.href} className="whitespace-nowrap text-ink-soft hover:text-ink lg:hidden" aria-label="Learn">
               <Zh>学</Zh>
+            </Link>
+            <Link href={BONE_WEIGHT.href} className="whitespace-nowrap text-ink-soft hover:text-ink lg:hidden" aria-label="Bone Weight">
+              <Zh>骨</Zh>
             </Link>
             <Link href={SETTINGS.href} className="whitespace-nowrap text-ink-soft hover:text-ink lg:hidden" aria-label="Settings">
               <Zh>{SETTINGS.label.hanzi}</Zh>

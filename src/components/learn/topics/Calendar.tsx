@@ -1,4 +1,3 @@
-import { Zh } from "../../ui/Zh";
 import { LearnSection, Note } from "../primitives";
 import { SolarTermTable } from "../SolarTermTable";
 
@@ -9,7 +8,8 @@ export function Calendar() {
         <p>
           These systems run on the sun, not the moon. The solar year is divided into 24 terms, each starting when the sun reaches a
           further 15° along the ecliptic. They alternate between <em>jie</em> (节), which open a month, and <em>qi</em> (气), which mark its middle.
-          The lunar calendar you see in the header (e.g. <Zh>十月廿一</Zh>) is shown for reference only: no calculation in this app depends on it.
+          BaZi and Qimen use solar terms for their year and month pillars. The Bone Weight calculator is a separate traditional method that
+          uses the lunar birth month and day.
         </p>
         <SolarTermTable />
       </LearnSection>
