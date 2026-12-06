@@ -12,6 +12,7 @@ import { dayStemPalace, tianYi, type QimenChart } from "@/engine/qimenEngine";
 import { instantToWall } from "@/engine/solarTime";
 import { lunarDateTimeLabel, pillarFromIndex } from "@/engine/tymeAdapter";
 import { PillarCard } from "../PillarCard";
+import { QimenChartZoom } from "./QimenChartZoom";
 import { StarVitalityGlyph } from "./StarVitalityGlyph";
 import { Zh } from "../ui/Zh";
 import "./QimenMingPan.css";
@@ -112,6 +113,7 @@ export function QimenMingPan({ chart, source, title, currentEpochMs }: { chart: 
           <div><dt>格局 · Formation</dt><dd><Zh>{plate.starFanYin ? "星反吟" : plate.starFuYin ? "星伏吟" : plate.doorFanYin ? "门反吟" : plate.doorFuYin ? "门伏吟" : "无"}</Zh></dd></div>
         </dl>
       </div>
+      <QimenChartZoom>
       <div className="mingpan-outer-frame">
       <div className="mingpan-hex-row mingpan-hex-top">
         {([4, 9, 2] as const).map((p) => <HexagramBorder key={p} palace={p} chart={chart} />)}
@@ -181,6 +183,7 @@ export function QimenMingPan({ chart, source, title, currentEpochMs }: { chart: 
         {([8, 1, 6] as const).map((p) => <HexagramBorder key={p} palace={p} chart={chart} />)}
       </div>
       </div>
+      </QimenChartZoom>
     </section>
   );
 }
