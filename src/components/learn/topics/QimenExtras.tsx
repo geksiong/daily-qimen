@@ -30,7 +30,7 @@ export function extrasExample() {
   const [heaven, earth, star, door] = [cell.heavenStems[0]!, cell.earthStem, cell.stars[0]!, cell.door!];
   const flyingStar = hourlyFlyingStars(pillars.day.branch, pillars.hour.branch, ju.dun)[4];
   return {
-    heaven, earth, star, door, flyingStar, monthBranch: pillars.month.branch,
+    heaven, earth, star, door, flyingStar, dun: ju.dun, monthBranch: pillars.month.branch,
     marker: stemPairMarker(heaven, earth), title: battleTitle(heaven, earth)!,
     starDots: starVitality(star, 4, 9), stemDots: stemVitality(heaven, pillars.month.branch, 4),
     hexagram: qimenHexagram(star, door)!, moving: qimenMovingLine(star, door, flyingStar)!,
@@ -83,10 +83,11 @@ export function QimenExtras() {
         <RefTable head={["Mark", "Where to look", "Charts", "Background"]}>
           <tr><td><a href="#stem-pairs" className="underline">○ ⊖ ⊗</a></td><td>Above the earth stem</td><td>Both</td><td className="text-ink-soft">Traditional verdicts, shown as symbols</td></tr>
           <tr><td><a href="#star-strength" className="underline">One to five dots</a></td><td>Above the star</td><td>Both</td><td className="text-ink-soft">Traditional idea, judged by palace</td></tr>
-          <tr><td><a href="#stem-strength" className="underline">One to five dots</a></td><td>Above the heaven stem</td><td>Both</td><td className="text-ink-soft">Scoring rule worked out from sample charts</td></tr>
+          <tr><td><a href="#stem-strength" className="underline">One to five dots</a></td><td>Above the heaven stem</td><td>Both</td><td className="text-ink-soft">One school&rsquo;s scoring rule</td></tr>
           <tr><td><a href="#battle-titles" className="underline">Battle title, <Zh>战</Zh></a></td><td>Beside the deity</td><td>Moment</td><td className="text-ink-soft">Borrowed from a military classic</td></tr>
           <tr><td><a href="#hexagrams" className="underline">Hexagram and red dot</a></td><td>Outer border</td><td>Both</td><td className="text-ink-soft">Borrowed from the Yijing and Plum Blossom numerology</td></tr>
           <tr><td><a href="#flying-stars" className="underline">Number from 1 to 9</a></td><td>Bottom right of a palace</td><td>Moment</td><td className="text-ink-soft">Borrowed from flying-star feng shui</td></tr>
+          <tr><td><a href="#outer-plate" className="underline">Grey corner</a></td><td>Top right of a palace</td><td>Both</td><td className="text-ink-soft">Traditional inner and outer plates</td></tr>
           <tr><td><a href="#birth-charts" className="underline">Life topics, ages, <Zh>命</Zh></a></td><td>Bottom of a palace; beside the heaven stem</td><td>Birth</td><td className="text-ink-soft">Uses Qimen to read a life, not a moment</td></tr>
         </RefTable>
         <p>
@@ -94,8 +95,8 @@ export function QimenExtras() {
           comes from the door, Void and the <Link href="../qimen/#markers" className="underline">standard formations</Link>.
         </p>
         <Note>
-          Several rules here were worked out by comparing sample charts from one practitioner&rsquo;s software. Matching those charts shows that we
-          reproduce that school&rsquo;s method. It doesn&rsquo;t show that other schools use it, or that it predicts anything.
+          Several of these marks follow one school&rsquo;s method, and some of its rules are unpublished, so the app uses our best reconstruction.
+          Other schools may use different rules or leave the marks out.
         </Note>
       </LearnSection>
 
@@ -111,16 +112,16 @@ export function QimenExtras() {
           Order matters. 丙 over 戊 and 戊 over 丙 are both ○, but 癸 over 丙 is ○ while 丙 over 癸 is ⊗. No simple element rule produces the
           table, so it has to be looked up. 甲 is missing because it always hides behind another stem.
         </p>
-        <StemPairGrid caption="Verdict for each stem pair. Faded symbols have not yet been confirmed by a sample chart." cell={(heaven, earth) => {
+        <StemPairGrid caption="Verdict for each stem pair. Faded symbols are less certain." cell={(heaven, earth) => {
           const marker = stemPairMarker(heaven, earth);
           const observed = isStemPairMarkerObserved(heaven, earth);
           return <span className={observed ? "text-base" : "text-base text-ink-faint"} title={`${STEM_PAIR_MARKER_MEANING[marker]}${observed ? "" : ", from a published table"}`}>{STEM_PAIR_MARKER_GLYPH[marker]}</span>;
         }} />
         {confirmed < PAIRS.length && (
           <Note kind="provisional">
-            {confirmed} of the {PAIRS.length} pairs are confirmed by sample charts. The other {PAIRS.length - confirmed} come from a{" "}
+            The {PAIRS.length - confirmed} faded verdicts come from a{" "}
             <a href="https://pdfcoffee.com/qi-men-dun-jia-struktury-pdf-free.html" target="_blank" rel="noreferrer" className="underline underline-offset-2">published verdict table</a>{" "}
-            that agrees with every confirmed pair. Other books grade some pairs differently.
+            and still need checking against this school&rsquo;s method. Other books grade some pairs differently.
           </Note>
         )}
       </LearnSection>
@@ -163,7 +164,7 @@ export function QimenExtras() {
         <p>
           This ranks 囚 above 休, the reverse of the usual 旺相休囚死 order. When a palace holds two heaven stems, the dots describe the first.
         </p>
-        <Note kind="provisional">We worked this rule out from 18 sample charts, and it matches all 162 stems in them. None of those charts falls in a 午, 未, 申 or 酉 month, so charts from early June to early October still need checking.</Note>
+        <Note kind="provisional">This rule is our reconstruction, not a published one. It is least certain in the 午, 未, 申 and 酉 months, from early June to early October.</Note>
       </LearnSection>
 
       <LearnSection id="battle-titles" title="Battle titles" hanzi="百战奇略" pinyin="Bǎi Zhàn Qí Lüè">
@@ -176,13 +177,13 @@ export function QimenExtras() {
           The title depends only on the stem pair, not on the deity it sits beside. It suggests a tactic or theme for the palace: 间战
           (spies) points to gathering information, and 不战 (not fighting) to holding back.
         </p>
-        <StemPairGrid caption="Known titles; every one ends in 战. Blank pairs have not been seen yet." cell={(heaven, earth) => {
+        <StemPairGrid caption="Known titles; every one ends in 战. Blank pairs are not known yet." cell={(heaven, earth) => {
           const title = battleTitle(heaven, earth);
           return title && <span className="flex flex-col" title={`Chapter ${title.chapter}`}><Zh className="text-base">{title.hanzi.slice(0, -1)}</Zh><span className="text-[0.65rem] leading-tight text-ink-soft">{title.english}</span></span>;
         }} />
         <Note kind="provisional">
           This is the least conventional mark on the chart. We found no published source for the pairing and no formula behind it, so the app shows
-          only the {titled} of {PAIRS.length} titles read from sample charts{titled < PAIRS.length ? " and leaves the rest blank" : ""}. The English names are our own short translations.
+          only the {titled} of {PAIRS.length} titles we know{titled < PAIRS.length ? " and leaves the rest blank" : ""}. The English names are our own short translations.
         </Note>
       </LearnSection>
 
@@ -207,7 +208,7 @@ export function QimenExtras() {
           Flip that line, solid to broken or broken to solid, and you get the <strong>changed hexagram</strong> (变卦). Readers usually take the first
           hexagram as the present situation and the changed one as where it is heading. Hover over a hexagram on the chart to see both.
         </p>
-        <Note kind="provisional">The moving-line rule matches all 125 readable dots in 16 sample charts. The 子, 丑 and 申 hours still need checking.</Note>
+        <Note kind="provisional">This moving-line rule is our reconstruction, not a published one. It still needs checking for the 子, 丑 and 申 hours.</Note>
       </LearnSection>
 
       <LearnSection id="flying-stars" title="Hourly flying stars" hanzi="流时飞星" pinyin="Liú Shí Fēi Xīng">
@@ -220,6 +221,30 @@ export function QimenExtras() {
           Yang Dun and falls by one in Yin Dun. The other palaces are filled in number order in the same direction. Birth charts don&rsquo;t show
           these numbers but still use them to place the moving line.
         </p>
+      </LearnSection>
+
+      <LearnSection id="outer-plate" title="Grey corners" hanzi="内盘 · 外盘" pinyin="Nèipán · Wàipán">
+        <p>
+          A grey top-right corner marks a palace on the <strong>outer plate</strong> (外盘). The four outer-ring palaces without one form
+          the <strong>inner plate</strong> (内盘). The split depends only on the Dun, and the centre is never shaded:
+        </p>
+        <RefTable head={["Dun", "Inner plate, no corner", "Outer plate, grey corner"]}>
+          <tr><td>Yang <Zh>阳遁</Zh></td><td>1, 8, 3, 4 (north to southeast)</td><td>9, 2, 7, 6 (south to northwest)</td></tr>
+          <tr><td>Yin <Zh>阴遁</Zh></td><td>9, 2, 7, 6 (south to northwest)</td><td>1, 8, 3, 4 (north to southeast)</td></tr>
+        </RefTable>
+        <p>
+          The inner plate is the half of the ring that matches the current half of the year. Palaces 1, 8, 3 and 4 cover the solar terms from the
+          winter solstice up to the summer solstice, when Yang Dun runs. Palaces 9, 2, 7 and 6 cover the rest, when Yin Dun runs.
+        </p>
+        <p>Readers use the split to judge distance and timing:</p>
+        <RefTable head={["Plate", "Distance", "Timing", "People and places"]}>
+          <tr><td>Inner</td><td>Near</td><td>Fast</td><td className="text-ink-soft">Local, your own family or workplace</td></tr>
+          <tr><td>Outer</td><td>Far</td><td>Slow</td><td className="text-ink-soft">Elsewhere, outsiders or another organisation</td></tr>
+        </RefTable>
+        <p>
+          For a lost item, for example, a key symbol on the inner plate suggests it is close by. A grey corner is not a bad sign in itself.
+        </p>
+        <Note>The split is <a href="https://www.sina.cn/news/detail/5159033943365568.html" target="_blank" rel="noreferrer" className="underline underline-offset-2">widely taught</a>. Only the shaded corner is this chart style&rsquo;s own way of showing it.</Note>
       </LearnSection>
 
       <LearnSection id="birth-charts" title="Extra marks on birth charts" hanzi="命盘" pinyin="Mìngpán">
@@ -244,8 +269,8 @@ export function QimenExtras() {
           month and hour stems stand for parents, siblings and children, while the day stem is the person.
         </p>
         <Note kind="provisional">
-          We worked these rules out from nine sample birth charts. Mother and Father are less certain, as only two of the charts show them. The
-          samples also list 元辰 (inner self), which the app leaves out because we don&rsquo;t know its rule yet.
+          The life-topic rules are our reconstruction, not a published method. Mother and Father are the least certain. Some charts also list 元辰
+          (inner self), which the app leaves out because we don&rsquo;t know its rule yet.
         </Note>
       </LearnSection>
 
@@ -262,6 +287,7 @@ export function QimenExtras() {
             <td><span className="inline-flex items-center gap-2"><HexagramGlyph lines={ex.hexagram.lines} movingLine={ex.moving.line} /><Zh>{ex.hexagram.name}</Zh></span></td></tr>
           <tr><td>Moving line</td><td>3 + 1 + flying star {ex.flyingStar} = 12; remainder 0</td><td>Line {ex.moving.line}, the top</td></tr>
           <tr><td>Changed hexagram</td><td>Flip the top line</td><td><span className="inline-flex items-center gap-2"><HexagramGlyph lines={ex.moving.changed.lines} /><Zh>{ex.moving.changed.name}</Zh></span></td></tr>
+          <tr><td>Grey corner</td><td>Palace 4 in {ex.dun === "yang" ? "Yang" : "Yin"} Dun</td><td>None: inner plate, so near and fast</td></tr>
         </RefTable>
         <p>
           The marks can pull in different directions. Here the heaven stem is at full strength, but its pairing is inauspicious, so one reading is a

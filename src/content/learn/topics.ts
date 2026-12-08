@@ -63,12 +63,12 @@ export const TOPICS: readonly LearnTopic[] = [
   },
   {
     slug: "qimen-extras", hanzi: "奇门附注", pinyin: "Qímén Fùzhù", english: "Extra marks on the Qimen chart",
-    summary: "The circles, dots, battle titles, hexagrams and other marks in Practitioner mode: what they mean, how they are worked out, and how well established each one is.",
+    summary: "The circles, dots, battle titles, hexagrams, grey corners and other marks in Practitioner mode: what they mean, how they are worked out, and how well established each one is.",
     sections: [
       { id: "overview", title: "What the extra marks are" }, { id: "stem-pairs", title: "Circles above the earth stem" },
       { id: "star-strength", title: "Dots above the star" }, { id: "stem-strength", title: "Dots above the heaven stem" },
       { id: "battle-titles", title: "Battle titles" }, { id: "hexagrams", title: "Hexagrams and the moving line" },
-      { id: "flying-stars", title: "Hourly flying stars" }, { id: "birth-charts", title: "Extra marks on birth charts" },
+      { id: "flying-stars", title: "Hourly flying stars" }, { id: "outer-plate", title: "Grey corners" }, { id: "birth-charts", title: "Extra marks on birth charts" },
       { id: "example", title: "Worked example" },
     ],
   },

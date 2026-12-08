@@ -69,6 +69,7 @@ describe("worked example (Learn → Qimen extras) matches the engine", () => {
   it("states the facts the prose claims", () => {
     const ex = extrasExample();
     expect([ex.heaven, ex.earth, ex.star, ex.door, ex.monthBranch, ex.flyingStar]).toEqual(["ding", "ji", "ying", "kai", "yin", 8]);
+    expect(ex.dun).toBe("yang");
     expect([ex.marker, ex.title.hanzi, ex.title.english]).toEqual(["cross", "斥战", "Scouting"]);
     expect(ex.starDots).toEqual({ dots: 3, state: "休" });
     expect(ex.stemDots).toEqual({ dots: 5, monthScore: 4, palaceScore: 4 });
