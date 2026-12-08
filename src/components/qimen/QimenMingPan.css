@@ -31,9 +31,10 @@
 .mingpan-hex-right { grid-column: 3; grid-row: 2; }
 .mingpan-hex-item { display: flex; align-items: center; justify-content: center; gap: .3rem; min-width: 0; min-height: 3.1rem; color: var(--ink-soft); text-align: center; }
 .mingpan-hex-ganzhi { color: var(--ink); font-size: .82rem; white-space: nowrap; }
-.mingpan-hex-glyph { color: var(--ink); font-family: serif; font-size: 2.25rem; line-height: 1; }
+.mingpan-hex-glyph { display: block; flex: none; width: 2.4rem; height: auto; color: var(--ink); }
+.mingpan-hex-moving { fill: var(--cinnabar); }
 .mingpan-hex-name { font-size: .86rem; white-space: nowrap; }
-.mingpan-hex-side-item { flex-direction: column; gap: .15rem; }
+.mingpan-hex-side-item { flex-direction: column; gap: .35rem; }
 .mingpan-hex-side-item .mingpan-hex-ganzhi,.mingpan-hex-side-item .mingpan-hex-name { writing-mode: vertical-rl; text-orientation: upright; }
 .mingpan-compass { display: grid; grid-template-columns: var(--mp-inner-side) repeat(3,minmax(0,1fr)) var(--mp-inner-side); padding: .3rem 0; background: var(--paper); color: var(--ink-soft); font-size: 1rem; text-align: center; }
 .mingpan-compass > span { align-self: center; white-space: nowrap; line-height: 1.2; font-weight: 600; }

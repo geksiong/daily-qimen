@@ -18,7 +18,7 @@ describe("Qimen hexagram border", () => {
     const hexagrams = QIMEN_STARS.filter((star) => star !== "qin").flatMap((star) =>
       QIMEN_DOORS.map((door) => qimenHexagram(star, door)!));
     expect(new Set(hexagrams.map((hexagram) => hexagram.number)).size).toBe(64);
-    expect(hexagrams.every((hexagram) => hexagram.name && hexagram.jiaZi && hexagram.glyph)).toBe(true);
+    expect(hexagrams.every((hexagram) => hexagram.name && hexagram.jiaZi)).toBe(true);
     expect(qimenHexagram("qin", "sheng")).toBeNull();
     expect(qimenHexagram("chong", null)).toBeNull();
   });
