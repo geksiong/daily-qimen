@@ -1,11 +1,11 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { QIMEN_LIFE_TOPICS } from "@/content/qimenLifeTopics";
 import { PALACE_INFO, QIMEN_DOORS, QIMEN_DOOR_INFO, QIMEN_STAR_INFO, STEMS, STEM_INFO, type Stem } from "@/engine/glossary";
 import { hourlyFlyingStars } from "@/engine/hourlyFlyingStars";
 import { battleTitle } from "@/engine/qimenBattleTitles";
 import { castQimen } from "@/engine/qimenEngine";
 import { qimenHexagram, qimenMovingLine } from "@/engine/qimenHexagrams";
+import { DOOR_LIFE_TOPIC, PLACED_LIFE_TOPICS } from "@/engine/qimenLifeTopics";
 import { starVitality } from "@/engine/qimenStarVitality";
 import { isStemPairMarkerObserved, stemPairMarker, STEM_PAIR_MARKER_GLYPH, STEM_PAIR_MARKER_MEANING } from "@/engine/qimenStemPairMarkers";
 import { stemVitality } from "@/engine/qimenStemVitality";
@@ -227,17 +227,25 @@ export function QimenExtras() {
         <ul className="ml-5 max-w-prose list-disc space-y-2">
           <li><strong>命 Life Palace:</strong> the palace where the birth day&rsquo;s stem sits on the heaven plate. It stands for the person.</li>
           <li><strong>Age ranges:</strong> eight ten-year stages. Ages 1 to 10 start at the palace of the birth year&rsquo;s branch, and the stages move clockwise. Ages are nominal (虚岁), so you are 1 in your birth year. ★ marks the current stage.</li>
-          <li><strong>Life topics:</strong> areas of life attached to the doors. Each door has one main topic:</li>
+          <li><strong>Life topics:</strong> areas of life written at the bottom of each palace. Read a topic through the palace it lands in.</li>
         </ul>
-        <RefTable head={["Door", "Main topic"]}>
-          {QIMEN_DOORS.map((door) => {
-            const [topic] = QIMEN_LIFE_TOPICS[door];
-            return <tr key={door}><td><Zh>{QIMEN_DOOR_INFO[door].hanzi}</Zh> {QIMEN_DOOR_INFO[door].english}</td><td><Zh>{topic!.hanzi}</Zh> {topic!.english}</td></tr>;
-          })}
+        <p>Every door carries one topic of its own:</p>
+        <RefTable head={["Door", "Topic"]}>
+          {QIMEN_DOORS.map((door) => (
+            <tr key={door}><td><Zh>{QIMEN_DOOR_INFO[door].hanzi}</Zh> {QIMEN_DOOR_INFO[door].english}</td><td><Zh>{DOOR_LIFE_TOPIC[door].hanzi}</Zh> {DOOR_LIFE_TOPIC[door].english}</td></tr>
+          ))}
         </RefTable>
-        <Note kind="simplified">
-          Only the main topics are reliable. The chart also lists secondary ones, such as education, health and siblings, and keeps them with the same
-          door every time. In the sample charts those move from door to door, and we don&rsquo;t know the rule yet, so don&rsquo;t rely on them.
+        <p>The other topics follow something else on the chart, so one palace can hold several and another none:</p>
+        <RefTable head={["Topic", "Follows"]}>
+          {PLACED_LIFE_TOPICS.map((topic) => <tr key={topic.hanzi}><td><Zh>{topic.hanzi}</Zh> {topic.english}</td><td>{topic.basis}</td></tr>)}
+        </RefTable>
+        <p>
+          Many of these fit traditional associations: 天芮 is the illness star, 天辅 the star of teaching, and 六合 the deity of union. The year,
+          month and hour stems stand for parents, siblings and children, while the day stem is the person.
+        </p>
+        <Note kind="provisional">
+          We worked these rules out from nine sample birth charts. Mother and Father are less certain, as only two of the charts show them. The
+          samples also list 元辰 (inner self), which the app leaves out because we don&rsquo;t know its rule yet.
         </Note>
       </LearnSection>
 

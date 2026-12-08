@@ -1,4 +1,3 @@
-import { QIMEN_LIFE_TOPICS } from "@/content/qimenLifeTopics";
 import { BRANCH_INFO, PALACE_INFO, QIMEN_DEITY_INFO, QIMEN_DOOR_INFO, QIMEN_STAR_INFO, STEM_INFO, type PalaceNumber } from "@/engine/glossary";
 import { hourlyFlyingStars } from "@/engine/hourlyFlyingStars";
 import { XUN_YI } from "@/engine/lookupTables";
@@ -8,6 +7,7 @@ import { battleTitle } from "@/engine/qimenBattleTitles";
 import { qimenCellAnnotations } from "@/engine/qimenCellAnnotations";
 import { qimenHexagram, qimenMovingLine } from "@/engine/qimenHexagrams";
 import { isStemPairMarkerObserved, stemPairMarker, STEM_PAIR_MARKER_GLYPH, STEM_PAIR_MARKER_MEANING } from "@/engine/qimenStemPairMarkers";
+import { qimenLifeTopics } from "@/engine/qimenLifeTopics";
 import { starVitality } from "@/engine/qimenStarVitality";
 import { stemVitality } from "@/engine/qimenStemVitality";
 import { dayStemPalace, tianYi, type QimenChart } from "@/engine/qimenEngine";
@@ -67,6 +67,7 @@ export function QimenMingPan({ chart, source, title, currentEpochMs }: { chart: 
   const lunarLabel = lunarDateTimeLabel(wall);
   const tianYiInfo = tianYi(plate);
   const lifePalace = source === "birth" ? dayStemPalace(plate, chart.pillars.day.index).palace : null;
+  const lifeTopics = source === "birth" ? qimenLifeTopics(chart) : null;
   const ageRanges = source === "birth" ? qimenAgeRanges(chart.pillars.year.branch) : null;
   const currentAge = source === "birth" && currentEpochMs != null
     ? instantToWall(currentEpochMs, chart.zone).year - wall.year + 1
@@ -149,7 +150,7 @@ export function QimenMingPan({ chart, source, title, currentEpochMs }: { chart: 
             const voidLabel = voidBranches.map((branch) => BRANCH_INFO[branch].hanzi).join("");
             const filledVoidBranches = voidBranches.filter((branch) => pillarBranches.has(branch));
             const ageRange = ageRanges?.[p];
-            const topics = source === "birth" && cell.door ? QIMEN_LIFE_TOPICS[cell.door] : null;
+            const topics = lifeTopics?.[p].length ? lifeTopics[p] : null;
             const isCurrentAgeRange = ageRange && currentAge !== null && currentAge >= ageRange.start && currentAge <= ageRange.end;
             const battle = source === "moment" ? battleTitle(primaryHeavenStem, cell.earthStem) : null;
             const annotations = source === "moment" ? qimenCellAnnotations(plate, p) : [];
@@ -168,7 +169,7 @@ export function QimenMingPan({ chart, source, title, currentEpochMs }: { chart: 
                 <div className="mingpan-cell-bottom"><span className="mingpan-earth-pair"><span className={`mingpan-stem-pair-marker${pairMarker === "unknown" ? " mingpan-stem-pair-unknown" : ` el-${STEM_INFO[cell.earthStem].element}`}`} title={pairMarkerTitle} aria-label={pairMarkerTitle}><Zh>{pairMarkerGlyph}</Zh></span><span className={`mingpan-earth el-${STEM_INFO[cell.earthStem].element}`} title={`Earth plate (地盘): ${STEM_INFO[cell.earthStem].english} (${STEM_INFO[cell.earthStem].hanzi})`}><Zh>{STEM_INFO[cell.earthStem].hanzi}</Zh></span></span></div>
                 {p === 5 && centerBorrowStar && <Zh className="mingpan-center-borrow" title={`Center star 天禽 lodges with ${centerBorrowStar.english} (${centerBorrowStar.hanzi})`}>寄{centerBorrowStar.hanzi}</Zh>}
                 {annotations.length > 0 && <div className="mingpan-cell-annotations" aria-hidden="true">{annotations.map((annotation) => <Zh key={annotation.id} className={`mingpan-annotation mingpan-annotation-${annotation.tone}`} title={annotation.hanzi}>{annotation.hanzi}</Zh>)}</div>}
-                {(topics || ageRange) && <div className="mingpan-cell-foot">{topics && <span className="mingpan-life-topics">{topics.map((topic) => <Zh key={topic.hanzi} title={topic.english}>{topic.hanzi}</Zh>)}</span>}{ageRange && <span className="mingpan-age-range" title={`Ages ${ageRange.start}–${ageRange.end}${isCurrentAgeRange ? " · current age range" : ""}`}>{isCurrentAgeRange && <span className="mingpan-age-star" aria-hidden="true">★</span>}{ageRange.start}–{ageRange.end}</span>}</div>}
+                {(topics || ageRange) && <div className="mingpan-cell-foot">{topics && <span className="mingpan-life-topics">{topics.map((topic) => <Zh key={topic.hanzi} title={`${topic.english}, from the ${topic.basis}`}>{topic.hanzi}</Zh>)}</span>}{ageRange && <span className="mingpan-age-range" title={`Ages ${ageRange.start}–${ageRange.end}${isCurrentAgeRange ? " · current age range" : ""}`}>{isCurrentAgeRange && <span className="mingpan-age-star" aria-hidden="true">★</span>}{ageRange.start}–{ageRange.end}</span>}</div>}
                 {source === "moment" && <span className="mingpan-hourly-star" title={`Hourly flying star (流时飞星): ${hourlyStars[p]}`} aria-label={`Hourly flying star ${hourlyStars[p]}`}>{hourlyStars[p]}</span>}
                 {(cell.yiMa || voidBranches.length > 0) && <div className="mingpan-cell-markers">
                   {cell.yiMa && <span className="mingpan-cell-marker mingpan-symbol-badge mingpan-badge-horse" title={`Horse star (驿马, ${plate.horseBasis} pillar): ${BRANCH_INFO[plate.horse].english} (${BRANCH_INFO[plate.horse].hanzi})`}><Zh>马</Zh></span>}

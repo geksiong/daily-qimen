@@ -41,7 +41,7 @@ Status: `open` · `in_progress` · `verified` · `accepted` (owner keeps the rul
 | V3.10 | Stem-pair markers (○ ⊖ ⊗) | 21 of 81 pairs come from a published table and are not yet confirmed by a sample chart | `qimenStemPairMarkers.ts` | in_progress |
 | V3.11 | Battle titles (百战奇略) | 43 of 81 titles unknown; no published source for the pairing; chapter numbers and English names need review | `qimenBattleTitles.ts` | in_progress |
 | V3.12 | Hexagram moving line | Inferred from 16 sample charts; 子, 丑 and 申 hours not covered | `qimenHexagrams.ts` | in_progress |
-| V3.13 | Birth-chart life topics | Only each door's first topic is constant across the samples. The secondary topics move between doors, but the app fixes them from one chart | `qimenLifeTopics.ts` | open |
+| V3.13 | Birth-chart life topics | Rules inferred from nine sample charts. 母亲 (palace 2) and 父亲 (palace 6) appear in only two, where 太阴 and 值符 share those palaces. 元辰 is omitted because its rule is unknown | `qimenLifeTopics.ts` | in_progress |
 
 ## V5. Chinese language review
 | id | Item | How to verify | Status |
