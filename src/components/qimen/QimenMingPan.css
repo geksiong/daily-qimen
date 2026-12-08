@@ -47,7 +47,7 @@
 .mingpan-side > span { writing-mode: vertical-rl; text-orientation: upright; white-space: nowrap; line-height: 1.2; }
 .mingpan-plate { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); grid-template-rows: repeat(3,minmax(0,1fr)); aspect-ratio: 1; border: 2px solid var(--ink-faint); background: var(--paper-raised); }
 .mingpan-cell { position: relative; display: grid; grid-template-rows: minmax(0,1fr) auto minmax(0,1fr); min-width: 0; min-height: 0; padding: .45rem .5rem .3rem; border-right: 1px solid var(--hairline); border-bottom: 1px solid var(--hairline); }
-.mingpan-cell-dun-corner::before { content: ""; position: absolute; top: 0; right: 0; width: 1.5rem; aspect-ratio: 1; background: var(--ink-faint); opacity: .55; clip-path: polygon(0 0,100% 0,100% 100%); pointer-events: none; }
+.mingpan-outer-corner { position: absolute; top: 0; right: 0; width: 1.5rem; aspect-ratio: 1; background: var(--ink-faint); opacity: .55; clip-path: polygon(0 0,100% 0,100% 100%); }
 .mingpan-cell:nth-child(3n) { border-right: 0; }
 .mingpan-cell:nth-last-child(-n+3) { border-bottom: 0; }
 .mingpan-cell-top,.mingpan-cell-bottom { display: grid; align-items: center; gap: .25rem; }
