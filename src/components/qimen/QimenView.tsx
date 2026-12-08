@@ -155,6 +155,7 @@ export function QimenView() {
                 : <>English names lead each palace; Chinese door, deity, star and stem symbols remain visible. <Zh>空</Zh> void · <Zh>马</Zh> horse star. </>}
               {useBirth && mode === "practitioner" && <>Life topics follow each door. Age ranges start at the birth-year branch and move clockwise in ten-year steps; <span className="text-[var(--cinnabar)]">★</span> marks the current range (nominal age). </>}
               <Link href="/learn/qimen/#reading" className="underline underline-offset-2">How to read a plate</Link>
+              {mode === "practitioner" && <> · <Link href="/learn/qimen-extras/#overview" className="underline underline-offset-2">What the extra marks mean</Link></>}
             </p>
           </div>
 

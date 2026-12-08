@@ -37,6 +37,11 @@ Status: `open` · `in_progress` · `verified` · `accepted` (owner keeps the rul
 | V3.6 | Transformations (`evaluate`) | The adjacency, month-support and clash-breaks conditions; precedence; DM never transforms | DOMAIN §3.4 | open |
 | V3.7 | Center borrowing `by_dun` | Whether Yang→8 / Yin→2 matches your preferred lineage | DOMAIN §4.5 | open |
 | V3.8 | Monthly Five Yellow *(matches tyme4ts over 45 years)* | The 寅-month center mnemonic (子午卯酉 → 8, 辰戌丑未 → 5, 寅申巳亥 → 2) | DOMAIN §6.3 | open |
+| V3.9 | Heaven-stem strength dots | The month + palace scoring was inferred from 18 sample charts; no sample in a 午, 未, 申 or 酉 month | `qimenStemVitality.ts` | in_progress |
+| V3.10 | Stem-pair markers (○ ⊖ ⊗) | 21 of 81 pairs come from a published table and are not yet confirmed by a sample chart | `qimenStemPairMarkers.ts` | in_progress |
+| V3.11 | Battle titles (百战奇略) | 43 of 81 titles unknown; no published source for the pairing; chapter numbers and English names need review | `qimenBattleTitles.ts` | in_progress |
+| V3.12 | Hexagram moving line | Inferred from 16 sample charts; 子, 丑 and 申 hours not covered | `qimenHexagrams.ts` | in_progress |
+| V3.13 | Birth-chart life topics | Only each door's first topic is constant across the samples. The secondary topics move between doors, but the app fixes them from one chart | `qimenLifeTopics.ts` | open |
 
 ## V5. Chinese language review
 | id | Item | How to verify | Status |

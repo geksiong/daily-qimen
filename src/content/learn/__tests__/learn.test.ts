@@ -2,6 +2,7 @@ import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { LEARN_SLUGS } from "@/components/learn/LearnBody";
+import { extrasExample } from "@/components/learn/topics/QimenExtras";
 import { buildPlate } from "@/engine/qimenEngine";
 import { DEFAULT_SCHOOL_CONFIG } from "@/engine/schoolConfig";
 import { solarTermsInYear } from "@/engine/tymeAdapter";
@@ -17,7 +18,7 @@ describe("Learn topics", () => {
   });
   it("every section listed in a topic exists as a LearnSection id in its component", () => {
     const dir = "src/components/learn/topics";
-    const files: Record<string, string> = { foundations: "Foundations", calendar: "Calendar", bazi: "Bazi", "bone-weight": "BoneWeight", "tong-shu": "TongShu", qimen: "Qimen", "daily-guide": "DailyGuide" };
+    const files: Record<string, string> = { foundations: "Foundations", calendar: "Calendar", bazi: "Bazi", "bone-weight": "BoneWeight", "tong-shu": "TongShu", qimen: "Qimen", "qimen-extras": "QimenExtras", "daily-guide": "DailyGuide" };
     for (const [slug, file] of Object.entries(files)) {
       const src = readFileSync(join(dir, `${file}.tsx`), "utf8");
       for (const s of topicBySlug(slug)!.sections) expect(src, `${slug}#${s.id}`).toContain(`id="${s.id}"`);
@@ -61,6 +62,17 @@ describe("worked example (Learn → Qimen) matches the engine", () => {
     expect(p.palaces[7].door).toBe("sheng");
     expect([2, 7, 6, 1, 8, 3, 4].map((n) => p.palaces[n as 2].deity)).toEqual(["teng_she", "tai_yin", "liu_he", "bai_hu", "xuan_wu", "jiu_di", "jiu_tian"]);
     expect(p.palaces[6].kongWang && p.palaces[6].yiMa).toBe(true);
+  });
+});
+
+describe("worked example (Learn → Qimen extras) matches the engine", () => {
+  it("states the facts the prose claims", () => {
+    const ex = extrasExample();
+    expect([ex.heaven, ex.earth, ex.star, ex.door, ex.monthBranch, ex.flyingStar]).toEqual(["ding", "ji", "ying", "kai", "yin", 8]);
+    expect([ex.marker, ex.title.hanzi, ex.title.english]).toEqual(["cross", "斥战", "Scouting"]);
+    expect(ex.starDots).toEqual({ dots: 3, state: "休" });
+    expect(ex.stemDots).toEqual({ dots: 5, monthScore: 4, palaceScore: 4 });
+    expect([ex.hexagram.name, ex.moving.line, ex.moving.changed.name]).toEqual(["大有", 6, "大壯"]);
   });
 });
 
