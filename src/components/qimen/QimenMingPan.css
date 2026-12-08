@@ -61,6 +61,7 @@
 .mingpan-age-range { color: var(--ink); font-variant-numeric: tabular-nums; font-weight: 600; white-space: nowrap; }
 .mingpan-age-star { margin-right: .1rem; color: var(--cinnabar); }
 .mingpan-cell-markers { position: absolute; top: .35rem; right: .35rem; display: flex; flex-direction: column; align-items: flex-end; gap: .25rem; }
+.mingpan-cell-dun-corner .mingpan-cell-markers { right: 1.6rem; } /* Clear the grey corner. */
 .mingpan-center-borrow { position: absolute; top: .35rem; right: .35rem; color: var(--earth-fg); font-size: var(--mp-detail-size); line-height: 1; writing-mode: vertical-rl; text-orientation: upright; }
 .mingpan-void-marker { display: inline-flex; align-items: center; gap: .15rem; }
 .mingpan-void-branch { color: var(--ink-soft); font-size: var(--mp-detail-size); }
