@@ -89,6 +89,9 @@
 .mingpan-star-group { display: flex; flex-direction: column; align-items: center; min-width: 0; }
 .mingpan-vitality { display: block; width: 1.6rem; height: .9rem; flex: none; }
 .mingpan-deity-name { color: var(--ink); }
+.mingpan-deity-group { position: relative; display: flex; justify-self: center; }
+.mingpan-battle-title { position: absolute; right: calc(100% + .15rem); bottom: 0; color: var(--water-fg); font-size: var(--mp-detail-size); line-height: 1; writing-mode: vertical-rl; text-orientation: upright; }
+.mingpan-battle-title:only-child { position: static; }
 .mingpan-door,.mingpan-center-label,.mingpan-no-door { display: grid; place-items: center; aspect-ratio: 1; max-width: 5rem; width: 100%; margin: auto; border: 3px solid var(--ink-faint); font-size: 2.5rem; font-weight: 700; }
 .mingpan-center-label { color: var(--ink-soft); border-color: var(--hairline); }
 .mingpan-no-door { color: var(--ink-faint); border-style: dashed; }
