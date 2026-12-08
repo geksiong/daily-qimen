@@ -177,10 +177,10 @@ Both methods produce `(termLabel, yuan)`. The Ju comes from §4.3, and the **Dun
 **Fu Tou (符头):** walk back from the day pillar (0–4 days, inclusive) to the most recent day whose stem is `jia` or `ji`. Its branch gives the Yuan:
 - 子 午 卯 酉 → `upper`  · 寅 申 巳 亥 → `middle`  · 辰 戌 丑 未 → `lower`
 
-#### 4.2.1 `chai_bu` (default, 拆補)
+#### 4.2.1 `chai_bu` (拆補)
 `termLabel` = the astronomical solar term containing the instant (§4.1). `yuan` from the Fu Tou. No intercalation.
 
-#### 4.2.2 `zhi_run` (置閏)
+#### 4.2.2 `zhi_run` (default, 置閏)
 Blocks of 15 days start on **upper-Yuan Fu Tou days**: day pillars 甲子, 己卯, 甲午, 己酉 (sixty-cycle indices 0, 15, 30, 45). Day counts use local dates at `current_location`.
 1. **Anchor per solstice `S`** (冬至 or 夏至 local date): let `f` = the latest upper Fu Tou day ≤ `S`. If `S − f ≤ 9` days, `A(S) = f` (超神 within limit, or 正授 when 0). Otherwise `A(S) = f + 15` (接气, the effect of the intercalation).
 2. **Labelling:** from `A(S)`, successive blocks take the 12 term labels of that half-year in order (冬至…芒种 or 夏至…大雪).

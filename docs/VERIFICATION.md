@@ -30,7 +30,7 @@ Status: `open` · `in_progress` · `verified` · `accepted` (owner keeps the rul
 | id | Item | What is uncertain | Spec | Status |
 |---|---|---|---|---|
 | V3.1 | Fei Pan | Whether Yin Dun stars and deities fly backward (`follow_dun`) or forward; the empty door slot; the 9-deity sequences; Fu/Fan Yin criteria | DOMAIN §4.6 | open |
-| V3.2 | Zhi Run | The anchor rule (≤ 9 days 超神, else 接气), using local dates, and the 13th block as 闰. *2026-11-29: output follows the classical rhythm (超神 grows ~3 days per half-year; 闰 at 芒种 2022, 大雪 2024, 大雪 2027, 大雪 2030), but the specific 闰 dates still need a reference almanac* | DOMAIN §4.2.2 | in_progress |
+| V3.2 | Zhi Run | The anchor rule (≤ 9 days 超神, else 接气), using local dates, and the 13th block as 闰. *2026-11-29: output follows the classical rhythm (超神 grows ~3 days per half-year; 闰 at 芒种 2022, 大雪 2024, 大雪 2027, 大雪 2030), but the specific 闰 dates still need a reference almanac. 2026-12-09: matches 18 sample charts, including 1996-05-29 10:00, where Chai Bu gives a different Ju* | DOMAIN §4.2.2 | in_progress |
 | V3.3 | Daily flying star *(matches tyme4ts over 730 days)* | The 甲子-nearest-solstice anchor and tie-break, and whether daily placement should fly backward in the Yin half-year | DOMAIN §6.3 | open |
 | V3.4 | Tiao Hou | A seasonal simplification of 穷通宝鉴; the full 10 × 12 table is a future upgrade | DOMAIN §3.3.2 | open |
 | V3.5 | Ge Ju | The structure-selection rule and the favourable-group table | DOMAIN §3.3.3 | open |

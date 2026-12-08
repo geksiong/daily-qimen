@@ -97,8 +97,8 @@ export function Qimen() {
           starts. Every term&rsquo;s three Ju numbers are listed in the <a href="../calendar/#solar-terms" className="underline">solar-term table</a>.
         </p>
         <p>
-          Five-day periods don&rsquo;t divide evenly into solar terms, so schools reconcile them in two ways. <strong>Split and patch (拆补)</strong>,
-          the default, always uses the actual current term. <strong>Intercalation (置闰)</strong> keeps fixed fifteen-day blocks tied to the
+          Five-day periods don&rsquo;t divide evenly into solar terms, so schools reconcile them in two ways. <strong>Split and patch (拆补)</strong>
+          always uses the actual current term. <strong>Intercalation (置闰)</strong>, this app&rsquo;s default, keeps fixed fifteen-day blocks tied to the
           Fu Tou. When the blocks run more than nine days ahead of the solstice, it repeats Grain in Ear or Major Snow as a leap (闰) block to catch up.
         </p>
         <Note kind="provisional">The intercalation rule implemented here produces the classical rhythm (a leap roughly every 2½–3 years) but has not yet been checked against a reference almanac.</Note>
