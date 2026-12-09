@@ -24,14 +24,17 @@ const SAMPLES = [
   ["moment 7", "寅", "辛3 丙5 乙5 癸1 戊3 壬3 己3 庚2 丁4"],
   ["moment 8", "子", "丁2 壬5 乙4 庚2 己5 戊2 辛3 丙1 癸5"],
   ["moment 9", "卯", "癸1 丁5 庚4 己1 丙3 壬3 辛4 乙5 戊1"],
+  ["moment 10", "酉", "壬3 戊3 庚5 辛5 癸2 丙3 乙1 己2 丁3"],
+  ["moment 11", "亥", "辛2 乙3 己5 庚2 壬3 丁1 丙1 戊3 癸5"],
+  ["moment 12", "戌", "戊3 癸1 丙1 乙5 己5 辛5 壬1 丁1 庚5"],
 ] as const;
 
 describe("heaven-stem vitality", () => {
   const readings = SAMPLES.flatMap(([sample, month, cells]) =>
     cells.split(" ").map((cell, i) => ({ sample, month, stem: cell[0], palace: LAYOUT[i], dots: Number(cell[1]) })));
 
-  it("covers nine palaces in all 18 samples", () => {
-    expect(readings).toHaveLength(162);
+  it("covers nine palaces in all 21 samples", () => {
+    expect(readings).toHaveLength(189);
   });
 
   it.each(readings)("$sample: $stem in palace $palace, $month month → $dots", ({ month, stem, palace, dots }) => {

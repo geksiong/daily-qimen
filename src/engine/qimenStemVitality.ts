@@ -13,7 +13,7 @@ function hostScore(stem: Element, host: Element): number {
 
 /**
  * Heaven-stem vitality combines the month branch and the palace, unlike the palace-only Nine Stars.
- * Inferred from 18 sample charts (162 stems); none falls in a 午, 未, 申 or 酉 month.
+ * Inferred from 18 sample charts and confirmed by 3 more (189 stems); none falls in a 午, 未 or 申 month.
  */
 export function stemVitality(stem: Stem, monthBranch: Branch, palace: PalaceNumber): StemVitality {
   const element = STEM_INFO[stem].element;

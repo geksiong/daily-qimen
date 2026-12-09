@@ -30,15 +30,15 @@ Status: `open` · `in_progress` · `verified` · `accepted` (owner keeps the rul
 | id | Item | What is uncertain | Spec | Status |
 |---|---|---|---|---|
 | V3.1 | Fei Pan | Whether Yin Dun stars and deities fly backward (`follow_dun`) or forward; the empty door slot; the 9-deity sequences; Fu/Fan Yin criteria | DOMAIN §4.6 | open |
-| V3.2 | Zhi Run | The anchor rule (≤ 9 days 超神, else 接气), using local dates, and the 13th block as 闰. *2026-11-29: output follows the classical rhythm (超神 grows ~3 days per half-year; 闰 at 芒种 2022, 大雪 2024, 大雪 2027, 大雪 2030), but the specific 闰 dates still need a reference almanac. 2026-12-09: matches 18 sample charts, including 1996-05-29 10:00, where Chai Bu gives a different Ju* | DOMAIN §4.2.2 | in_progress |
+| V3.2 | Zhi Run | The anchor rule (≤ 9 days 超神, else 接气), using local dates, and the 13th block as 闰. *2026-11-29: output follows the classical rhythm (超神 grows ~3 days per half-year; 闰 at 芒种 2022, 大雪 2024, 大雪 2027, 大雪 2030), but the specific 闰 dates still need a reference almanac. 2026-12-09: matches 21 sample charts, including 1996-05-29 10:00 and 2026-11-05 10:07, where Chai Bu gives a different Ju* | DOMAIN §4.2.2 | in_progress |
 | V3.3 | Daily flying star *(matches tyme4ts over 730 days)* | The 甲子-nearest-solstice anchor and tie-break, and whether daily placement should fly backward in the Yin half-year | DOMAIN §6.3 | open |
 | V3.4 | Tiao Hou | A seasonal simplification of 穷通宝鉴; the full 10 × 12 table is a future upgrade | DOMAIN §3.3.2 | open |
 | V3.5 | Ge Ju | The structure-selection rule and the favourable-group table | DOMAIN §3.3.3 | open |
 | V3.6 | Transformations (`evaluate`) | The adjacency, month-support and clash-breaks conditions; precedence; DM never transforms | DOMAIN §3.4 | open |
 | V3.7 | Center borrowing `by_dun` | Whether Yang→8 / Yin→2 matches your preferred lineage | DOMAIN §4.5 | open |
 | V3.8 | Monthly Five Yellow *(matches tyme4ts over 45 years)* | The 寅-month center mnemonic (子午卯酉 → 8, 辰戌丑未 → 5, 寅申巳亥 → 2) | DOMAIN §6.3 | open |
-| V3.9 | Heaven-stem strength dots | The month + palace scoring was inferred from 18 sample charts; no sample in a 午, 未, 申 or 酉 month | `qimenStemVitality.ts` | in_progress |
-| V3.10 | Stem-pair markers (○ ⊖ ⊗) | 21 of 81 pairs come from a published table and are not yet confirmed by a sample chart | `qimenStemPairMarkers.ts` | in_progress |
+| V3.9 | Heaven-stem strength dots | The month + palace scoring was inferred from 18 sample charts; 3 later charts (27 stems, including the first 酉 month) all match. No sample in a 午, 未 or 申 month | `qimenStemVitality.ts` | in_progress |
+| V3.10 | Stem-pair markers (○ ⊖ ⊗) | 21 of 81 pairs come from a published table and are not yet confirmed by a sample chart. Moment charts labelled 刻 beside the time (5 of 5) omit the markers, battle titles and hexagrams, so they cannot confirm V3.10–V3.12; what triggers 刻 is unknown | `qimenStemPairMarkers.ts` | in_progress |
 | V3.11 | Battle titles (百战奇略) | 43 of 81 titles unknown; no published source for the pairing; chapter numbers and English names need review | `qimenBattleTitles.ts` | in_progress |
 | V3.12 | Hexagram moving line | Inferred from 16 sample charts; 子, 丑 and 申 hours not covered | `qimenHexagrams.ts` | in_progress |
 | V3.13 | Birth-chart life topics | Rules inferred from nine sample charts. 母亲 (palace 2) and 父亲 (palace 6) appear in only two, where 太阴 and 值符 share those palaces. 元辰 is omitted because its rule is unknown | `qimenLifeTopics.ts` | in_progress |
