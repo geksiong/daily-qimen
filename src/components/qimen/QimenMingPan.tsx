@@ -6,7 +6,7 @@ import { qimenAgeRanges } from "@/engine/qimenAgeRanges";
 import { battleTitle } from "@/engine/qimenBattleTitles";
 import { qimenCellAnnotations } from "@/engine/qimenCellAnnotations";
 import { qimenHexagram, qimenMovingLine } from "@/engine/qimenHexagrams";
-import { isStemPairMarkerObserved, stemPairMarker, STEM_PAIR_MARKER_GLYPH, STEM_PAIR_MARKER_MEANING } from "@/engine/qimenStemPairMarkers";
+import { stemPairMarker, STEM_PAIR_MARKER_GLYPH, STEM_PAIR_MARKER_MEANING } from "@/engine/qimenStemPairMarkers";
 import { qimenLifeTopics } from "@/engine/qimenLifeTopics";
 import { starVitality } from "@/engine/qimenStarVitality";
 import { stemVitality } from "@/engine/qimenStemVitality";
@@ -144,7 +144,7 @@ export function QimenMingPan({ chart, source, title, currentEpochMs }: { chart: 
             const heavenVitality = primaryHeavenStem ? stemVitality(primaryHeavenStem, chart.pillars.month.branch, p) : null;
             const pairMarker = stemPairMarker(primaryHeavenStem, cell.earthStem);
             const pairMarkerGlyph = STEM_PAIR_MARKER_GLYPH[pairMarker];
-            const pairMarkerTitle = `Heaven ${heaven[0]?.hanzi ?? "?"} over earth ${STEM_INFO[cell.earthStem].hanzi}: ${pairMarker === "unknown" ? "" : `${pairMarkerGlyph} `}${STEM_PAIR_MARKER_MEANING[pairMarker]}${primaryHeavenStem && pairMarker !== "unknown" && !isStemPairMarkerObserved(primaryHeavenStem, cell.earthStem) ? "; from published table, not yet confirmed by a sample chart" : ""}`;
+            const pairMarkerTitle = `Heaven ${heaven[0]?.hanzi ?? "?"} over earth ${STEM_INFO[cell.earthStem].hanzi}: ${pairMarker === "unknown" ? "" : `${pairMarkerGlyph} `}${STEM_PAIR_MARKER_MEANING[pairMarker]}`;
             const hiddenJiaHere = cell.heavenStems.includes(plate.xunShou.hiddenYi);
             const isLifePalace = p === lifePalace;
             const voidBranches = plate.kongWang.filter((branch) => BRANCH_INFO[branch].palace === p);

@@ -7,7 +7,7 @@ import { castQimen } from "@/engine/qimenEngine";
 import { qimenHexagram, qimenMovingLine } from "@/engine/qimenHexagrams";
 import { DOOR_LIFE_TOPIC, PLACED_LIFE_TOPICS } from "@/engine/qimenLifeTopics";
 import { starVitality } from "@/engine/qimenStarVitality";
-import { isStemPairMarkerObserved, stemPairMarker, STEM_PAIR_MARKER_GLYPH, STEM_PAIR_MARKER_MEANING } from "@/engine/qimenStemPairMarkers";
+import { stemPairMarker, STEM_PAIR_MARKER_GLYPH, STEM_PAIR_MARKER_MEANING } from "@/engine/qimenStemPairMarkers";
 import { stemVitality } from "@/engine/qimenStemVitality";
 import { DEFAULT_SCHOOL_CONFIG } from "@/engine/schoolConfig";
 import { wallToInstant } from "@/engine/solarTime";
@@ -68,7 +68,6 @@ function Dots({ dots }: { dots: 1 | 2 | 3 | 4 | 5 }) {
 
 export function QimenExtras() {
   const ex = extrasExample();
-  const confirmed = PAIRS.filter((pair) => isStemPairMarkerObserved(...pair)).length;
   const titled = PAIRS.filter((pair) => battleTitle(...pair)).length;
 
   return (
@@ -112,18 +111,19 @@ export function QimenExtras() {
           Order matters. 丙 over 戊 and 戊 over 丙 are both ○, but 癸 over 丙 is ○ while 丙 over 癸 is ⊗. No simple element rule produces the
           table, so it has to be looked up. 甲 is missing because it always hides behind another stem.
         </p>
-        <StemPairGrid caption="Verdict for each stem pair. Faded symbols are less certain." cell={(heaven, earth) => {
+        <p>
+          On moment charts, some of the worst pairs are also named in black at the bottom left of the palace, such as 青龙逃走 (乙 over
+          辛, &ldquo;the green dragon flees&rdquo;) and 朱雀投江 (丁 over 癸, &ldquo;the red bird dives into the river&rdquo;).
+        </p>
+        <StemPairGrid caption="Verdict for each stem pair" cell={(heaven, earth) => {
           const marker = stemPairMarker(heaven, earth);
-          const observed = isStemPairMarkerObserved(heaven, earth);
-          return <span className={observed ? "text-base" : "text-base text-ink-faint"} title={`${STEM_PAIR_MARKER_MEANING[marker]}${observed ? "" : ", from a published table"}`}>{STEM_PAIR_MARKER_GLYPH[marker]}</span>;
+          return <span className="text-base" title={STEM_PAIR_MARKER_MEANING[marker]}>{STEM_PAIR_MARKER_GLYPH[marker]}</span>;
         }} />
-        {confirmed < PAIRS.length && (
-          <Note kind="provisional">
-            The {PAIRS.length - confirmed} faded verdicts come from a{" "}
-            <a href="https://pdfcoffee.com/qi-men-dun-jia-struktury-pdf-free.html" target="_blank" rel="noreferrer" className="underline underline-offset-2">published verdict table</a>{" "}
-            and still need checking against this school&rsquo;s method. Other books grade some pairs differently.
-          </Note>
-        )}
+        <Note>
+          The verdicts follow a{" "}
+          <a href="https://pdfcoffee.com/qi-men-dun-jia-struktury-pdf-free.html" target="_blank" rel="noreferrer" className="underline underline-offset-2">published verdict table</a>.
+          Other books grade some pairs differently.
+        </Note>
       </LearnSection>
 
       <LearnSection id="star-strength" title="Dots above the star" hanzi="九星旺衰" pinyin="Jiǔ Xīng Wàng Shuāi">
