@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { qimenCellAnnotations } from "../qimenCellAnnotations";
-import { buildPlate } from "../qimenEngine";
+import { buildPlate, castQimen } from "../qimenEngine";
 import { DEFAULT_SCHOOL_CONFIG } from "../schoolConfig";
+import { wallToInstant } from "../solarTime";
 import type { PalaceNumber, QimenDeity, QimenDoor, Stem } from "../glossary";
 
 function fixture(palace: PalaceNumber, heaven: Stem[], earth: Stem, door: QimenDoor, deity: QimenDeity, hiddenYi: Stem = "gui") {
@@ -44,5 +45,22 @@ describe("moment chart cell annotations", () => {
     expect(fixture(9, ["geng"], "bing", "jing_view", "jiu_di")).toContain("白熒");
     expect(fixture(6, ["geng"], "geng", "sheng", "teng_she")).toContain("戰格");
     expect(fixture(2, ["gui"], "ji", "kai", "liu_he")).toContain("癸入墓");
+  });
+
+  it.each([
+    ["moment 8", [2026, 1, 1, 2, 30], {}],
+    ["moment 9", [2026, 3, 11, 2, 30], { 1: "青龍逃走", 2: "小格", 4: "螣蛇妖嬌" }],
+    ["moment 10", [2026, 9, 26, 16, 7], {}],
+    ["moment 11", [2026, 11, 10, 18, 7], {}],
+    ["moment 12", [2026, 11, 5, 10, 7], { 1: "朱雀投江", 3: "青龍逃走", 9: "螣蛇妖嬌" }],
+    ["moment 13", [2026, 12, 9, 11, 48], { 4: "青龍逃走" }],
+  ])("places the adverse stem-pair names as in %s", (_sample, [year, month, day, hour, minute], expected) => {
+    const zone = "Asia/Singapore";
+    const { epochMs } = wallToInstant({ year, month, day, hour, minute, second: 0 }, zone);
+    const { plate } = castQimen({ epochMs, zone, longitude: null, config: { ...DEFAULT_SCHOOL_CONFIG, use_true_solar_time: false } });
+    const names = ["小格", "青龍逃走", "螣蛇妖嬌", "朱雀投江"];
+    const actual = ([1, 2, 3, 4, 6, 7, 8, 9] as PalaceNumber[]).flatMap((p) =>
+      qimenCellAnnotations(plate, p).filter((a) => names.includes(a.hanzi)).map((a) => [p, a.hanzi, a.tone]));
+    expect(actual).toEqual(Object.entries(expected).map(([p, hanzi]) => [Number(p), hanzi, "adverse"]));
   });
 });

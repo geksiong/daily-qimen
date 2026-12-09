@@ -49,8 +49,7 @@ export const STEM_PAIR_MARKER_MEANING: Record<StemPairMarker, string> = {
 };
 
 export function stemPairMarker(heaven: Stem | undefined, earth: Stem): StemPairMarker {
-  // Some observed charts omit every marker, including known pairs. No consistent
-  // display condition has emerged, so the lookup remains based on the stem pair.
+  // The reference site shows markers only in its full version; the pair alone decides the marker.
   if (!heaven) return "unknown";
   return OBSERVED[heaven]?.[earth] ?? PUBLISHED[heaven]?.[earth] ?? "unknown";
 }

@@ -73,5 +73,9 @@ export function qimenCellAnnotations(plate: QimenPlate, palace: PalaceNumber): Q
   add("bai_ying", "白熒", "adverse", has("geng") && earth === "bing");
   add("zhan_ge", "戰格", "adverse", has("geng") && earth === "geng");
   add("da_ge", "大格", "adverse", has("geng") && earth === "gui");
+  add("xiao_ge", "小格", "adverse", has("geng") && earth === "ren");
+  add("qing_long_tao_zou", "青龍逃走", "adverse", has("yi") && earth === "xin");
+  add("teng_she_yao_jiao", "螣蛇妖嬌", "adverse", has("gui") && earth === "ding");
+  add("zhu_que_tou_jiang", "朱雀投江", "adverse", has("ding") && earth === "gui");
   return result;
 }
