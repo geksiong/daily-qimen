@@ -12,7 +12,7 @@ import { SchoolSettings } from "./SchoolSettings";
 const BAZI_KEYS = ["bazi_zi_hour", "bazi_yong_shen_method", "bazi_transformations"] as const;
 const QIMEN_KEYS = [
   "qimen_layout", "qimen_ju_method", "qimen_center_borrow",
-  "qimen_yin_dun_deities", "qimen_fei_pan_direction", "qimen_void_basis", "qimen_horse_basis",
+  "qimen_deity_pair", "qimen_fei_pan_direction", "qimen_void_basis", "qimen_horse_basis",
 ] as const;
 
 function chartSettingsSummary(page: "bazi" | "qimen", cfg: SchoolConfig): string {
@@ -27,7 +27,7 @@ function chartSettingsSummary(page: "bazi" | "qimen", cfg: SchoolConfig): string
     cfg.qimen_ju_method === "zhi_run" ? "置闰" : "拆补",
     { kun_2: "寄坤", gen_8: "寄艮", by_dun: "阴阳寄" }[cfg.qimen_center_borrow],
     cfg.qimen_layout === "zhuan_pan"
-      ? cfg.qimen_yin_dun_deities === "bai_hu_xuan_wu" ? "白虎玄武" : "勾陈朱雀"
+      ? { bai_hu_xuan_wu: "白虎玄武", yang_gou_chen_zhu_que: "阳勾陈朱雀", yin_gou_chen_zhu_que: "阴勾陈朱雀" }[cfg.qimen_deity_pair]
       : cfg.qimen_fei_pan_direction === "follow_dun" ? "阳顺阴逆" : "皆顺",
     cfg.qimen_void_basis === "day" ? "日空" : "时空",
     cfg.qimen_horse_basis === "day" ? "日马" : "时马",

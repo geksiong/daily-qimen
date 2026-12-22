@@ -138,7 +138,7 @@ An intent picker (default `general`, remembered per profile) sits above the bann
 
 ## 3b. School Settings (`/settings`, per profile)
 - Visible in Practitioner mode. Advisor mode shows only "Using standard settings" with a link to the panel.
-- Grouped as **BaZi** (Zi hour, Yong Shen method, manual favourable elements, transformations), **Qimen** (layout, Ju method, center borrowing, Yin Dun deities (Zhuan Pan only), Fei Pan direction (Fei Pan only)) and **Almanac** (Tong Shu signal, Five Yellow, San Sha). The app-level scrubber day boundary sits under **Display**.
+- Grouped as **BaZi** (Zi hour, Yong Shen method, manual favourable elements, transformations), **Qimen** (layout, Ju method, center borrowing, fifth and sixth deities (Zhuan Pan only), Fei Pan direction (Fei Pan only)) and **Almanac** (Tong Shu signal, Five Yellow, San Sha). The app-level scrubber day boundary sits under **Display**.
 - Each option has a one-line explanation and the hanzi term. Options marked simplified or provisional in `VERIFICATION.md` carry a small "simplified" or "provisional" tag.
 - "Reset to defaults" and "Copy settings to all profiles" buttons. New profiles start from `settings.default_school_config`.
 - Every chart header shows a compact config chip (e.g. `转盘 · 拆补 · 寄坤`). Tapping it opens this panel.

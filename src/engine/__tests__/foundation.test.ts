@@ -46,6 +46,11 @@ describe("schoolConfig", () => {
     expect(c.qimen_horse_basis).toBe("hour");
     expect(configChip(c)).toBe("转盘 · 置闰 · 寄坤 · 时空 · 时马");
   });
+  it("reads the deity setting saved under its old name", () => {
+    expect(parseSchoolConfig({ qimen_yin_dun_deities: "gou_chen_zhu_que" }).qimen_deity_pair).toBe("yin_gou_chen_zhu_que");
+    expect(parseSchoolConfig({ qimen_yin_dun_deities: "bai_hu_xuan_wu" }).qimen_deity_pair).toBe("bai_hu_xuan_wu");
+    expect(parseSchoolConfig({ qimen_yin_dun_deities: "gou_chen_zhu_que", qimen_deity_pair: "yang_gou_chen_zhu_que" }).qimen_deity_pair).toBe("yang_gou_chen_zhu_que");
+  });
   it("falls back from manual Yong Shen when no elements are chosen", () => {
     expect(parseSchoolConfig({ bazi_yong_shen_method: "manual" }).bazi_yong_shen_method).toBe("strength");
     const c = parseSchoolConfig({ bazi_yong_shen_method: "manual", bazi_manual_favourable: ["fire", "fire", "plasma"] });

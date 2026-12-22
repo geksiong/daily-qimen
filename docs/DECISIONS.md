@@ -13,7 +13,7 @@ Config keys live in the profile's `school_config_json` (DOMAIN §2.1) unless mar
 | D2 | Qimen layout | Zhuan Pan | `zhuan_pan`, `fei_pan`; **both ship in v1** | `qimen_layout` | Engine §4.5, §4.6 | confirmed |
 | D3 | Ju method | Zhi Run (changed from Chai Bu on 2026-12-02) | `zhi_run`, `chai_bu`; **both ship in v1** | `qimen_ju_method` | Engine §4.2 | confirmed |
 | D4 | Center palace borrowing | `kun_2` | `kun_2`, `gen_8`, `by_dun` (Yang→8, Yin→2) | `qimen_center_borrow` | Engine §4.5 | configurable |
-| D5 | Zhuan Pan Yin Dun deities | `bai_hu_xuan_wu` | `bai_hu_xuan_wu`, `gou_chen_zhu_que` | `qimen_yin_dun_deities` | Engine §4.5 | configurable |
+| D5 | Zhuan Pan fifth and sixth deities | `bai_hu_xuan_wu` | `bai_hu_xuan_wu`, `yang_gou_chen_zhu_que`, `yin_gou_chen_zhu_que` | `qimen_deity_pair` | Engine §4.5 | configurable |
 | D6 | BaZi Yong Shen method | `strength` (扶抑) | `strength`, `tiao_hou` (simplified), `ge_ju` (simplified), `manual` | `bazi_yong_shen_method` | Engine §3.3 | configurable |
 | D7 | Element transformations | `display_only` | `display_only`, `evaluate` | `bazi_transformations` | Engine §3.4 | configurable |
 | D8 | Pillar time sources | Year/Month + Qimen term from UTC instant; Day/Hour from local TST | — | — | Engine §1.3 | default |

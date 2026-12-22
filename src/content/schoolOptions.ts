@@ -57,9 +57,13 @@ export const SCHOOL_SETTINGS = [
     options: { kun_2: { label: "Kun 2", hanzi: "寄坤" }, gen_8: { label: "Gen 8", hanzi: "寄艮" }, by_dun: { label: "By Dun (Yang 8, Yin 2)", hanzi: "阴阳分寄", status: "provisional" } },
   }),
   spec({
-    key: "qimen_yin_dun_deities", group: "qimen", label: "Yin Dun deities", hanzi: "阴遁神",
-    help: "The fifth and sixth deities in Yin Dun charts.",
-    options: { bai_hu_xuan_wu: { label: "White Tiger, Black Tortoise", hanzi: "白虎 玄武" }, gou_chen_zhu_que: { label: "Hook, Phoenix", hanzi: "勾陈 朱雀" } },
+    key: "qimen_deity_pair", group: "qimen", label: "Fifth and sixth deities", hanzi: "八神",
+    help: "Some schools change these two names with the Dun. Yang Dun starts around the winter solstice and Yin Dun around the summer solstice; the exact changeover follows the Ju method. Only the names change, not the app's signals.",
+    options: {
+      bai_hu_xuan_wu: { label: "Tiger, Tortoise all year", hanzi: "白虎 玄武" },
+      yang_gou_chen_zhu_que: { label: "Yang Dun: Hook, Phoenix; Yin Dun: Tiger, Tortoise", hanzi: "阳勾陈朱雀 阴白虎玄武" },
+      yin_gou_chen_zhu_que: { label: "Yang Dun: Tiger, Tortoise; Yin Dun: Hook, Phoenix", hanzi: "阳白虎玄武 阴勾陈朱雀", status: "provisional" },
+    },
     visible: (c) => c.qimen_layout === "zhuan_pan",
   }),
   spec({

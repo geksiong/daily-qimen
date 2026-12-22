@@ -78,15 +78,24 @@ describe("Zhuan Pan", () => {
     expect(deities).toEqual({ 9: "zhi_fu_deity", 2: "teng_she", 7: "tai_yin", 6: "liu_he", 1: "bai_hu", 8: "xuan_wu", 3: "jiu_di", 4: "jiu_tian" });
   });
 
-  it("Yin Ju 9, 甲子 hour: deities run counter-clockwise; Gou Chen option swaps slots 4–5", () => {
+  it("Yin Ju 9, 甲子 hour: deities run counter-clockwise", () => {
     const base = buildPlate({ dun: "yin", ju: 9, hourIndex: idx("甲子"), config: cfg() });
     expect(base.palaces[9].deity).toBe("zhi_fu_deity");
     expect(base.palaces[4].deity).toBe("teng_she");
     expect(base.palaces[1].deity).toBe("bai_hu");
     expect(base.palaces[6].deity).toBe("xuan_wu");
-    const alt = buildPlate({ dun: "yin", ju: 9, hourIndex: idx("甲子"), config: cfg({ qimen_yin_dun_deities: "gou_chen_zhu_que" }) });
-    expect(alt.palaces[1].deity).toBe("gou_chen_deity");
-    expect(alt.palaces[6].deity).toBe("zhu_que_deity");
+  });
+
+  it("the deity pair setting swaps slots 4–5 only in its own Dun", () => {
+    const pair = (dun: "yang" | "yin", qimen_deity_pair: SchoolConfig["qimen_deity_pair"]) => {
+      const at = Object.values(buildPlate({ dun, ju: 9, hourIndex: idx("甲子"), config: cfg({ qimen_deity_pair }) }).palaces).map((p) => p.deity);
+      const [tiger, hook] = [["bai_hu", "xuan_wu"], ["gou_chen_deity", "zhu_que_deity"]].map((ds) => ds.every((d) => at.includes(d as never)));
+      expect(tiger).toBe(!hook);
+      return hook ? "hook" : "tiger";
+    };
+    expect([pair("yang", "bai_hu_xuan_wu"), pair("yin", "bai_hu_xuan_wu")]).toEqual(["tiger", "tiger"]);
+    expect([pair("yang", "yang_gou_chen_zhu_que"), pair("yin", "yang_gou_chen_zhu_que")]).toEqual(["hook", "tiger"]);
+    expect([pair("yang", "yin_gou_chen_zhu_que"), pair("yin", "yin_gou_chen_zhu_que")]).toEqual(["tiger", "hook"]);
   });
 
   it("lead Yi in palace 5: borrowing options", () => {

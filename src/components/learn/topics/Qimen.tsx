@@ -121,7 +121,7 @@ export function Qimen() {
           <li>That Yi&rsquo;s earth-plate palace is the lead palace. The star whose home is there becomes the <strong>Zhi Fu</strong> (值符, duty chief), and the door whose home is there becomes the <strong>Zhi Shi</strong> (值使, duty envoy).</li>
           <li>The Zhi Fu star moves to the palace where the hour&rsquo;s stem sits on the earth plate. The other stars keep their order around the ring, and each carries its home earth stem with it, forming the heaven plate.</li>
           <li>The Zhi Shi door moves one palace per hour elapsed in the xun, counted in number order. The other doors rotate with it.</li>
-          <li>The eight deities start with 值符 on the Zhi Fu star&rsquo;s new palace and run clockwise in Yang Dun, counter-clockwise in Yin Dun: <Zh>{DEITY_ORDER.map((d) => QIMEN_DEITY_INFO[d].hanzi).join(" ")}</Zh>.</li>
+          <li>The eight deities start with 值符 on the Zhi Fu star&rsquo;s new palace and run clockwise in Yang Dun, counter-clockwise in Yin Dun: <Zh>{DEITY_ORDER.map((d) => QIMEN_DEITY_INFO[d].hanzi).join(" ")}</Zh>. Some schools use 勾陈 and 朱雀 in place of 白虎 and 玄武 for half the year, most often in Yang Dun. Choose the version in School Settings.</li>
         </ol>
       </LearnSection>
 
@@ -152,7 +152,7 @@ export function Qimen() {
             ))}
           </RefTable>
           <RefTable head={["Deity", "English", "Meaning"]}>
-            {DEITY_ORDER.map((d) => (
+            {[...DEITY_ORDER, "gou_chen_deity" as const, "zhu_que_deity" as const].map((d) => (
               <tr key={d}><td><HanziPinyin hanzi={QIMEN_DEITY_INFO[d].hanzi} pinyin={QIMEN_DEITY_INFO[d].pinyin} /></td><td>{QIMEN_DEITY_INFO[d].english}</td><td className="text-ink-soft">{QIMEN_DEITY_INFO[d].meaning}</td></tr>
             ))}
           </RefTable>
@@ -181,7 +181,7 @@ export function Qimen() {
           <strong> Flying (飞盘)</strong> moves every component through all nine palaces in number order, like the flying stars, so the centre is
           occupied. It also uses nine deities, adding 太常 and others.
         </p>
-        <Note kind="provisional">Fei Pan, the alternative centre-borrowing rules and the alternative Yin Dun deities are implemented as described in the spec but still await checking against reference software.</Note>
+        <Note kind="provisional">Fei Pan, the alternative centre-borrowing rules and the versions that switch deities with the Dun are implemented as described in the spec but still await checking against reference software.</Note>
       </LearnSection>
 
       <LearnSection id="reading" title="Reading a chart" hanzi="取用神" pinyin="Qǔ Yòngshén">

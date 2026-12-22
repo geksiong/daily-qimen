@@ -13,7 +13,8 @@ const OPTIONS = {
   qimen_layout: ["zhuan_pan", "fei_pan"],
   qimen_ju_method: ["zhi_run", "chai_bu"],
   qimen_center_borrow: ["kun_2", "gen_8", "by_dun"],
-  qimen_yin_dun_deities: ["bai_hu_xuan_wu", "gou_chen_zhu_que"],
+  /** Slots 4–5 of the Zhuan Pan deities: which Dun, if any, uses 勾陈 朱雀 instead of 白虎 玄武. */
+  qimen_deity_pair: ["bai_hu_xuan_wu", "yang_gou_chen_zhu_que", "yin_gou_chen_zhu_que"],
   qimen_fei_pan_direction: ["follow_dun", "always_forward"],
   qimen_void_basis: ["day", "hour"],
   qimen_horse_basis: ["day", "hour"],
@@ -44,6 +45,11 @@ export function parseSchoolConfig(input: unknown): SchoolConfig {
     try { raw = JSON.parse(input) ?? {}; } catch { raw = {}; }
   } else if (input && typeof input === "object") {
     raw = input as Record<string, unknown>;
+  }
+
+  // Before 0.4.0 this setting was `qimen_yin_dun_deities`, and 勾陈 朱雀 could only apply to Yin Dun.
+  if (raw.qimen_deity_pair === undefined && raw.qimen_yin_dun_deities === "gou_chen_zhu_que") {
+    raw = { ...raw, qimen_deity_pair: "yin_gou_chen_zhu_que" };
   }
 
   const out: SchoolConfig = { ...DEFAULT_SCHOOL_CONFIG, bazi_manual_favourable: [] };

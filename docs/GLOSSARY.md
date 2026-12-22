@@ -133,8 +133,8 @@ Additional deity IDs:
 
 | id | hanzi | used by |
 |---|---|---|
-| gou_chen_deity | 勾陈 | Zhuan Pan Yin Dun (`gou_chen_zhu_que`, slot 4); Fei Pan Yang |
-| zhu_que_deity | 朱雀 | Zhuan Pan Yin Dun (`gou_chen_zhu_que`, slot 5); Fei Pan Yang |
+| gou_chen_deity | 勾陈 | Zhuan Pan slot 4 when `qimen_deity_pair` switches; Fei Pan Yang |
+| zhu_que_deity | 朱雀 | Zhuan Pan slot 5 when `qimen_deity_pair` switches; Fei Pan Yang |
 | tai_chang | 太常 | Fei Pan (both Duns) |
 
 Fei Pan 9-deity sequences (DOMAIN §4.6):

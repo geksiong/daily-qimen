@@ -5,8 +5,8 @@ import {
   type PlateParams, type Placement,
 } from "./qimenCommon";
 
-const DEITIES_YANG: readonly QimenDeity[] = ["zhi_fu_deity", "teng_she", "tai_yin", "liu_he", "bai_hu", "xuan_wu", "jiu_di", "jiu_tian"];
-const DEITIES_YIN_GOU_CHEN: readonly QimenDeity[] = ["zhi_fu_deity", "teng_she", "tai_yin", "liu_he", "gou_chen_deity", "zhu_que_deity", "jiu_di", "jiu_tian"];
+const DEITIES_BAI_HU: readonly QimenDeity[] = ["zhi_fu_deity", "teng_she", "tai_yin", "liu_he", "bai_hu", "xuan_wu", "jiu_di", "jiu_tian"];
+const DEITIES_GOU_CHEN: readonly QimenDeity[] = ["zhi_fu_deity", "teng_she", "tai_yin", "liu_he", "gou_chen_deity", "zhu_que_deity", "jiu_di", "jiu_tian"];
 
 export function borrowPalaceFor(params: PlateParams): PalaceNumber {
   switch (params.config.qimen_center_borrow) {
@@ -51,7 +51,7 @@ export function zhuanPan(params: PlateParams): Placement {
   for (const d of Object.values(QIMEN_DOOR_INFO)) doors[ringAt(ringIndex(d.home) + kd)] = d.id;
 
   // Deities: Zhi Fu at T, then clockwise (Yang) or counter-clockwise (Yin).
-  const seq = dun === "yin" && config.qimen_yin_dun_deities === "gou_chen_zhu_que" ? DEITIES_YIN_GOU_CHEN : DEITIES_YANG;
+  const seq = config.qimen_deity_pair === `${dun}_gou_chen_zhu_que` ? DEITIES_GOU_CHEN : DEITIES_BAI_HU;
   const dir = dun === "yang" ? 1 : -1;
   const deities = emptyRecord<Placement["deities"][PalaceNumber]>(() => null);
   seq.forEach((deity, n) => { deities[ringAt(ringIndex(T) + n * dir)] = deity; });

@@ -56,7 +56,7 @@ Stored per profile in `school_config_json`. All options ship in v1. Defaults are
   "qimen_layout": "zhuan_pan",                // zhuan_pan | fei_pan                  (D2, §4.5 / §4.6)
   "qimen_ju_method": "zhi_run",               // zhi_run | chai_bu                    (D3, §4.2)
   "qimen_center_borrow": "kun_2",             // kun_2 | gen_8 | by_dun               (D4, §4.5)
-  "qimen_yin_dun_deities": "bai_hu_xuan_wu",  // bai_hu_xuan_wu | gou_chen_zhu_que    (D5, Zhuan Pan only)
+  "qimen_deity_pair": "bai_hu_xuan_wu",       // bai_hu_xuan_wu | yang_gou_chen_zhu_que | yin_gou_chen_zhu_que (D5, Zhuan Pan only)
   "qimen_fei_pan_direction": "follow_dun",    // follow_dun | always_forward          (§4.6)
   "qimen_void_basis": "day",                   // day | hour                            (§4.7)
   "qimen_horse_basis": "day",                  // day | hour                            (§4.7)
@@ -237,10 +237,12 @@ Sequence `[wu, ji, geng, xin, ren, gui, ding, bing, yi]`. Place `wu` in palace =
 5. **Stars rotate as a ring:** `k = ringIndex(T) − ringIndex(Lr)` (ring = `1,8,3,4,9,2,7,6`). Every outer star moves from its home ring slot by `k`. `qin` travels with the star whose home is `B`.
 6. **Heaven-plate stems:** each star carries the earth-plate stem of its home palace. The palace holding `qin`'s companion star also shows the center's earth stem (two heaven stems).
 7. **Doors:** `steps = i mod 10`. From `L`, move `steps` palaces numerically (Yang `+1`, Yin `−1`, wrapping, including 5). Landing `D = r(landing)`. Rotate all doors as a ring so the Zhi Shi door lands on `D`.
-8. **Deities (D5, `qimen_yin_dun_deities`):** `zhi_fu_deity` sits in `T`. The other 7 follow the sequence along the ring: clockwise in Yang Dun, counter-clockwise in Yin Dun.
-   - Yang Dun, always: GLOSSARY §9 (… 白虎 玄武 …).
-   - Yin Dun, `bai_hu_xuan_wu` (default): same sequence.
-   - Yin Dun, `gou_chen_zhu_que`: slot 4 = `gou_chen_deity`, slot 5 = `zhu_que_deity`.
+8. **Deities (D5, `qimen_deity_pair`):** `zhi_fu_deity` sits in `T`. The other 7 follow the sequence along the ring: clockwise in Yang Dun, counter-clockwise in Yin Dun.
+   - `bai_hu_xuan_wu` (default): GLOSSARY §9 (… 白虎 玄武 …) in both Duns, as in 《遁甲演义》.
+   - `yang_gou_chen_zhu_que`: slots 4–5 are `gou_chen_deity`, `zhu_que_deity` in Yang Dun, and 白虎 玄武 in Yin Dun. The Fei Pan sequences (§4.6) use the same pairing.
+   - `yin_gou_chen_zhu_que`: the reverse, 勾陈 朱雀 in Yin Dun only (VERIFICATION V3.14).
+   - The switch follows the chart's Dun, so under `zhi_run` it can fall some days from the solstice.
+   - Configs saved before engine 0.4.0 used `qimen_yin_dun_deities`; its `gou_chen_zhu_que` is read as `yin_gou_chen_zhu_que`.
 
 ### 4.6 Fei Pan heaven plate (`qimen_layout: fei_pan`)
 All nine palaces are used, center included; nothing is borrowed except the Zhi Shi door when `L = 5`. Fly function: `fly(p, n) = ((p − 1 + n·dir) mod 9 + 9) mod 9 + 1`, where `dir = +1` for Yang Dun and `−1` for Yin Dun under `qimen_fei_pan_direction: follow_dun` (default), or always `+1` under `always_forward`.
