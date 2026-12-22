@@ -38,7 +38,7 @@ export const PLACED_LIFE_TOPICS: readonly PlacedTopic[] = [
   { hanzi: "教育", english: "Education", basis: "天辅 star", palace: (chart) => find(chart, (cell) => cell.stars.includes("fu_star")) },
   { hanzi: "婚姻", english: "Marriage", basis: "六合 deity", palace: (chart) => find(chart, (cell) => cell.deity === "liu_he") },
   { hanzi: "因果", english: "Cause and effect", basis: "lead palace (旬首)", palace: (chart) => chart.plate.leadPalace },
-  { hanzi: "迁移", english: "Travel and relocation", basis: "Horse Star (驿马)", palace: (chart) => chart.plate.horsePalace },
+  { hanzi: "迁移", english: "Travel and relocation", basis: "Travelling Horse (驿马)", palace: (chart) => chart.plate.horsePalace },
   { hanzi: "父母", english: "Parents", basis: "year stem on the heaven plate", palace: pillarStem("year") },
   { hanzi: "兄弟", english: "Siblings", basis: "month stem on the heaven plate", palace: pillarStem("month") },
   { hanzi: "子女", english: "Children", basis: "hour stem on the heaven plate", palace: pillarStem("hour") },

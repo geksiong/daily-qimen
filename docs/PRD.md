@@ -7,7 +7,7 @@ A privacy-first, 100% static browser application (`output: 'export'`) that unifi
 ## 2. Target Personas & Dual Modes
 
 - **Advisor Mode (Default / Beginners):** Plain-English strategic directives, semantic Five-Element color coding, dimmed non-relevant Qimen palaces, and conflict-resolved daily briefings.
-- **Practitioner Mode (Students & Masters):** Full Chinese glyphs, interactive 3x3 Luo Shu Qimen plate, 10-Year Luck Pillars (*Da Yun*), Hidden Stems (*Cang Gan*), Void Emptiness (*Kong Wang*), Horse Star (*Yi Ma*), Nobleman (*Gui Ren*), and school/method toggles.
+- **Practitioner Mode (Students & Masters):** Full Chinese glyphs, interactive 3x3 Luo Shu Qimen plate, 10-Year Luck Pillars (*Da Yun*), Hidden Stems (*Cang Gan*), Void Emptiness (*Kong Wang*), Travelling Horse (*Yi Ma*), Nobleman (*Gui Ren*), and school/method toggles.
 
 ## 3. Core MVP Feature Scope
 

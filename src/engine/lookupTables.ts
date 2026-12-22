@@ -74,7 +74,7 @@ export function kongWangOfXun(xun: number): [Branch, Branch] {
   return [branchOfIndex(10 - 2 * xun), branchOfIndex(11 - 2 * xun)];
 }
 
-/** Horse star (驿马) from a branch's triad. */
+/** Travelling Horse (驿马) from a branch's triad. */
 export function horseOf(b: Branch): Branch {
   switch (b) {
     case "shen": case "zi": case "chen": return "yin";

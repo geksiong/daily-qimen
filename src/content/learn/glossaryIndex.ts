@@ -15,7 +15,7 @@ const group = (category: string, href: string, items: TermInfo[]): GlossaryEntry
 
 const EXTRA: TermInfo[] = [
   { id: "kong_wang", hanzi: "空亡", pinyin: "Kōngwáng", english: "Void", meaning: "The two branches missing from a ten-pillar xun; promises there tend not to arrive." },
-  { id: "yi_ma", hanzi: "驿马", pinyin: "Yìmǎ", english: "Horse Star", meaning: "Travel and movement." },
+  { id: "yi_ma", hanzi: "驿马", pinyin: "Yìmǎ", english: "Travelling Horse", meaning: "Travel and movement." },
   { id: "tian_yi_gui_ren", hanzi: "天乙贵人", pinyin: "Tiānyǐ Guìrén", english: "Nobleman", meaning: "Helpful people and timely support." },
   { id: "tao_hua", hanzi: "桃花", pinyin: "Táohuā", english: "Peach Blossom", meaning: "Attraction, charm and romance." },
   { id: "san_sha", hanzi: "三煞", pinyin: "Sānshà", english: "Three Killings", meaning: "A direction to avoid facing or disturbing." },

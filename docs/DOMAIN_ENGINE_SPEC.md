@@ -261,11 +261,11 @@ All nine palaces are used, center included; nothing is borrowed except the Zhi S
    - Yin: 值符 腾蛇 太阴 六合 白虎 太常 玄武 九地 九天
 5. **Fu Yin** if `T === L`; **Fan Yin** if `T + L === 10` (and neither is 5). Doors likewise using `D` vs `home(ZhiShi)`.
 
-Formations, Kong Wang, Horse star, Yong Shen palaces and the Qimen signal (§4.7–4.9) apply unchanged. A palace with no door counts as "not San Ji Men".
+Formations, Kong Wang, Travelling Horse, Yong Shen palaces and the Qimen signal (§4.7–4.9) apply unchanged. A palace with no door counts as "not San Ji Men".
 
 ### 4.7 Markers & formations
 - **Kong Wang:** by the selected day (default) or hour xun — 甲子:戌亥, 甲戌:申酉, 甲申:午未, 甲午:辰巳, 甲辰:寅卯, 甲寅:子丑 → palaces via GLOSSARY §3. Mark `空`.
-- **Horse star:** from the selected day (default) or hour branch triad (§6.1) → palace. Mark `马`. The two bases are configured independently per profile.
+- **Travelling Horse:** from the selected day (default) or hour branch triad (§6.1) → palace. Mark `马`. The two bases are configured independently per profile.
 - **Fu Yin (Zhuan Pan):** `k === 0` (stars at home); door Fu Yin if doors at home. Fei Pan: §4.6 step 5.
 - **Fan Yin (Zhuan Pan):** `k === 4` (stars opposite); door Fan Yin likewise. Fei Pan: §4.6 step 5.
 - **Men Po** (per palace): door element controls palace element.

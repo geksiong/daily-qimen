@@ -123,7 +123,7 @@ Each state carries a four-character phrase on a `<Seal>` next to the title, with
 4. **Tier 2 Card (BaZi Transit Weather):** Visual elemental badge connecting Today's Day Pillar to User's Natal Day Master (`[Today: Wood Rat] -> Nourishes -> [You: Fire]`) + `"Inspect Full Chart"` drawer trigger.
 5. **Tier 3 Card (Live Qimen & Shi Chen Window):**
    - *Advisor Mode:* 8-direction interactive Compass Ring highlighting optimal facing direction and marking daily *Sha* / *5 Yellow* red zones, paired with current *Shi Chen* Door takeaway.
-   - *Practitioner Mode:* Swaps Compass Ring for compact 3x3 Luo Shu Qimen grid showing Deity, Star, Door, Heaven/Earth Stems, `空` (Void), and `马` (Horse Star).
+   - *Practitioner Mode:* Swaps Compass Ring for compact 3x3 Luo Shu Qimen grid showing Deity, Star, Door, Heaven/Earth Stems, `空` (Void), and `马` (Travelling Horse).
 6. **Tier 4 Scrubber (24-Hour Timeline):** 12 clickable 2-hour blocks (*Zi* through *Hai*) coloured per DOMAIN §8, with clock-time edges after the TST shift. Clicking a block updates Tier 3 **and the banner** for that hour. A "Now" chip returns to the current hour.
 
 An intent picker (default `general`, remembered per profile) sits above the banner, because the banner and direction depend on intent.

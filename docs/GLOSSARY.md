@@ -164,7 +164,7 @@ Groups: `companion` (比劫), `output` (食伤), `wealth` (财), `officer` (官�
 |---|---|---|
 | kong_wang | 空亡 | Void Emptiness |
 | tian_yi_gui_ren | 天乙贵人 | Nobleman |
-| yi_ma | 驿马 | Horse Star |
+| yi_ma | 驿马 | Travelling Horse |
 | tao_hua | 桃花 | Peach Blossom |
 | san_sha | 三煞 | Three Killings |
 | wu_huang | 五黄 | Five Yellow |

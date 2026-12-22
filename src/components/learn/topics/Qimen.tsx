@@ -21,7 +21,7 @@ function symbolText(sym: QimenSymbol): string {
     case "deity": return `${QIMEN_DEITY_INFO[sym.id].hanzi} ${QIMEN_DEITY_INFO[sym.id].english}`;
     case "star": return `${QIMEN_STAR_INFO[sym.id].hanzi} ${QIMEN_STAR_INFO[sym.id].english}`;
     case "heaven_stem": return `${STEM_INFO[sym.id].hanzi} on the heaven plate`;
-    case "yi_ma": return "马 Horse Star palace";
+    case "yi_ma": return "马 Travelling Horse palace";
     case "zhi_shi": return "Zhi Shi door's palace";
     case "hour_stem": return "Hour stem's palace";
   }
@@ -160,10 +160,10 @@ export function Qimen() {
         <Note kind="provisional">The English names of the stars are working translations and will be reviewed.</Note>
       </LearnSection>
 
-      <LearnSection id="markers" title="Void, Horse Star and formations" hanzi="空亡 · 驿马 · 格局" pinyin="Kōngwáng · Yìmǎ · Géjú">
+      <LearnSection id="markers" title="Void, Travelling Horse and formations" hanzi="空亡 · 驿马 · 格局" pinyin="Kōngwáng · Yìmǎ · Géjú">
         <ul className="ml-5 list-disc space-y-2 max-w-prose">
           <li><strong>空 Void (Kong Wang):</strong> the two branches missing from the selected hour or day pillar&rsquo;s xun. Their palaces are &ldquo;empty&rdquo;: what is promised there tends not to arrive, or arrives late.</li>
-          <li><strong>马 Horse Star (Yi Ma):</strong> the travel and movement palace, from the selected hour or day branch&rsquo;s three-harmony group. Choose each basis in School Settings.</li>
+          <li><strong>马 Travelling Horse (Yi Ma):</strong> the travel and movement palace, from the selected hour or day branch&rsquo;s three-harmony group. Choose each basis in School Settings.</li>
         </ul>
         <RefTable head={["Formation", "English", "What it means", "How it is detected"]}>
           <tr><td><Zh>{FORMATION_LABEL.fu_yin.hanzi}</Zh></td><td>{FORMATION_LABEL.fu_yin.english}</td><td className="text-ink-soft">Everything sits at home; matters stall or repeat.</td><td className="text-ink-soft">Stars at their home palaces</td></tr>
@@ -219,7 +219,7 @@ export function Qimen() {
             <li>The hour stem 乙 sits in palace 9 on the earth plate, so 天蓬 moves from 1 to 9. That is four steps round the ring, so every star lands opposite home: <strong>Reversal (反吟)</strong>.</li>
             <li>One hour has passed in the xun, so 休门 moves one palace from 1 to 2. The other doors rotate with it, putting 生门 in 7.</li>
             <li>Deities start with 值符 in palace 9 and run clockwise: 腾蛇 2, 太阴 7, 六合 6, 白虎 1, 玄武 8, 九地 3, 九天 4.</li>
-            <li>Void for the 甲子 xun is 戌亥, palace 6 (marked 空). The Horse for 丑 is 亥, also palace 6 (马).</li>
+            <li>Void for the 甲子 xun is 戌亥, palace 6 (marked 空). The Travelling Horse for 丑 is 亥, also palace 6 (马).</li>
           </ol>
         </div>
         <p className="text-sm text-ink-soft">

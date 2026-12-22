@@ -78,8 +78,8 @@ export const SCHOOL_SETTINGS = [
     options: { day: { label: "Day pillar", hanzi: "日空" }, hour: { label: "Hour pillar", hanzi: "时空" } },
   }),
   spec({
-    key: "qimen_horse_basis", group: "qimen", label: "Horse Star basis", hanzi: "驿马依据",
-    help: "Use the hour or day branch to place the Horse Star marker and any reading that follows it.",
+    key: "qimen_horse_basis", group: "qimen", label: "Travelling Horse basis", hanzi: "驿马依据",
+    help: "Use the hour or day branch to place the Travelling Horse marker and any reading that follows it.",
     options: { day: { label: "Day pillar", hanzi: "日马" }, hour: { label: "Hour pillar", hanzi: "时马" } },
   }),
   spec({
