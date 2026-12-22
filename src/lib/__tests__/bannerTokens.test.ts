@@ -13,9 +13,10 @@ const zone = "Asia/Singapore";
 const natal = computeNatal({ date: "2000-01-01", time: "12:00", zone: "Asia/Shanghai", longitude: 116.4, luckDirectionBasis: "M" }, DEFAULT_SCHOOL_CONFIG);
 
 describe("bannerTokens", () => {
-  it("fills every token and names a clash, punishment or harm only when it was found", () => {
+  // One test per basis keeps each well inside the time limit on slow CI machines.
+  it.each(BASES)("fills every token and names a clash, punishment or harm only when it was found (%s)", (basis) => {
     const seen = new Set<string>();
-    for (const basis of BASES) for (const intent of ["general", "contract", "release"] as const) for (let day = 1; day <= 60; day++) {
+    for (const intent of ["general", "contract", "release"] as const) for (let day = 1; day <= 60; day++) {
       const config = { ...DEFAULT_SCHOOL_CONFIG, tong_shu_day_signal: basis };
       const epochMs = wallToInstant({ year: 2026, month: 11, day: 1, hour: 14, minute: 30, second: 0 }, zone).epochMs + (day - 1) * 86_400_000;
       const m = buildToday({ epochMs, natal, config, zone, longitude: 103.85, intent, isFixedDeadline: false, dayStart: "zi_2300" });
