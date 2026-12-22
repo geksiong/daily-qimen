@@ -17,11 +17,11 @@ Status: `open` · `in_progress` · `verified` · `accepted` (owner keeps the rul
 ## V2. Practitioner review of mappings and thresholds
 | id | Item | Spec | Status |
 |---|---|---|---|
-| V2.1 | Intent table: favoured officers and Qimen primary/secondary symbols for all 9 intents | DOMAIN §5.1 | open |
+| V2.1 | Intent table: favoured officers and Qimen primary/secondary symbols for all 9 intents. `contract` uses 六合 first and 景门 second since 2026-12-22: 《奇门遁甲统宗》 lists 书契 under 六合 (and 文契 under 螣蛇, not used), while 景门 suits petitions and essays (《武经总要》 后集卷二十一, 《统宗》, 《古今图书集成》 艺术典 705, 707) and is rated from 小吉 (《太乙金镜式经》 卷二) to one of 五凶门 (艺术典 705). With 景门 first, the green rule (V2.5) could never pass. **To resolve:** `contract` and `relationship` now share both the main symbol (六合) and the favoured officers (成, 定), so they give the same banner, windows and Date Finder results; telling them apart needs a sourced difference in officers | DOMAIN §5.1 | open |
 | V2.2 | Day Master strength weights (stem 1.0; hidden 1.0/0.5/0.3; month ×2) and thresholds (strong > 0.50, weak < 0.35, special < 0.15 or > 0.80) | DOMAIN §3.2–3.3.1 | open |
 | V2.3 | Strength-method primary Yong Shen rules (strong → officer/wealth; weak → companion/resource) | DOMAIN §3.3.1 | open |
 | V2.4 | BaZi red/green signal rule (clash on day/year branch; punishment/harm + unfavourable stem) | DOMAIN §5.2 | open |
-| V2.5 | Qimen green rule (San Ji Men, not void, no Men Po, no Ji Xing, no Fu/Fan Yin). **Known conflict:** the `contract` intent's matter palace is wherever 景门 sits (V2.1), and 景门 is not a San Ji Men, so Contracts can never be green | DOMAIN §4.9 | open |
+| V2.5 | Qimen green rule (San Ji Men, not void, no Men Po, no Ji Xing, no Fu/Fan Yin) | DOMAIN §4.9 | open |
 | V2.6 | Date finder weights (+30 / +25 / ±10 / −15 / +20 / +10) | DOMAIN §9 | open |
 | V2.7 | Direction ranking (matter palace > Kai > Xiu > Sheng > Joy God) | DOMAIN §7 | open |
 | V2.8 | Officer base signals (the 建满平收黑 verse) and the intent overrides for 破 / 闭 | DOMAIN §5.2, GLOSSARY §5 | open |

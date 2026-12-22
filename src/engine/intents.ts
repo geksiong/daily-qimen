@@ -36,7 +36,7 @@ const stem = (id: Stem): QimenSymbol => ({ kind: "heaven_stem", id });
 export const INTENT_INFO: Readonly<Record<Intent, IntentInfo>> = {
   career: { id: "career", label: "Career / Offers", hanzi: "事业", favouredOfficers: ["kai_officer", "jian", "cheng"], releaseClass: false, qimenPrimary: door("kai"), qimenSecondary: [deity("zhi_fu_deity")] },
   launch: { id: "launch", label: "Launch / Opening", hanzi: "开业", favouredOfficers: ["kai_officer", "jian", "man", "cheng"], releaseClass: false, qimenPrimary: door("sheng"), qimenSecondary: [stem("wu")] },
-  contract: { id: "contract", label: "Contracts / Signing", hanzi: "签约", favouredOfficers: ["cheng", "ding_officer"], releaseClass: false, qimenPrimary: door("jing_view"), qimenSecondary: [deity("liu_he")] },
+  contract: { id: "contract", label: "Contracts / Signing", hanzi: "签约", favouredOfficers: ["cheng", "ding_officer"], releaseClass: false, qimenPrimary: deity("liu_he"), qimenSecondary: [door("jing_view")] },
   negotiation: { id: "negotiation", label: "Negotiation / Sales", hanzi: "谈判", favouredOfficers: ["ping", "cheng"], releaseClass: false, qimenPrimary: deity("liu_he"), qimenSecondary: [door("kai")] },
   relationship: { id: "relationship", label: "Relationships", hanzi: "感情", favouredOfficers: ["cheng", "ding_officer"], releaseClass: false, qimenPrimary: deity("liu_he"), qimenSecondary: [stem("yi"), stem("geng")] },
   travel: { id: "travel", label: "Travel / Relocation", hanzi: "出行", favouredOfficers: ["kai_officer", "cheng"], releaseClass: false, qimenPrimary: door("kai"), qimenSecondary: [{ kind: "yi_ma" }] },

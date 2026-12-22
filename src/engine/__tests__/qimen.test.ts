@@ -233,6 +233,19 @@ describe("Ju methods", () => {
 });
 
 describe("castQimen + analyseIntent", () => {
+  it.each(["zhuan_pan", "fei_pan"] as const)("lets every intent be both green and red in %s", (qimen_layout) => {
+    // Guards against a matter symbol that contradicts the green rule, e.g. a door outside 开休生.
+    const seen = new Map(INTENTS.map((i) => [i, new Set<string>()]));
+    for (const dun of ["yang", "yin"] as const) for (let ju = 1; ju <= 9; ju++) for (let h = 0; h < 60; h++) {
+      const plate = buildPlate({ dun, ju, hourIndex: h, config: cfg({ qimen_layout }) });
+      for (const intent of INTENTS) {
+        const a = analyseIntent(plate, intent, h);
+        seen.get(intent)!.add(a.signal);
+        if (a.reasons.includes("kong_wang") !== plate.palaces[a.matterPalace].kongWang) throw new Error(`Void not reflected: ${dun} ${ju} ${h} ${intent}`);
+      }
+    }
+    for (const intent of INTENTS) expect([...seen.get(intent)!].sort(), intent).toEqual(["green", "red"]);
+  });
   it("casts a chart for an instant and analyses every intent", () => {
     const epochMs = wallToInstant({ year: 2026, month: 11, day: 29, hour: 14, minute: 30, second: 0 }, "Asia/Singapore").epochMs;
     const chart = castQimen({ epochMs, zone: "Asia/Singapore", longitude: 103.85, config: parseSchoolConfig({}) });

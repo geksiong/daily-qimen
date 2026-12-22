@@ -22,7 +22,7 @@ it("matches the reference birth-hour chart's pillars, Ju, and doors", () => {
   expect(chart.plate.horse).toBe("shen");
   expect(chart.plate.horsePalace).toBe(2);
   const hourMarkers = castQimen({ epochMs, zone, longitude: 103.8, config: { ...DEFAULT_SCHOOL_CONFIG, qimen_void_basis: "hour", qimen_horse_basis: "hour" } }).plate;
-  expect(analyseIntent(hourMarkers, "contract", chart.pillars.day.index).reasons).toContain("kong_wang");
-  expect(analyseIntent(chart.plate, "contract", chart.pillars.day.index).reasons).not.toContain("kong_wang");
+  expect(hourMarkers.palaces[7].kongWang).toBe(true);
+  expect(chart.plate.palaces[7].kongWang).toBe(false);
   expect(analyseIntent(chart.plate, "travel", chart.pillars.day.index).secondaryPalaces).toContain(2);
 });

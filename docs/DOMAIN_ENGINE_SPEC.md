@@ -286,7 +286,7 @@ Evaluated for one Shi Chen and an intent. **Green** iff the matter palace's door
 |---|---|---|---|---|
 | `career` | Career / Offers | kai_officer, jian, cheng | no | `kai` / zhi_fu_deity |
 | `launch` | Launch / Opening | kai_officer, jian, man, cheng | no | `sheng` / wu (heaven stem) |
-| `contract` | Contracts / Signing | cheng, ding_officer | no | `jing_view` / liu_he |
+| `contract` | Contracts / Signing | cheng, ding_officer | no | `liu_he` / jing_view |
 | `negotiation` | Negotiation / Sales | ping, cheng | no | `liu_he` / kai |
 | `relationship` | Relationships | cheng, ding_officer | no | `liu_he` / yi, geng (heaven stems) |
 | `travel` | Travel / Relocation | kai_officer, cheng | no | `kai` / yi_ma palace |
