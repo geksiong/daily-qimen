@@ -50,6 +50,7 @@
   │   ├── lookupTables.ts          # Shen Sha, Void, Ju table, formations, afflictions
   │   ├── baziEngine.ts            # Pillars, Da Yun, Ten Gods, strength, Yong Shen, interactions
   │   ├── annualForecast.ts        # Year and month outlook, Tai Sui, luck timing (DOMAIN §3.5)
+  │   ├── annualStars.ts           # Annual star placement by birth-year animal (DOMAIN §3.6)
   │   ├── tongShuEngine.ts         # Officers, Huang/Hei Dao, Si Jue/Si Li, San Sha, Five Yellow
   │   ├── schoolConfig.ts          # SchoolConfig type, defaults, parse-with-fallback
   │   ├── qimenCommon.ts           # Shared plate types and helpers (earth plate, ring, fly)

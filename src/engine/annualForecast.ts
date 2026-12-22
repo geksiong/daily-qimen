@@ -2,6 +2,7 @@
  * Annual forecast (流年, DOMAIN §3.5): the year and its twelve solar months read against the natal chart
  * and the luck pillar in effect. Pure. A BaZi year runs from Li Chun to the next Li Chun.
  */
+import { annualStars, type AnnualStars } from "./annualStars";
 import {
   branchesClash, branchesHarm, branchesPunish, controllerOf, findInteractions, producerOf, tenGodOf,
   SLOTS, STEM_COMBOS, type Interaction, type PillarRef, type Slot,
@@ -219,6 +220,8 @@ export interface TransitReading extends Judgement {
 export interface AnnualForecast extends TransitReading {
   year: number;
   taiSui: TaiSuiRelation[];
+  /** Stars the year places on the birth-year animal. Shown only; they do not move the outlook. */
+  stars: AnnualStars;
   /** Luck pillar in effect for most of the year; null before the first one starts. */
   luck: LuckPillar | null;
   /** Set when a new luck pillar begins within the year. */
@@ -274,6 +277,7 @@ export function annualForecast(natal: Natal, year: number): AnnualForecast {
     year,
     ...read("transit.year", pillar, start, end, natal, luck, null),
     taiSui: taiSuiRelations(natal.pillars.year.branch, pillar.branch),
+    stars: annualStars(natal.pillars.year.branch, pillar.branch),
     luck,
     luckChange: changeIndex < 0 ? null : {
       atEpochMs: luckStartOf(natal.luck, changeIndex),
@@ -311,6 +315,7 @@ export function forecastExport(f: AnnualForecast) {
     year: f.year,
     ...reading(f),
     tai_sui: f.taiSui,
+    annual_stars: { main: f.stars.cycle, others: f.stars.extras },
     luck_pillar: f.luck?.pillar.hanzi ?? null,
     luck_change: f.luckChange && { at_utc: iso(f.luckChange.atEpochMs), from: f.luckChange.from?.pillar.hanzi ?? null, to: f.luckChange.to.pillar.hanzi },
     months: f.months.map(reading),

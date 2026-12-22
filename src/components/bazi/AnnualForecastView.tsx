@@ -5,9 +5,10 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import {
-  OUTLOOK_COPY, SLOT_AREA, SPECIAL_COPY, TAI_SUI_COPY, TEN_GOD_THEME,
+  OUTLOOK_COPY, SLOT_AREA, SPECIAL_COPY, STAR_COPY, STAR_TONE, TAI_SUI_COPY, TEN_GOD_THEME,
 } from "@/content/annualForecastCopy";
 import { annualForecast, baziYearAt, forecastExport, pillarEnglish, type Outlook, type OutlookReason, type TransitReading } from "@/engine/annualForecast";
+import type { AnnualStars } from "@/engine/annualStars";
 import { SLOTS, type Interaction, type Slot } from "@/engine/baziEngine";
 import { BRANCH_INFO, ELEMENT_INFO, STEM_INFO, TEN_GOD_INFO } from "@/engine/glossary";
 import { computeNatal } from "@/engine/natal";
@@ -134,6 +135,28 @@ function Specials({ reading }: { reading: TransitReading }) {
   });
 }
 
+/** The year's stars on the birth-year animal: the cycle star first, then any others. */
+function Stars({ stars }: { stars: AnnualStars }) {
+  return (
+    <ul className="grid gap-3 md:grid-cols-2">
+      {[stars.cycle, ...stars.extras].map((id, i) => {
+        const c = STAR_COPY[id];
+        const t = STAR_TONE[c.tone];
+        return (
+          <li key={id} className={`${CARD} space-y-2 p-4 text-sm`}>
+            <div className="flex flex-wrap items-baseline justify-between gap-2">
+              <h4 className="text-base"><Zh serif>{c.hanzi}</Zh> {c.english}{i === 0 && <>{" "}<span className="ml-2 text-xs text-ink-soft">main star</span></>}</h4>
+              <span className={`rounded-full px-2 py-0.5 text-xs ${t.tone}`}>{t.label}</span>
+            </div>
+            <p>{c.meaning}</p>
+            <p className="text-ink-soft">{c.suggestion}</p>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
 function Heading({ id, hanzi, children }: { id: string; hanzi: string; children: ReactNode }) {
   return <h2 id={id} className="mb-3 flex items-baseline gap-2"><Zh serif className="text-xl">{hanzi}</Zh><span className="text-sm text-ink-soft">{children}</span></h2>;
 }
@@ -256,6 +279,11 @@ export function AnnualForecastView() {
             ))}
           </ul>
         )}
+        <h3 className="mb-3 mt-6 flex items-baseline gap-2"><Zh serif className="text-lg">流年神煞</Zh><span className="text-sm text-ink-soft">Stars of the year for the {BRANCH_INFO[natal.pillars.year.branch].animal}</span></h3>
+        <Stars stars={f.stars} />
+        <p className="mt-3 text-xs text-ink-soft">
+          Everyone born in the year of the {BRANCH_INFO[natal.pillars.year.branch].animal} shares these stars, and they do not change the outlook above. The animal year starts at Li Chun, so January and February birthdays may differ from Lunar New Year lists. Star positions follow classical tables; the advice is this app&rsquo;s own.
+        </p>
       </section>
 
       <section aria-labelledby="interactions">

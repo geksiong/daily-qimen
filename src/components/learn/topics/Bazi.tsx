@@ -158,6 +158,10 @@ export function Bazi() {
           Tai Sui (太岁, Tàisuì) compares the year&rsquo;s animal with your birth-year animal: the same (值), a clash (冲), punishment (刑),
           harm (害) or destruction (破). It is shown separately. A clash can still count under step 3, by the element it affects.
         </p>
+        <p>
+          The stars of the year (流年神煞, Liúnián Shénshà) also depend only on your birth-year animal. Each animal gets one star from a cycle of twelve,
+          and some get others, such as Red Phoenix (红鸾) or Travelling Horse (驿马). They add colour and do not change the outlook.
+        </p>
         <Note kind="simplified">
           The principles come from 《滴天髓阐微》 and 《三命通会》, but the texts give no scale, so how far each step moves the outlook is this app&rsquo;s choice. Schools differ, and the chart&rsquo;s structure (格局) is not judged separately. The outlook also depends on your favourable elements, which this app finds with a simplified method.
         </Note>

@@ -181,6 +181,13 @@ Interactions are computed natal↔natal, and natal↔transit (Da Yun, Liu Nian, 
 - **Tai Sui** (birth-year branch against the year branch): 值 same, 冲 clash, 刑 punishment, 害 harm, 破 destruction (子酉, 丑辰, 寅亥, 卯午, 巳申, 未戌).
 - **Special events:** 伏吟 (same pillar as a natal pillar), 反吟 (branches clash and one stem's element controls the other's), 岁运并临 (year pillar = luck pillar).
 
+### 3.6 Annual stars (`src/engine/annualStars.ts`)
+Placement by year branch, compared with the birth-year branch (VERIFICATION V2.10). Shown on the annual forecast under Tai Sui and included in Copy-for-AI; not an input to the outlook (§3.5) or the Today signals (§5).
+- **Twelve-star cycle**, one branch each, forward from the year branch: 太岁, 太阳, 丧门, 太阴, 官符, 死符, 岁破, 龙德, 白虎, 福德, 吊客, 病符. 五鬼 is not another name for 官符: it runs backward from 辰 in a 子 year.
+- **红鸾** is 卯 in a 子 year and moves backward; **天喜** is opposite it. (《三命通会》 卷三 also has a seasonal 天喜, not used.)
+- **驿马, 桃花, 将星, 华盖** come from the year branch's trio: the opposite of its first branch, its 沐浴 branch, its middle and its storage branch.
+- **孤辰 / 寡宿** are the branches just after / just before the year's seasonal group (巳午未 → 申 / 辰).
+
 ## 4. Qimen Dunjia Engine (`src/engine/qimenEngine.ts`) — Shi Jia hour chart (D1)
 ### 4.1 Solar term & Dun
 Find the solar term containing the UTC instant (§1.3). Yang Dun: 冬至 → 芒种 (forward). Yin Dun: 夏至 → 大雪 (backward).

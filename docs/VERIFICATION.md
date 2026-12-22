@@ -25,7 +25,8 @@ Status: `open` · `in_progress` · `verified` · `accepted` (owner keeps the rul
 | V2.6 | Date finder weights (+30 / +25 / ±10 / −15 / +20 / +10) | DOMAIN §9 | open |
 | V2.7 | Direction ranking (matter palace > Kai > Xiu > Sheng > Joy God) | DOMAIN §7 | open |
 | V2.8 | Officer base signals (the 建满平收黑 verse) and the intent overrides for 破 / 闭 | DOMAIN §5.2, GLOSSARY §5 | open |
-| V2.9 | Annual forecast outlook: the ranking and step sizes of the classical principles, the rooting and clash-strength tests, and leaving out the Day Master from 合绊. The principles themselves are quoted from 《滴天髓阐微》 and 《三命通会》 as transcribed on Wikisource (which has typos). Also the Tai Sui pairs (六破) and the 反吟 definition | DOMAIN §3.5 | open |
+| V2.9 | Annual forecast outlook: the ranking and step sizes of the classical principles, the rooting and clash-strength tests, and leaving out the Day Master from 合绊. The principles themselves are quoted from 《滴天髓阐微》 and 《三命通会》 as transcribed on Wikisource (which has typos). Also the Tai Sui pairs (六破; 《三命通会》 卷三 leaves out 寅亥 and 巳申 because they also combine, while the app keeps all six) and the 反吟 definition | DOMAIN §3.5 | open |
+| V2.10 | Annual star placement. Read as Wikisource transcriptions, not page scans, 2026-12-22: the cycle in 《协纪辨方书》 卷八 (四利三元) and 《星学大成》 卷三 (驾前神煞歌); its positions in the year tables of 《协纪辨方书》 卷十四–十九 (59 of 60 years parsed, 庚戌 not found; of 649 positions 570 match as transcribed, 74 match after undoing a one-cell slip in 14 tables, and 5 are unreadable or look like typos; the 丁未 table matches in full); 红鸾/天喜 and 孤辰/寡宿 in 《星学大成》 卷三; 将星/华盖/咸池 in 《三命通会》 卷二; 驿马 in 卷三. 《协纪辨方书》 uses the stars for directions; 《星学大成》 uses them for personal charts. Still needs a page scan or practitioner check. Meanings are not covered | DOMAIN §3.6 | in_progress |
 
 ## V3. Provisional or simplified algorithms (added as configurable alternatives)
 | id | Item | What is uncertain | Spec | Status |
@@ -58,6 +59,7 @@ Status: `open` · `in_progress` · `verified` · `accepted` (owner keeps the rul
 |---|---|---|---|
 | V6.1 | Narrative explanations on the Learn pages (pillar meanings, element qualities, star/door/deity meanings, formation meanings) | Practitioner read-through | open |
 | V6.2 | English names for solar terms, stars and deities | Fluent reader with metaphysics vocabulary | open |
+| V6.3 | Annual star wording (`STAR_COPY`): English names, meanings, suggestions, and the helpful / depends / take care label. Only the four favourable cycle stars (太阳 太阴 龙德 福德) are sourced, from 《协纪辨方书》 卷八. English names have no standard; they follow common usage where found (Wikibooks and two other English lists, 2026-12-22), and 符 is translated as "Charm" | Practitioner and fluent-reader review | open |
 
 ## V4. Library assumptions (resolve in build step 0)
 | id | Item | Spec | Status |
