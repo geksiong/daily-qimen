@@ -167,6 +167,20 @@ Interactions are computed natal↔natal, and natal↔transit (Da Yun, Liu Nian, 
 - Each branch takes part in at most one transformation (highest precedence wins).
 - The UI marks transformed items with a `化` badge.
 
+### 3.5 Annual forecast (`src/engine/annualForecast.ts`)
+- **Year:** Li Chun to the next Li Chun (exact instants). Before Li Chun, "this year" is the previous year. **Months:** twelve, from 寅, each starting at its *jie* term.
+- **Luck pillar in effect:** pillar `i` starts at the first start instant plus `10 × i` calendar years. The year uses the pillar in effect at its midpoint and reports any change within it; each month uses its own midpoint.
+- **Outlook** (`judge`, VERIFICATION V2.9): an ordered judgement. The principles are quoted from 《滴天髓阐微》 (T) and 《三命通会》 卷二 (S), read on Chinese Wikisource 2026-12-22. The texts give no scale; the ladder is this app's choice.
+  1. **Stem** leads: 太岁管一年否泰…故以天干为重 (T); 岁用天元，运用地支 (S). It has little effect if it is unrooted (no hidden stem of its element in its own, natal or luck branches; months also check the year branch) or combined with a natal or context stem other than the Day Master (合而不化，反为羁绊, T). Transits never transform (§3.4). Excluding the Day Master is a convention not checked against these texts.
+  2. **Branch**, by main hidden stem: 然地支不可不究 (T). If it completes a full trio (directional before three-harmony) it takes that element.
+  3. **Start:** stem and branch agree → ±2; they differ → ±1 with the stem; stem has little effect → ±1 with the branch.
+  4. **Clash** with a natal or luck branch: 冲之者有力，则能去之，去凶神则利，去吉神则不利；冲之者无力，则反激之，激凶神则为祸，激吉神虽不为祸，亦不能获福 (T). Strong enough = natal weight (§3.2) of the clashing element and its producer ≥ that of the target and its producer, with +1 to the side the luck branch belongs to. One step at most. 辰戌丑未较轻 (T): no step.
+  5. **Against the Day Master**, one step down at most, and only if it is weak: 天克地冲 with the day pillar (日主旺相虽凶无碍，日主休囚必罹凶咎, T); in years also 日犯岁君 (same polarity), unless the year stem is favourable (太岁是用神则无咎, S), a non-day natal or luck stem controls the Day Master or combines with the year stem (五行有救, S), or the Day Master is Yin (在五阴干则轻, S). 岁伤日干，有祸必轻 (S) is noted only.
+  6. **Luck pillar** (years only): favourable branch and stem +1, both unfavourable −1, divided 0 (盖头/截脚, 吉凶减半, T). 岁运并临 is −1 only with 七杀 or 羊刃 (独羊刃七煞为凶，财官印绶亦吉, S).
+  7. **Result:** ≥ 2 `supportive`, ≤ −2 `challenging`, otherwise `mixed` with a lean by sign. Structure (格局) is not judged separately.
+- **Tai Sui** (birth-year branch against the year branch): 值 same, 冲 clash, 刑 punishment, 害 harm, 破 destruction (子酉, 丑辰, 寅亥, 卯午, 巳申, 未戌).
+- **Special events:** 伏吟 (same pillar as a natal pillar), 反吟 (branches clash and one stem's element controls the other's), 岁运并临 (year pillar = luck pillar).
+
 ## 4. Qimen Dunjia Engine (`src/engine/qimenEngine.ts`) — Shi Jia hour chart (D1)
 ### 4.1 Solar term & Dun
 Find the solar term containing the UTC instant (§1.3). Yang Dun: 冬至 → 芒种 (forward). Yin Dun: 夏至 → 大雪 (backward).

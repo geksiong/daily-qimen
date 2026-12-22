@@ -10,7 +10,7 @@ import type { SchoolConfig } from "./schoolConfig";
 import type { Pillar } from "./tymeAdapter";
 import { ENGINE_VERSION } from "./version";
 
-export type ExportScreen = "today" | "bazi" | "qimen" | "date_finder" | "journal_entry";
+export type ExportScreen = "today" | "bazi" | "annual_forecast" | "qimen" | "date_finder" | "journal_entry";
 
 export interface ExportOptions {
   redactName: boolean;

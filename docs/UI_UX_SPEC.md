@@ -134,6 +134,8 @@ An intent picker (default `general`, remembered per profile) sits above the bann
 - **Empty states:** no profile → onboarding; no journal entries → "Cast a chart and tap Save"; date finder with no results → "No qualifying dates. Try 90 days or another intent."
 - **Unknown birth time:** BaZi shows a dashed, empty hour pillar with "Add birth time" and an "approximate" badge on Da Yun.
 
+- **BaZi tabs:** `命盘 Chart` (`/bazi/`) and `流年 Annual forecast` (`/bazi/forecast/`) sit above the page title on both pages. The year strip under the luck pillars marks each year 顺 / 平 / 慎 (with ↑ or ↓ when a mixed year leans) and links to its forecast.
+
 ## 3b. School Settings (`/settings`, per profile)
 - Visible in Practitioner mode. Advisor mode shows only "Using standard settings" with a link to the panel.
 - Grouped as **BaZi** (Zi hour, Yong Shen method, manual favourable elements, transformations), **Qimen** (layout, Ju method, center borrowing, Yin Dun deities (Zhuan Pan only), Fei Pan direction (Fei Pan only)) and **Almanac** (Tong Shu signal, Five Yellow, San Sha). The app-level scrubber day boundary sits under **Display**.
@@ -169,7 +171,7 @@ STRICT RULE: Do NOT recalculate dates, solar terms, stems, branches, or Qimen Ju
 {
   app: "daily-qimen", engine_version: string, generated_at_utc: string,
   school_config: SchoolConfig,
-  screen: "today" | "bazi" | "qimen" | "date_finder" | "journal_entry",
+  screen: "today" | "bazi" | "annual_forecast" | "qimen" | "date_finder" | "journal_entry",
   intent: Intent,
   location: { city?: string; tz: string; tst_offset_min: number },
   profile: {

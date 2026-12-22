@@ -32,6 +32,7 @@ export const TOPICS: readonly LearnTopic[] = [
       { id: "pillars", title: "Four pillars, eight characters" }, { id: "day-master", title: "The Day Master" }, { id: "ten-gods", title: "The Ten Gods" },
       { id: "hidden-stems", title: "Hidden stems" }, { id: "strength", title: "Strength and favourable elements" },
       { id: "interactions", title: "Combinations, clashes and punishments" }, { id: "luck", title: "Luck pillars and annual flow" },
+      { id: "annual-forecast", title: "How the annual forecast works" },
     ],
   },
   {

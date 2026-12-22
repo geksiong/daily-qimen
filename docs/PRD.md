@@ -23,6 +23,7 @@ A privacy-first, 100% static browser application (`output: 'export'`) that unifi
    - **Tier 4 (24-Hour Scrubber):** Interactive 12-block timeline to preview future 2-hour windows today.
 3. **Interactive BaZi Explorer:**
    - 4-Pillar display (Year, Month, Day, Hour) + 10-Year Luck Pillars (*Da Yun*) and Annual Flow (*Liu Nian*).
+   - Annual forecast (`/bazi/forecast/`): year picker, outlook with reasons, Ten God themes, luck pillar context, Tai Sui, interactions and twelve solar months.
    - Interactive element/pillar tapping that draws SVG relationship lines (Clashes, Combinations, Harms, Punishments) with plain-English tooltips.
 4. **Intent-Driven Qimen Dunjia Caster:**
    - Intent selector using the shared `Intent` list (*Career/Offers, Launch, Contracts, Negotiation/Sales, Relationships, Travel/Relocation, Medical, Release/Declutter, General Clarity*). The same list drives the Today banner and the Date Finder.

@@ -25,6 +25,7 @@ Status: `open` · `in_progress` · `verified` · `accepted` (owner keeps the rul
 | V2.6 | Date finder weights (+30 / +25 / ±10 / −15 / +20 / +10) | DOMAIN §9 | open |
 | V2.7 | Direction ranking (matter palace > Kai > Xiu > Sheng > Joy God) | DOMAIN §7 | open |
 | V2.8 | Officer base signals (the 建满平收黑 verse) and the intent overrides for 破 / 闭 | DOMAIN §5.2, GLOSSARY §5 | open |
+| V2.9 | Annual forecast outlook: the ranking and step sizes of the classical principles, the rooting and clash-strength tests, and leaving out the Day Master from 合绊. The principles themselves are quoted from 《滴天髓阐微》 and 《三命通会》 as transcribed on Wikisource (which has typos). Also the Tai Sui pairs (六破) and the 反吟 definition | DOMAIN §3.5 | open |
 
 ## V3. Provisional or simplified algorithms (added as configurable alternatives)
 | id | Item | What is uncertain | Spec | Status |

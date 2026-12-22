@@ -132,9 +132,35 @@ export function Bazi() {
         <p>
           From the month pillar, the chart unfolds in ten-year luck pillars (大运). For a Yang year stem they run forward for the male calculation
           and backward for the female; for a Yin year stem the reverse. The first one begins some years after birth, counted from the days to
-          the nearest <em>jie</em> term (three days to a year). Each calendar year also brings its own pillar (流年), and the app lists how both
+          the nearest <em>jie</em> term (three days to a year). Each year also brings its own pillar (流年), changing at Li Chun (立春, around 4 February) rather than 1 January, and the app lists how both
           interact with your natal chart.
         </p>
+      </LearnSection>
+
+      <LearnSection id="annual-forecast" title="How the annual forecast works" hanzi="流年运势" pinyin="Liúnián Yùnshì">
+        <p>
+          The forecast compares the year pillar with your chart, then does the same for each of the twelve solar months (流月). The Ten God of the
+          stem describes what shows on the surface, and that of the branch&rsquo;s main hidden stem what works underneath.
+        </p>
+        <p>The outlook follows principles from two classical texts, in this order:</p>
+        <ol className="list-decimal space-y-2 pl-6">
+          <li><strong>Stem</strong> (天干): the year is weighed by its stem first. A stem with no root in any branch (虚浮), or tied up by a combination (合绊), has little effect.</li>
+          <li><strong>Branch</strong> (地支): considered second. If it completes a full three-harmony or directional group, it acts as that group&rsquo;s element.</li>
+          <li><strong>Clash</strong> (冲): a strong clash removes what it hits, which helps if that was unfavourable and hurts if it was favourable. A weak clash only provokes it. Clashes between Earth branches (辰戌丑未) are lighter.</li>
+          <li><strong>Day Master and year</strong> (日犯岁君, 岁伤日干, 天克地冲): direct conflict matters mostly when the Day Master is weak and nothing eases it.</li>
+          <li><strong>Luck pillar</strong> (大运): a favourable decade lifts the year and an unfavourable one weighs on it. It is judged by its branch and stem together.</li>
+        </ol>
+        <p>
+          When stem and branch agree, the outlook starts as supportive or challenging. When they differ, or the stem has little effect, it starts as mixed with a lean.
+          The later steps can each move it up or down. Months use the first four steps. They leave out the fifth and the two rules about the year stem, because those already count towards the year.
+        </p>
+        <p>
+          Tai Sui (太岁, Tàisuì) compares the year&rsquo;s animal with your birth-year animal: the same (值), a clash (冲), punishment (刑),
+          harm (害) or destruction (破). It is shown separately. A clash can still count under step 3, by the element it affects.
+        </p>
+        <Note kind="simplified">
+          The principles come from 《滴天髓阐微》 and 《三命通会》, but the texts give no scale, so how far each step moves the outlook is this app&rsquo;s choice. Schools differ, and the chart&rsquo;s structure (格局) is not judged separately. The outlook also depends on your favourable elements, which this app finds with a simplified method.
+        </Note>
       </LearnSection>
     </>
   );

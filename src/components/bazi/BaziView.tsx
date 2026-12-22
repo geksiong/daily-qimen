@@ -2,19 +2,20 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
+import { baziYearAt, luckIndexAt, yearPillarOf } from "@/engine/annualForecast";
 import { findInteractions, type Interaction, type PillarRef, type Slot } from "@/engine/baziEngine";
 import { BRANCH_INFO, ELEMENTS, ELEMENT_INFO, STEM_INFO, TEN_GOD_INFO } from "@/engine/glossary";
 import { computeNatal } from "@/engine/natal";
-import { instantToWall } from "@/engine/solarTime";
-import { pillarFromIndex, type Pillar } from "@/engine/tymeAdapter";
 import { CopyForAI } from "../CopyForAI";
 import { useData } from "../DataProvider";
 import { ChartSettings } from "../settings/ChartSettings";
 import { PageHeader } from "../ui/PageHeader";
 import { Zh } from "../ui/Zh";
+import { BaziTabs } from "./BaziTabs";
+import { YearStrip } from "./YearStrip";
 
 const ORDER: Slot[] = ["hour", "day", "month", "year"]; // traditional right-to-left reading, rendered left-to-right
-const SLOT_LABEL: Record<Slot, [string, string]> = { hour: ["时柱", "Hour"], day: ["日柱", "Day"], month: ["月柱", "Month"], year: ["年柱", "Year"] };
+export const SLOT_LABEL: Record<Slot, [string, string]> = { hour: ["时柱", "Hour"], day: ["日柱", "Day"], month: ["月柱", "Month"], year: ["年柱", "Year"] };
 
 export const INTERACTION_TEXT: Record<Interaction["type"], { hanzi: string; english: string; meaning: string }> = {
   stem_combo: { hanzi: "合", english: "Stem combination", meaning: "The two stems bond; their energies cooperate and may blend." },
@@ -26,7 +27,7 @@ export const INTERACTION_TEXT: Record<Interaction["type"], { hanzi: string; engl
   six_harm: { hanzi: "六害", english: "Harm", meaning: "Hidden friction; misunderstandings undermine a relationship." },
   punishment: { hanzi: "刑", english: "Punishment", meaning: "Pressure that turns against itself; strain, rules or self-sabotage." },
 };
-const POSITIVE = new Set<Interaction["type"]>(["stem_combo", "six_combo", "three_harmony", "directional"]);
+export const POSITIVE_INTERACTIONS = new Set<Interaction["type"]>(["stem_combo", "six_combo", "three_harmony", "directional"]);
 
 function Arcs({ interactions, active, part }: { interactions: Interaction[]; active: number | null; part: "stem" | "branch" }) {
   // Columns at 12.5/37.5/62.5/87.5% of a 400-wide viewBox. Stem arcs sit above the pillars, branch arcs below.
@@ -45,7 +46,7 @@ function Arcs({ interactions, active, part }: { interactions: Interaction[]; act
             const on = active === null || active === i;
             return (
               <path key={i} d={`M${lo},${y0} C${lo},${y1} ${hi},${y1} ${hi},${y0}`} fill="none"
-                stroke={POSITIVE.has(it.type) ? "var(--ok-fg)" : "var(--bad-fg)"}
+                stroke={POSITIVE_INTERACTIONS.has(it.type) ? "var(--ok-fg)" : "var(--bad-fg)"}
                 strokeWidth={active === i ? 2.5 : 1.5} strokeDasharray={it.partial ? "4 3" : undefined} opacity={on ? 1 : 0.15}
                 vectorEffect="non-scaling-stroke" />
             );
@@ -55,11 +56,11 @@ function Arcs({ interactions, active, part }: { interactions: Interaction[]; act
 }
 
 export function BaziView() {
-  const { status, activeProfile, location } = useData();
+  const { status, activeProfile } = useData();
   const [active, setActive] = useState<number | null>(null);
   const [decade, setDecade] = useState<number | null>(null);
-  const [nowYear, setNowYear] = useState<number | null>(null);
-  useEffect(() => { setNowYear(instantToWall(Date.now(), location.tz).year); }, [location.tz]); // eslint-disable-line react-hooks/set-state-in-effect -- client clock
+  const [nowMs, setNowMs] = useState<number | null>(null);
+  useEffect(() => { setNowMs(Date.now()); }, []); // eslint-disable-line react-hooks/set-state-in-effect -- client clock
 
   const natal = useMemo(() => {
     if (!activeProfile) return null;
@@ -74,15 +75,15 @@ export function BaziView() {
   const a = natal.analysis;
   const y = a.yongShen;
   const interactions = a.interactions;
-  const currentDecade = nowYear === null ? -1 : natal.luck.pillars.findIndex((l) => nowYear >= l.startYear && nowYear <= l.endYear);
+  const nowYear = nowMs === null ? null : baziYearAt(nowMs);
+  const currentDecade = nowMs === null ? -1 : luckIndexAt(natal.luck, nowMs);
   const shownDecade = decade ?? (currentDecade >= 0 ? currentDecade : 0);
   const luck = natal.luck.pillars[shownDecade]!;
-  const yearPillar = (yr: number) => pillarFromIndex(yr - 4);
 
   // Transit interactions: current luck pillar and this year against the natal chart.
   const transitRefs: PillarRef[] = [];
   if (currentDecade >= 0) transitRefs.push({ key: "transit.luck", pillar: natal.luck.pillars[currentDecade]!.pillar });
-  if (nowYear !== null) transitRefs.push({ key: "transit.year", pillar: yearPillar(nowYear) });
+  if (nowYear !== null) transitRefs.push({ key: "transit.year", pillar: yearPillarOf(nowYear) });
   const natalRefs: PillarRef[] = ORDER.filter((s) => natal.pillars[s]).map((s) => ({ key: `natal.${s}`, pillar: natal.pillars[s]! }));
   const transits = findInteractions([...natalRefs, ...transitRefs]).filter((i) => i.members.some((m) => m.key.startsWith("transit")) && i.members.some((m) => m.key.startsWith("natal")));
   const refName = (key: string) => ({ "transit.luck": "luck pillar", "transit.year": "this year" } as Record<string, string>)[key] ?? SLOT_LABEL[key.split(".")[1] as Slot][1].toLowerCase();
@@ -91,11 +92,14 @@ export function BaziView() {
 
   return (
     <div className="mx-auto max-w-4xl space-y-12">
+      <div>
+      <BaziTabs current="chart" />
       <PageHeader hanzi="八字" english="Four Pillars" subtitle={<>
         <span>{activeProfile.name} · {activeProfile.birthDate} {activeProfile.birthTime ?? "(time unknown)"}</span>
         <ChartSettings page="bazi" profile={activeProfile} solarApplied={natal.tstApplied} solarOffsetMinutes={natal.tstApplied ? natal.tstOffsetMinutes : undefined}
           solarUnavailableReason={activeProfile.schoolConfig.use_true_solar_time ? !activeProfile.birthTime ? "birth time is unknown" : activeProfile.birthLng === null ? "birth longitude is unknown" : undefined : undefined} />
       </>} />
+      </div>
 
       <section aria-labelledby="pillars">
         <h2 id="pillars" className="sr-only">Natal pillars</h2>
@@ -133,7 +137,7 @@ export function BaziView() {
               <li key={i}>
                 <button type="button" onMouseEnter={() => setActive(i)} onFocus={() => setActive(i)} onClick={() => setActive(active === i ? null : i)}
                   title={t.meaning} aria-pressed={active === i}
-                  className={`rounded-full px-3 py-1 ${POSITIVE.has(it.type) ? "st-green" : "st-red"}`}>
+                  className={`rounded-full px-3 py-1 ${POSITIVE_INTERACTIONS.has(it.type) ? "st-green" : "st-red"}`}>
                   <Zh>{t.hanzi}</Zh> {t.english}{it.partial ? " (partial)" : ""}{it.element ? ` → ${ELEMENT_INFO[it.element].english}` : ""} · {who}
                 </button>
               </li>
@@ -189,17 +193,7 @@ export function BaziView() {
           ))}
         </div>
         <h3 className="mt-6 mb-2 flex items-baseline gap-2 text-sm"><Zh>流年</Zh><span className="text-ink-soft">Years in {luck.pillar.hanzi}</span></h3>
-        <div className="grid grid-cols-5 gap-2 sm:grid-cols-10">
-          {Array.from({ length: luck.endYear - luck.startYear + 1 }, (_, k) => luck.startYear + k).map((yr) => {
-            const p: Pillar = yearPillar(yr);
-            return (
-              <div key={yr} className={`rounded-[var(--radius-card)] border px-1 py-2 text-center ${yr === nowYear ? "border-ink" : "border-hairline"}`}>
-                <Zh serif className="block text-lg">{p.hanzi}</Zh>
-                <span className="text-[0.65rem] tabular-nums text-ink-soft">{yr}</span>
-              </div>
-            );
-          })}
-        </div>
+        <YearStrip natal={natal} luck={luck} nowYear={nowYear} />
       </section>
 
       {transits.length > 0 && (
@@ -208,7 +202,7 @@ export function BaziView() {
           <ul className="space-y-2 text-sm">
             {transits.map((it, i) => (
               <li key={i} className="flex flex-wrap items-baseline gap-2">
-                <span className={`rounded-full px-2 py-0.5 text-xs ${POSITIVE.has(it.type) ? "st-green" : "st-red"}`}><Zh>{INTERACTION_TEXT[it.type].hanzi}</Zh> {INTERACTION_TEXT[it.type].english}{it.partial ? " (partial)" : ""}</span>
+                <span className={`rounded-full px-2 py-0.5 text-xs ${POSITIVE_INTERACTIONS.has(it.type) ? "st-green" : "st-red"}`}><Zh>{INTERACTION_TEXT[it.type].hanzi}</Zh> {INTERACTION_TEXT[it.type].english}{it.partial ? " (partial)" : ""}</span>
                 <span>{[...new Set(it.members.map((m) => refName(m.key)))].join(" + ")}</span>
                 <span className="text-ink-soft">{INTERACTION_TEXT[it.type].meaning}</span>
               </li>
