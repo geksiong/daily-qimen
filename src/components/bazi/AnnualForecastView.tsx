@@ -5,10 +5,9 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import {
-  OUTLOOK_COPY, SLOT_AREA, SPECIAL_COPY, STAR_COPY, STAR_TONE, TAI_SUI_COPY, TEN_GOD_THEME,
+  OUTLOOK_COPY, SLOT_AREA, SPECIAL_COPY, TEN_GOD_THEME,
 } from "@/content/annualForecastCopy";
 import { annualForecast, baziYearAt, forecastExport, pillarEnglish, type Outlook, type OutlookReason, type TransitReading } from "@/engine/annualForecast";
-import type { AnnualStars } from "@/engine/annualStars";
 import { SLOTS, type Interaction, type Slot } from "@/engine/baziEngine";
 import { BRANCH_INFO, ELEMENT_INFO, STEM_INFO, TEN_GOD_INFO } from "@/engine/glossary";
 import { computeNatal } from "@/engine/natal";
@@ -18,6 +17,7 @@ import { useData } from "../DataProvider";
 import { PageHeader } from "../ui/PageHeader";
 import { Zh } from "../ui/Zh";
 import { BaziTabs } from "./BaziTabs";
+import { TaiSuiList, YearStars } from "./YearStars";
 import { INTERACTION_TEXT, POSITIVE_INTERACTIONS, SLOT_LABEL } from "./BaziView";
 
 const CARD = "rounded-[var(--radius-card)] border border-hairline bg-paper-raised";
@@ -133,28 +133,6 @@ function Specials({ reading }: { reading: TransitReading }) {
       </li>
     );
   });
-}
-
-/** The year's stars on the birth-year animal: the cycle star first, then any others. */
-function Stars({ stars }: { stars: AnnualStars }) {
-  return (
-    <ul className="grid gap-3 md:grid-cols-2">
-      {[stars.cycle, ...stars.extras].map((id, i) => {
-        const c = STAR_COPY[id];
-        const t = STAR_TONE[c.tone];
-        return (
-          <li key={id} className={`${CARD} space-y-2 p-4 text-sm`}>
-            <div className="flex flex-wrap items-baseline justify-between gap-2">
-              <h4 className="text-base"><Zh serif>{c.hanzi}</Zh> {c.english}{i === 0 && <>{" "}<span className="ml-2 text-xs text-ink-soft">main star</span></>}</h4>
-              <span className={`rounded-full px-2 py-0.5 text-xs ${t.tone}`}>{t.label}</span>
-            </div>
-            <p>{c.meaning}</p>
-            <p className="text-ink-soft">{c.suggestion}</p>
-          </li>
-        );
-      })}
-    </ul>
-  );
 }
 
 function Heading({ id, hanzi, children }: { id: string; hanzi: string; children: ReactNode }) {
@@ -273,16 +251,13 @@ export function AnnualForecastView() {
       <section aria-labelledby="tai-sui">
         <Heading id="tai-sui" hanzi="太岁">Tai Sui and your birth year ({BRANCH_INFO[natal.pillars.year.branch].animal})</Heading>
         {f.taiSui.length === 0 ? <p className="text-sm text-ink-soft">Your birth-year animal has no conflict with Tai Sui this year.</p> : (
-          <ul className="space-y-2 text-sm">
-            {f.taiSui.map((r) => (
-              <li key={r}><span className="st-amber mr-2 rounded-full px-2 py-0.5 text-xs"><Zh>{TAI_SUI_COPY[r].hanzi}</Zh> {TAI_SUI_COPY[r].english}</span><span className="text-ink-soft">{TAI_SUI_COPY[r].meaning}</span></li>
-            ))}
-          </ul>
+          <TaiSuiList relations={f.taiSui} />
         )}
         <h3 className="mb-3 mt-6 flex items-baseline gap-2"><Zh serif className="text-lg">流年神煞</Zh><span className="text-sm text-ink-soft">Stars of the year for the {BRANCH_INFO[natal.pillars.year.branch].animal}</span></h3>
-        <Stars stars={f.stars} />
+        <YearStars stars={f.stars} />
         <p className="mt-3 text-xs text-ink-soft">
-          Everyone born in the year of the {BRANCH_INFO[natal.pillars.year.branch].animal} shares these stars, and they do not change the outlook above. The animal year starts at Li Chun, so January and February birthdays may differ from Lunar New Year lists. Star positions follow classical tables; the advice is this app&rsquo;s own.
+          Everyone born in the year of the {BRANCH_INFO[natal.pillars.year.branch].animal} shares these stars, and they do not change the outlook above. The animal year starts at Li Chun, so January and February birthdays may differ from Lunar New Year lists. Star positions follow classical tables; the advice is this app&rsquo;s own.{" "}
+          <Link href={`/bazi/zodiac/?year=${f.year}`} className="underline underline-offset-2">See all twelve animals</Link>
         </p>
       </section>
 
