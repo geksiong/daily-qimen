@@ -119,6 +119,7 @@ Each state carries a four-character phrase on a `<Seal>` next to the title, with
 ## 3. Unified "Today" Screen Layout Hierarchy
 1. **Header Bar:** Gregorian Date · Solar Pillar Triplet (*Year / Month / Day*) · True Solar Time offset badge · `[Advisor / Practitioner]` Mode Switcher · `[Export AI]` button.
 2. **Conflict Resolution Banner (`TodayBanner.tsx`):** Displays resolved state + interactive `"I have a fixed deadline today"` checkbox toggle.
+   - **Year card (`YearCard.tsx`), below the banner:** the year's main star and its suggestion, beside the first green scrubber window left today for the chosen focus, or "No strong window left today". The card says the two are separate, and defers to the banner when the almanac or BaZi signal is red.
 3. **Tier 1 Card (Personalized Tong Shu):** 12 Day Officer headline, Personal Clash status pill, and *Suitable / Avoid* bullets.
 4. **Tier 2 Card (BaZi Transit Weather):** Visual elemental badge connecting Today's Day Pillar to User's Natal Day Master (`[Today: Wood Rat] -> Nourishes -> [You: Fire]`) + `"Inspect Full Chart"` drawer trigger.
 5. **Tier 3 Card (Live Qimen & Shi Chen Window):**

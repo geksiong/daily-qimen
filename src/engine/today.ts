@@ -2,6 +2,8 @@
  * Assembles the Today hub (UI_UX §3, DOMAIN §5): almanac, hour evaluations, the three signals,
  * the banner resolution and the transit relation. Pure; the caller passes the instant.
  */
+import { baziYearAt, yearPillarOf } from "./annualForecast";
+import { annualStars, type YearCycleStar } from "./annualStars";
 import { transitRelation, type TransitRelation } from "./baziEngine";
 import { baziSignal, resolveBanner, type BaziReason, type Resolution, type Signal } from "./conflictResolver";
 import { evaluateHours, type HourEvaluation } from "./dateFinder";
@@ -41,6 +43,10 @@ export interface TodayModel {
   resolution: Resolution;
   /** Index into `hours` of `resolution.nextGreenShiChen`, if any. */
   nextGreenIndex: number | null;
+  /** First window from now on whose scrubber colour is green (DOMAIN §8), whatever is selected; null if none is left. */
+  bestIndex: number | null;
+  /** The year's main star on the birth-year animal (DOMAIN §3.6). Shown only; not a signal. */
+  yearStar: YearCycleStar;
   transit: { today: Pillar; relation: TransitRelation; tenGod: TenGod };
 }
 
@@ -86,12 +92,15 @@ export function buildToday(input: TodayInput): TodayModel {
     ? hours.findIndex((h, i) => i > selectedIndex && h.qimen.signal === "green")
     : null;
 
+  const best = hours.findIndex((h, i) => i >= currentIndex && h.colour === "green");
   const rel = transitRelation(natal.pillars.day.stem, almanac.dayPillar.stem);
   return {
     date, almanac, hours, currentIndex, selectedIndex, selected, chart,
     signals: { tongShu, bazi: bz.signal, baziReasons: bz.reasons, qimen: selected.qimen.signal },
     resolution,
     nextGreenIndex: nextGreenIndex !== null && nextGreenIndex >= 0 ? nextGreenIndex : null,
+    bestIndex: best >= 0 ? best : null,
+    yearStar: annualStars(natal.pillars.year.branch, yearPillarOf(baziYearAt(epochMs)).branch).cycle,
     transit: { today: almanac.dayPillar, ...rel },
   };
 }

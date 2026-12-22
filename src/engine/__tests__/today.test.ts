@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { liChunOf } from "../annualForecast";
 import { INTENTS } from "../intents";
 import { computeNatal } from "../natal";
 import { DEFAULT_SCHOOL_CONFIG } from "../schoolConfig";
@@ -38,5 +39,24 @@ describe("buildToday", () => {
   it("describes the transit: 丁 day vs 戊 Day Master is a Direct Resource (nourishes)", () => {
     const m = buildToday({ ...base, epochMs: at(29, 14) });
     expect(m.transit).toMatchObject({ relation: "nourishes", tenGod: "zheng_yin" });
+  });
+  it("offers the first green window from now on, whatever the scrubber shows", () => {
+    let found = 0, none = 0;
+    for (const intent of INTENTS) for (const hour of [1, 9, 15, 22]) {
+      const m = buildToday({ ...base, intent, epochMs: at(29, hour) });
+      expect(buildToday({ ...base, intent, epochMs: at(29, hour), selectedIndex: 0 }).bestIndex).toBe(m.bestIndex);
+      const green = m.hours.flatMap((h, i) => (i >= m.currentIndex && h.colour === "green" ? [i] : []));
+      expect(m.bestIndex).toBe(green[0] ?? null);
+      if (m.bestIndex === null) none++; else found++;
+    }
+    expect(found).toBeGreaterThan(0);
+    expect(none).toBeGreaterThan(0);
+  });
+  it("changes the year star at Li Chun, not on 1 January or at Lunar New Year", () => {
+    const ox = computeNatal({ date: "1997-06-15", time: "12:00", zone: "Asia/Shanghai", longitude: null, luckDirectionBasis: "M" }, DEFAULT_SCHOOL_CONFIG);
+    const star = (epochMs: number) => buildToday({ ...base, natal: ox, epochMs }).yearStar;
+    expect(star(Date.UTC(2027, 0, 15))).toBe("long_de"); // still 丙午
+    expect(star(liChunOf(2027) - 1000)).toBe("long_de");
+    expect(star(liChunOf(2027))).toBe("sui_po"); // 丁未; Lunar New Year is 6 February
   });
 });

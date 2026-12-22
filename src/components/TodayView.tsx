@@ -22,6 +22,7 @@ import { CompassRing } from "./qimen/CompassRing";
 import { AdvisorQimenPlate } from "./qimen/AdvisorQimenPlate";
 import { Scrubber } from "./today/Scrubber";
 import { TodayBanner } from "./today/TodayBanner";
+import { YearCard } from "./today/YearCard";
 import { PageHeader } from "./ui/PageHeader";
 import { Term } from "./ui/Term";
 import { Zh } from "./ui/Zh";
@@ -196,6 +197,8 @@ export function TodayView() {
           }}
         />
       </div>
+
+      <YearCard model={model} intent={intent} birthBranch={natal.pillars.year.branch} zone={zone} />
 
       <div className="grid gap-6 lg:grid-cols-2">
         {/* Tier 1: Tong Shu */}
