@@ -4,6 +4,7 @@ import { BRANCH_INFO, PALACE_INFO, type Branch } from "@/engine/glossary";
 import { INTENT_INFO, type Intent } from "@/engine/intents";
 import type { TodayModel } from "@/engine/today";
 import { DIRECTION_NAME, formatRange, shiChenHanzi } from "@/lib/format";
+import { Bilingual } from "../ui/Bilingual";
 import { Zh } from "../ui/Zh";
 
 /**
@@ -20,7 +21,7 @@ export function YearCard({ model, intent, birthBranch, zone }: { model: TodayMod
       <div className="mt-4 grid gap-5 text-sm md:grid-cols-2">
         <div className="space-y-2">
           <p className="flex flex-wrap items-baseline gap-2">
-            <span className="text-base font-medium"><Zh serif>{star.hanzi}</Zh> {star.english}</span>
+            <span className="text-base font-medium"><Bilingual serif hanzi={star.hanzi} english={star.english} /></span>
             <span className={`rounded-full px-2 py-0.5 text-xs ${tone.tone}`}>{tone.label}</span>
           </p>
           <p className="text-xs text-ink-soft">This year&rsquo;s main star for the {BRANCH_INFO[birthBranch].animal}</p>

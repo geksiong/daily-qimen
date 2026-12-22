@@ -3,7 +3,7 @@
  * findDates in a Web Worker (src/workers/dateFinder.worker.ts). VERIFY: V2.6 (weights).
  */
 import { optimalDirection, type DirectionAdvice } from "./direction";
-import { BRANCH_INFO, STEM_INFO, TWELVE_GOD_INFO, type Branch, type Element, type Officer } from "./glossary";
+import { BRANCH_INFO, STEM_INFO, TWELVE_GOD_INFO, type Branch, type Element, type Officer, type PalaceNumber, type QimenDoor } from "./glossary";
 import { INTENT_INFO, type Intent } from "./intents";
 import { clashes } from "./lookupTables";
 import { analyseIntent, castQimen, type QimenIntentAnalysis } from "./qimenEngine";
@@ -46,6 +46,8 @@ export interface HourEvaluation {
   huangDao: boolean;
   clashesNatalDay: boolean;
   qimen: QimenIntentAnalysis;
+  /** Door in the matter palace. */
+  matterDoor: QimenDoor | null;
   direction: DirectionAdvice | null;
   /** Scrubber colour: count of (huang dao, no clash, Qimen green). */
   colour: "green" | "amber" | "red";
@@ -65,7 +67,7 @@ export function evaluateHours(date: CivilDate, intent: Intent, natal: Pick<Natal
     const clashesNatalDay = clashes(hourPillar.branch, natal.dayBranch);
     const score = Number(huangDao) + Number(!clashesNatalDay) + Number(qimen.signal === "green");
     return {
-      window, hourPillar, dayPillar, huangDao, clashesNatalDay, qimen,
+      window, hourPillar, dayPillar, huangDao, clashesNatalDay, qimen, matterDoor: chart.plate.palaces[qimen.matterPalace].door,
       direction: optimalDirection(chart.plate, qimen, a.excludedPalaces),
       colour: score === 3 ? "green" : score === 2 ? "amber" : "red",
     };
@@ -83,7 +85,24 @@ export interface ScoredWindow {
   direction: DirectionAdvice | null;
   qimenSignal: "green" | "red";
   huangDao: boolean;
+  hourPillar: Pillar;
+  /** The hour branch is one of the natal Gui Ren. */
+  guiRen: boolean;
+  matterPalace: PalaceNumber;
+  matterDoor: QimenDoor | null;
+  /** Why the Qimen signal is red (empty when green). */
+  qimenReasons: QimenIntentAnalysis["reasons"];
 }
+
+export type DayRule = "officer_match" | "favourable_or_gui_ren" | "huang_dao" | "hei_dao" | "sui_po";
+export type DaySupport = "favourable_stem" | "favourable_branch" | "gui_ren";
+export const DAY_RULE_POINTS: Record<DayRule, number> = {
+  officer_match: SCORES.officerMatch,
+  favourable_or_gui_ren: SCORES.favourableOrGuiRen,
+  huang_dao: SCORES.huangDaoDay,
+  hei_dao: SCORES.heiDaoDay,
+  sui_po: SCORES.suiPo,
+};
 
 export interface ScoredDay {
   date: CivilDate;
@@ -91,7 +110,10 @@ export interface ScoredDay {
   officer: Officer;
   dayScore: number;
   total: number;
-  reasons: string[];
+  /** Rules that applied; `dayScore` is the sum of their DAY_RULE_POINTS. */
+  reasons: DayRule[];
+  /** Which facts met the favourable_or_gui_ren rule. */
+  support: DaySupport[];
   windows: ScoredWindow[];
 }
 
@@ -130,20 +152,19 @@ export function dayExclusions(a: DayAlmanac, intent: Intent, natal: NatalFacts):
   return out;
 }
 
-export function dayScore(a: DayAlmanac, intent: Intent, natal: NatalFacts): { score: number; reasons: string[] } {
-  let score = 0;
-  const reasons: string[] = [];
-  if (INTENT_INFO[intent].favouredOfficers.includes(a.officer)) { score += SCORES.officerMatch; reasons.push("officer_match"); }
-  const stemEl = STEM_INFO[a.dayPillar.stem].element;
-  const branchEl = BRANCH_INFO[a.dayPillar.branch].element;
-  if (natal.favourable.includes(stemEl) || natal.favourable.includes(branchEl) || natal.guiRen.includes(a.dayPillar.branch)) {
-    score += SCORES.favourableOrGuiRen;
-    reasons.push("favourable_or_gui_ren");
-  }
-  score += a.huangDao ? SCORES.huangDaoDay : SCORES.heiDaoDay;
+export function dayScore(a: DayAlmanac, intent: Intent, natal: NatalFacts): { score: number; reasons: DayRule[]; support: DaySupport[] } {
+  const { stem, branch } = a.dayPillar;
+  const support: DaySupport[] = [];
+  if (natal.favourable.includes(STEM_INFO[stem].element)) support.push("favourable_stem");
+  if (natal.favourable.includes(BRANCH_INFO[branch].element)) support.push("favourable_branch");
+  if (natal.guiRen.includes(branch)) support.push("gui_ren");
+
+  const reasons: DayRule[] = [];
+  if (INTENT_INFO[intent].favouredOfficers.includes(a.officer)) reasons.push("officer_match");
+  if (support.length) reasons.push("favourable_or_gui_ren");
   reasons.push(a.huangDao ? "huang_dao" : "hei_dao");
-  if (a.suiPo) { score += SCORES.suiPo; reasons.push("sui_po"); }
-  return { score, reasons };
+  if (a.suiPo) reasons.push("sui_po");
+  return { score: reasons.reduce((n, r) => n + DAY_RULE_POINTS[r], 0), reasons, support };
 }
 
 const byScoreThenTime = (x: { score: number; startEpochMs: number }, y: { score: number; startEpochMs: number }) =>
@@ -175,12 +196,17 @@ export function findDates(input: FindDatesInput): FindDatesResult {
           direction: h.direction,
           qimenSignal: h.qimen.signal,
           huangDao: h.huangDao,
+          hourPillar: h.hourPillar,
+          guiRen: natal.guiRen.includes(h.hourPillar.branch),
+          matterPalace: h.qimen.matterPalace,
+          matterDoor: h.matterDoor,
+          qimenReasons: h.qimen.reasons,
         }))
         .sort(byScoreThenTime);
       if (windows.length) {
         scored.push({
           date, dayPillar: a.dayPillar, officer: a.officer, dayScore: ds.score,
-          total: ds.score + windows[0]!.score, reasons: ds.reasons, windows: windows.slice(0, 3),
+          total: ds.score + windows[0]!.score, reasons: ds.reasons, support: ds.support, windows: windows.slice(0, 3),
         });
       }
     }

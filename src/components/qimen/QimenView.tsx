@@ -16,7 +16,9 @@ import { usePreferences } from "../PreferencesProvider";
 import { ChartSettings } from "../settings/ChartSettings";
 import { Button, Field, inputClass } from "../ui/form";
 import { PageHeader } from "../ui/PageHeader";
+import { Technical } from "../ui/Technical";
 import { Term } from "../ui/Term";
+import { Bilingual } from "../ui/Bilingual";
 import { Zh } from "../ui/Zh";
 import { CopyForAI } from "../CopyForAI";
 import { AdvisorQimenPlate } from "./AdvisorQimenPlate";
@@ -106,6 +108,33 @@ export function QimenView() {
   const r = result;
   const ju = r?.chart.ju;
   const birthPosition = useBirth && r ? dayStemPalace(r.chart.plate, r.chart.pillars.day.index) : null;
+  // Advisor reads the answer before the plate; Practitioner reads the plate first.
+  const verdict = !useBirth && r?.analysis ? (
+    <div className="space-y-6 text-sm">
+      <div className={`rounded-[var(--radius-card)] p-4 ${r.analysis.signal === "green" ? "st-green" : "st-red"}`}>
+        <p className="font-medium">{r.analysis.signal === "green" ? "Favourable" : "Unfavourable"} for {INTENT_INFO[intent].label.toLowerCase()}</p>
+        <p className="mt-1 opacity-90">
+          {r.analysis.signal === "green"
+            ? "An auspicious door sits in your matter palace with no void, oppression or punishment."
+            : `Because: ${r.analysis.reasons.map((x) => x === "not_san_ji_men" ? "the door is not one of the three lucky doors" : x === "no_door" ? "there is no door" : FORMATION_LABEL[x].english.toLowerCase()).join(", ")}.`}
+        </p>
+      </div>
+
+      <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2">
+        <dt className="text-ink-soft">Matter <Zh>用神</Zh></dt>
+        <dd>
+          {PALACE_INFO[r.analysis.matterPalace].direction} · <Zh>{PALACE_INFO[r.analysis.matterPalace].hanzi}</Zh>{r.analysis.matterPalace}
+          {r.chart.plate.palaces[r.analysis.matterPalace].door && <> · <Term id={r.chart.plate.palaces[r.analysis.matterPalace].door!} /></>}
+        </dd>
+        <dt className="text-ink-soft">You <Zh>日干</Zh></dt>
+        <dd>{PALACE_INFO[r.analysis.selfPalace].direction} · <Zh>{PALACE_INFO[r.analysis.selfPalace].hanzi}</Zh>{r.analysis.selfPalace} · day stem <Zh>{STEM_INFO[r.chart.pillars.day.stem].hanzi}</Zh></dd>
+        <dt className="text-ink-soft">Host / guest <Zh>主客</Zh></dt>
+        <dd>{ZHU_KE[r.analysis.zhuKe]}</dd>
+        <dt className="text-ink-soft">Direction <Zh>方位</Zh></dt>
+        <dd>{r.direction ? <>Face {DIRECTION_NAME[PALACE_INFO[r.direction.facing].direction]} <Zh>{PALACE_INFO[r.direction.facing].directionHanzi}</Zh></> : "None favourable"}</dd>
+      </dl>
+    </div>
+  ) : null;
   return (
     <div className="mx-auto max-w-5xl">
       <PageHeader hanzi="奇门" english="Qimen Dunjia" subtitle={<>
@@ -145,6 +174,7 @@ export function QimenView() {
 
       {r && ju && (
         <div className="mt-8 space-y-8">
+          {mode === "advisor" && verdict}
           <div className="space-y-3">
             {mode === "practitioner"
               ? <QimenMingPan chart={r.chart} source={useBirth ? "birth" : "moment"} title={useBirth ? "奇门命盘 · Birth chart" : "奇门时盘 · Moment chart"} currentEpochMs={currentEpochMs} />
@@ -164,29 +194,9 @@ export function QimenView() {
           {birthPosition && <BirthChartAnalysis chart={r.chart} position={birthPosition} />}
 
           {!useBirth && r.analysis && <div className="space-y-6 text-sm">
-            <div className={`rounded-[var(--radius-card)] p-4 ${r.analysis.signal === "green" ? "st-green" : "st-red"}`}>
-              <p className="font-medium">{r.analysis.signal === "green" ? "Favourable" : "Unfavourable"} for {INTENT_INFO[intent].label.toLowerCase()}</p>
-              <p className="mt-1 opacity-90">
-                {r.analysis.signal === "green"
-                  ? "An auspicious door sits in your matter palace with no void, oppression or punishment."
-                  : `Because: ${r.analysis.reasons.map((x) => x === "not_san_ji_men" ? "the door is not one of the three lucky doors" : x === "no_door" ? "there is no door" : FORMATION_LABEL[x].english.toLowerCase()).join(", ")}.`}
-              </p>
-            </div>
+            {mode === "practitioner" && verdict}
 
-            <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2">
-              <dt className="text-ink-soft">Matter <Zh>用神</Zh></dt>
-              <dd>
-                {PALACE_INFO[r.analysis.matterPalace].direction} · <Zh>{PALACE_INFO[r.analysis.matterPalace].hanzi}</Zh>{r.analysis.matterPalace}
-                {r.chart.plate.palaces[r.analysis.matterPalace].door && <> · <Term id={r.chart.plate.palaces[r.analysis.matterPalace].door!} /></>}
-              </dd>
-              <dt className="text-ink-soft">You <Zh>日干</Zh></dt>
-              <dd>{PALACE_INFO[r.analysis.selfPalace].direction} · <Zh>{PALACE_INFO[r.analysis.selfPalace].hanzi}</Zh>{r.analysis.selfPalace} · day stem <Zh>{STEM_INFO[r.chart.pillars.day.stem].hanzi}</Zh></dd>
-              <dt className="text-ink-soft">Host / guest <Zh>主客</Zh></dt>
-              <dd>{ZHU_KE[r.analysis.zhuKe]}</dd>
-              <dt className="text-ink-soft">Direction <Zh>方位</Zh></dt>
-              <dd>{r.direction ? <>Face {DIRECTION_NAME[PALACE_INFO[r.direction.facing].direction]} <Zh>{PALACE_INFO[r.direction.facing].directionHanzi}</Zh></> : "None favourable"}</dd>
-            </dl>
-
+            <Technical summary="How this chart was cast">
             <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 border-t border-hairline pt-4 text-xs text-ink-soft">
               <dt>Pillars</dt><dd><Zh className="text-ink">{[r.chart.pillars.year, r.chart.pillars.month, r.chart.pillars.day, r.chart.pillars.hour].map((p) => p.hanzi).join(" ")}</Zh></dd>
               <dt>Ju</dt>
@@ -203,9 +213,10 @@ export function QimenView() {
                 {" "}<Zh className="text-ink">值使{QIMEN_DOOR_INFO[r.chart.plate.zhiShiDoor].hanzi}</Zh> → {r.chart.plate.zhiShiPalace}
               </dd>
               <dt>Formations</dt>
-              <dd>{r.analysis.formations.length ? r.analysis.formations.map((f) => <span key={f} className="mr-2"><Zh>{FORMATION_LABEL[f].hanzi}</Zh> {FORMATION_LABEL[f].english}</span>) : "None in the matter palace"}</dd>
+              <dd>{r.analysis.formations.length ? r.analysis.formations.map((f) => <span key={f} className="mr-2"><Bilingual hanzi={FORMATION_LABEL[f].hanzi} english={FORMATION_LABEL[f].english} /></span>) : "None in the matter palace"}</dd>
               <dt>TST</dt><dd>{activeProfile.schoolConfig.use_true_solar_time && chartLongitude !== null ? `on · ${formatOffsetBadge(r.chart.tstOffsetMinutes)}` : "off"}</dd>
             </dl>
+            </Technical>
 
             <div className="space-y-3 border-t border-hairline pt-4">
               <div className="flex flex-wrap items-end gap-3">

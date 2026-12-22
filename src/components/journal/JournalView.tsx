@@ -14,6 +14,7 @@ import { useData } from "../DataProvider";
 import { Seal } from "../ui/Seal";
 import { Button, inputClass } from "../ui/form";
 import { PageHeader } from "../ui/PageHeader";
+import { Bilingual } from "../ui/Bilingual";
 import { Zh } from "../ui/Zh";
 
 const OUTCOMES: { value: Outcome; hanzi: string; english: string }[] = [
@@ -96,7 +97,7 @@ function EntryCard({ e }: { e: JournalEntry }) {
               <button key={o.value} type="button" aria-pressed={e.outcome === o.value}
                 onClick={() => void write((db) => setOutcome(db, e.id, e.outcome === o.value ? null : o.value, outcomeNotes || null))}
                 className={`rounded-[var(--radius-card)] border px-3 py-1 text-sm ${e.outcome === o.value ? "border-ink bg-ink text-paper" : "border-hairline text-ink-soft hover:text-ink"}`}>
-                <Zh>{o.hanzi}</Zh> {o.english}
+                <Bilingual hanzi={o.hanzi} english={o.english} />
               </button>
             ))}
           </div>

@@ -1,6 +1,6 @@
 /** Shi Chen windows, natal helper, scrubber and date finder. Structural + spec-conformance checks. */
 import { describe, expect, it } from "vitest";
-import { findDates, evaluateHours, dayExclusions, type NatalFacts } from "../dateFinder";
+import { DAY_RULE_POINTS, findDates, evaluateHours, dayExclusions, type NatalFacts } from "../dateFinder";
 import { computeNatal, parseBirth } from "../natal";
 import { DEFAULT_SCHOOL_CONFIG, type SchoolConfig } from "../schoolConfig";
 import { shiChenWindows } from "../shiChen";
@@ -85,6 +85,17 @@ describe("findDates", () => {
     for (const d of result.top) {
       expect(d.windows.length).toBeLessThanOrEqual(3);
       for (const w of d.windows) expect(w.branch).not.toBe("zi");
+    }
+  });
+  it("explains each score: rule points add up, and a red Qimen signal always has a reason", () => {
+    for (const d of result.top) {
+      expect(d.reasons.reduce((n, r) => n + DAY_RULE_POINTS[r], 0)).toBe(d.dayScore);
+      expect(d.dayScore + d.windows[0]!.score).toBe(d.total);
+      expect(d.support.length > 0).toBe(d.reasons.includes("favourable_or_gui_ren"));
+      for (const w of d.windows) {
+        expect(w.qimenReasons.length === 0).toBe(w.qimenSignal === "green");
+        expect((w.huangDao && w.qimenSignal === "green" ? 20 : 0) + (w.guiRen ? 10 : 0)).toBe(w.score);
+      }
     }
   });
   it("release-class intents keep 破 and clash days", () => {

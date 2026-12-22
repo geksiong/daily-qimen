@@ -14,6 +14,7 @@ import { formatOffsetBadge } from "@/engine/solarTime";
 import { buildToday } from "@/engine/today";
 import { dayTaboos } from "@/engine/tymeAdapter";
 import { DIRECTION_NAME, formatRange, shiChenHanzi, tok } from "@/lib/format";
+import { bannerTokens } from "@/lib/bannerTokens";
 import { PALACE_INFO } from "@/engine/glossary";
 import { useData } from "./DataProvider";
 import { PillarCard } from "./PillarCard";
@@ -21,6 +22,7 @@ import { usePreferences } from "./PreferencesProvider";
 import { CompassRing } from "./qimen/CompassRing";
 import { AdvisorQimenPlate } from "./qimen/AdvisorQimenPlate";
 import { Scrubber } from "./today/Scrubber";
+import { SectorsToAvoid } from "./today/SectorsToAvoid";
 import { TodayBanner } from "./today/TodayBanner";
 import { YearCard } from "./today/YearCard";
 import { PageHeader } from "./ui/PageHeader";
@@ -105,17 +107,7 @@ export function TodayView() {
   const plate = model.chart.plate;
   const matter = sel.qimen.matterPalace;
   const matterCell = plate.palaces[matter];
-  const nextHour = model.nextGreenIndex !== null ? model.hours[model.nextGreenIndex]! : null;
-  const tokens = {
-    officer: tok.officer(model.almanac.officer),
-    door: tok.door(matterCell.door),
-    deity: tok.deity(matterCell.deity),
-    palace: tok.palace(matter),
-    shiChen: `${shiChenHanzi(sel.window.branch, sel.window.part)} ${formatRange(sel.window.startEpochMs, sel.window.endEpochMs, zone)}`,
-    dayBranch: tok.branch(model.almanac.dayPillar.branch),
-    formation: tok.formation(sel.qimen.formation),
-    nextWindow: nextHour ? `${shiChenHanzi(nextHour.window.branch, nextHour.window.part)} (${formatRange(nextHour.window.startEpochMs, nextHour.window.endEpochMs, zone)})` : "tomorrow",
-  };
+  const tokens = bannerTokens(model, natal, intent, activeProfile.schoolConfig, zone);
 
   const officer = OFFICER_INFO[model.almanac.officer];
   const god = TWELVE_GOD_INFO[model.almanac.twelveGod];
@@ -296,6 +288,7 @@ export function TodayView() {
           )}
         </div>
         <p className="mt-4 text-xs text-ink-soft">The compass shows real-world bearings with north at the top. The Qimen plate follows the traditional Luo Shu layout with south at the top. Both show the same palace directions.</p>
+        {mode === "practitioner" && <SectorsToAvoid almanac={model.almanac} basis={activeProfile.schoolConfig.five_yellow_basis} />}
       </section>
 
       <Scrubber hours={model.hours} zone={zone} currentIndex={model.currentIndex} selectedIndex={model.selectedIndex} onSelect={setSelected} />

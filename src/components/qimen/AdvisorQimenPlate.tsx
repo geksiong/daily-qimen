@@ -1,15 +1,21 @@
+"use client";
+
 import { PALACE_INFO, QIMEN_DEITY_INFO, QIMEN_DOOR_INFO, QIMEN_STAR_INFO, STEM_INFO, type PalaceNumber } from "@/engine/glossary";
 import type { QimenPlate } from "@/engine/qimenEngine";
+import { usePreferences } from "../PreferencesProvider";
+import { Bilingual } from "../ui/Bilingual";
 import { Zh } from "../ui/Zh";
 
 const LAYOUT: PalaceNumber[] = [4, 9, 2, 3, 5, 7, 8, 1, 6];
 
-/** English-first chart core shared by Advisor, Today, and Learn. */
+/** Simple nine-palace plate for Advisor, Today and Learn. English first in Advisor mode, hanzi first in Practitioner mode. */
 export function AdvisorQimenPlate({ plate, selfPalace, matterPalace }: {
   plate: QimenPlate;
   selfPalace?: PalaceNumber;
   matterPalace?: PalaceNumber;
 }) {
+  const { mode } = usePreferences();
+  const hanziFirst = mode === "practitioner";
   return (
     <div role="grid" aria-label="Qimen plate, south at the top" className="grid grid-cols-3 overflow-hidden rounded-[var(--radius-card)] border border-hairline bg-paper-raised">
       {LAYOUT.map((p) => {
@@ -32,16 +38,21 @@ export function AdvisorQimenPlate({ plate, selfPalace, matterPalace }: {
               <span>{p}</span>
             </div>
             <div className="mt-2 flex items-center justify-between gap-1 text-sm font-semibold leading-tight text-ink sm:text-base">
-              <span>{door?.english ?? "No door"}</span>
-              <Zh serif className="text-xl font-semibold sm:text-2xl">{door?.hanzi.slice(0, 1) ?? "—"}</Zh>
+              {hanziFirst ? <>
+                <Zh serif className="text-xl font-semibold sm:text-2xl">{door?.hanzi ?? "—"}</Zh>
+                <span className="text-right text-[.65rem] font-normal text-ink-soft sm:text-xs">{door?.english ?? "No door"}</span>
+              </> : <>
+                <span>{door?.english ?? "No door"}</span>
+                <Zh serif className="text-xl font-semibold sm:text-2xl">{door?.hanzi.slice(0, 1) ?? "—"}</Zh>
+              </>}
             </div>
             <div className="mt-2 space-y-1 text-[.65rem] leading-snug text-ink-soft sm:text-xs">
-              {deity && <div>Deity · {deity.english} <Zh className="text-ink">{deity.hanzi}</Zh></div>}
-              {stars.length > 0 && <div>Star · {stars.map((s) => s.english).join(" · ")} <Zh className="text-ink">{stars.map((s) => s.hanzi).join("·")}</Zh></div>}
+              {deity && <div>{!hanziFirst && "Deity · "}<Bilingual hanzi={deity.hanzi} english={deity.english} /></div>}
+              {stars.length > 0 && <div>{!hanziFirst && "Star · "}<Bilingual hanzi={stars.map((s) => s.hanzi).join("·")} english={stars.map((s) => s.english).join(" · ")} /></div>}
             </div>
             <div className="mt-2 flex flex-wrap justify-between gap-x-2 border-t border-hairline pt-1 text-[.65rem] text-ink-soft sm:text-xs">
-              <span>Heaven <Zh className="font-semibold text-ink">{heaven || "—"}</Zh></span>
-              <span>Earth <Zh className="font-semibold text-ink">{earth}</Zh></span>
+              <span>{hanziFirst ? <Zh>天</Zh> : "Heaven"} <Zh className="font-semibold text-ink">{heaven || "—"}</Zh></span>
+              <span>{hanziFirst ? <Zh>地</Zh> : "Earth"} <Zh className="font-semibold text-ink">{earth}</Zh></span>
             </div>
             {(cell.kongWang || cell.yiMa || isMatter || isSelf) && <div className="mt-1 flex flex-wrap gap-x-2 text-[.6rem] font-medium text-ink-soft sm:text-[.7rem]">
               {isMatter && <span className="text-[var(--ok-fg)]">Matter</span>}

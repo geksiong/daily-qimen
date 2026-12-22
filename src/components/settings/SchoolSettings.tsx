@@ -7,6 +7,7 @@ import { DEFAULT_SCHOOL_CONFIG, configChip, parseSchoolConfig, type SchoolConfig
 import { useData } from "../DataProvider";
 import { usePreferences } from "../PreferencesProvider";
 import { Button } from "../ui/form";
+import { Bilingual } from "../ui/Bilingual";
 import { Zh } from "../ui/Zh";
 
 function Tag({ status }: { status?: OptionLabel["status"] }) {
@@ -14,7 +15,7 @@ function Tag({ status }: { status?: OptionLabel["status"] }) {
   return <span className="ml-1.5 rounded-sm border border-current px-1 text-[0.6rem] uppercase tracking-wide opacity-70">{status}</span>;
 }
 
-/** Per-profile school settings (UI_UX §3b). Advisor mode shows a summary with a reveal. */
+/** Per-profile school settings (UI_UX §3b). Advisor mode shows a summary first and opens the same form on request. */
 export function SchoolSettings({ profile, settingKeys, onSettingsChange }: { profile: Profile; settingKeys?: readonly string[]; onSettingsChange?: () => void }) {
   const { write, profiles } = useData();
   const { mode } = usePreferences();
@@ -24,16 +25,7 @@ export function SchoolSettings({ profile, settingKeys, onSettingsChange }: { pro
     return write((db) => updateProfile(db, profile.id, { schoolConfig: parseSchoolConfig({ ...cfg, ...next }) }));
   };
 
-  if (mode === "advisor" && !settingKeys) {
-    return (
-      <p className="rounded-[var(--radius-card)] border border-hairline bg-paper-raised p-5 text-sm text-ink-soft">
-        Using {JSON.stringify(cfg) === JSON.stringify(DEFAULT_SCHOOL_CONFIG) ? "standard" : "custom"} settings (<Zh>{configChip(cfg)}</Zh>).
-        Switch to Practitioner mode in the header to change them.
-      </p>
-    );
-  }
-
-  return (
+  const form = (
     <div className="space-y-8">
       <div className="flex flex-wrap items-center gap-3 text-sm">
         <span className="text-ink-soft">Settings for <strong className="text-ink">{profile.name}</strong> · <Zh>{configChip(cfg)}</Zh></span>
@@ -80,6 +72,20 @@ export function SchoolSettings({ profile, settingKeys, onSettingsChange }: { pro
       ))}
     </div>
   );
+
+  if (mode === "practitioner" || settingKeys) return form;
+  return (
+    <div className="space-y-4 rounded-[var(--radius-card)] border border-hairline bg-paper-raised p-5 text-sm text-ink-soft">
+      <p>
+        Using {JSON.stringify(cfg) === JSON.stringify(DEFAULT_SCHOOL_CONFIG) ? "standard" : "custom"} settings (<Zh>{configChip(cfg)}</Zh>).
+        These choose between traditional methods and can change your results. If you are not sure, leave them as they are.
+      </p>
+      <details>
+        <summary className="cursor-pointer hover:text-ink">Change school settings</summary>
+        <div className="mt-5 text-ink">{form}</div>
+      </details>
+    </div>
+  );
 }
 
 function ManualElements({ value, onChange }: { value: Element[]; onChange(v: Element[]): void }) {
@@ -94,7 +100,7 @@ function ManualElements({ value, onChange }: { value: Element[]; onChange(v: Ele
               onClick={() => onChange(i >= 0 ? value.filter((x) => x !== e) : [...value, e])}
               className={`el-${e} rounded-[var(--radius-card)] border px-3 py-1 text-sm ${i >= 0 ? "border-current" : "border-hairline opacity-60"}`}
               style={i >= 0 ? { background: "var(--el-bg)" } : undefined}>
-              <Zh>{ELEMENT_INFO[e].hanzi}</Zh> {ELEMENT_INFO[e].english}{i >= 0 ? ` · ${i + 1}` : ""}
+              <Bilingual hanzi={ELEMENT_INFO[e].hanzi} english={ELEMENT_INFO[e].english} />{i >= 0 ? ` · ${i + 1}` : ""}
             </button>
           );
         })}

@@ -15,6 +15,8 @@ import type { Pillar } from "@/engine/tymeAdapter";
 import { CopyForAI } from "../CopyForAI";
 import { useData } from "../DataProvider";
 import { PageHeader } from "../ui/PageHeader";
+import { Technical } from "../ui/Technical";
+import { Bilingual } from "../ui/Bilingual";
 import { Zh } from "../ui/Zh";
 import { BaziTabs } from "./BaziTabs";
 import { TaiSuiList, YearStars } from "./YearStars";
@@ -30,7 +32,7 @@ const refName = (key: string) => {
 
 function OutlookChip({ outlook }: { outlook: Outlook }) {
   const o = OUTLOOK_COPY[outlook];
-  return <span className={`whitespace-nowrap rounded-full px-3 py-1 text-xs ${o.tone}`}><Zh>{o.hanzi}</Zh> {o.english}</span>;
+  return <span className={`whitespace-nowrap rounded-full px-3 py-1 text-xs ${o.tone}`}><Bilingual hanzi={o.hanzi} english={o.english} /></span>;
 }
 
 function PillarGlyph({ pillar, size }: { pillar: Pillar; size: string }) {
@@ -113,7 +115,7 @@ function InteractionRow({ it, self }: { it: Interaction; self: string }) {
     <li className="space-y-0.5">
       <p className="flex flex-wrap items-baseline gap-2">
         <span className={`rounded-full px-2 py-0.5 text-xs ${POSITIVE_INTERACTIONS.has(it.type) ? "st-green" : "st-red"}`}>
-          <Zh>{t.hanzi}</Zh> {t.english}{it.partial ? " (partial)" : ""}{it.element ? ` → ${ELEMENT_INFO[it.element].english}` : ""}
+          <Bilingual hanzi={t.hanzi} english={t.english} />{it.partial ? " (partial)" : ""}{it.element ? ` → ${ELEMENT_INFO[it.element].english}` : ""}
         </span>
         <span>with {others.map(refName).join(" + ")}</span>
       </p>
@@ -127,7 +129,7 @@ function Specials({ reading }: { reading: TransitReading }) {
     const c = SPECIAL_COPY[s.type];
     return (
       <li key={i}>
-        <span className="st-amber mr-2 rounded-full px-2 py-0.5 text-xs"><Zh>{c.hanzi}</Zh> {c.english}</span>
+        <span className="st-amber mr-2 rounded-full px-2 py-0.5 text-xs"><Bilingual hanzi={c.hanzi} english={c.english} /></span>
         {"slot" in s && <span>{SLOT_LABEL[s.slot][1]} pillar. </span>}
         <span className="text-ink-soft">{c.meaning}</span>
       </li>
@@ -208,11 +210,13 @@ export function AnnualForecastView() {
           <div className="space-y-3">
             <p><OutlookChip outlook={f.outlook} />{f.lean && <span className="ml-2 text-sm text-ink-soft">leaning {f.lean}</span>}</p>
             <p>{OUTLOOK_COPY[f.outlook].summary}</p>
+            {y.specialStructurePossible && <p className="text-xs text-ink-soft">Your chart may have a special structure, in which case favourable and unfavourable could be reversed.</p>}
+            <Technical summary="Why this outlook?">
             <Reasons reading={f} unit="year" />
-            <p className="text-xs text-ink-soft">
+            <p className="mt-3 text-xs text-ink-soft">
               Based on your favourable elements ({y.favourable.map((e) => ELEMENT_INFO[e].english).join(", ")}), found with the {y.method.replace("_", " ")} method. The principles are classical; how they are ranked here is this app&rsquo;s simplification.
-              {y.specialStructurePossible && " Your chart may have a special structure, in which case favourable and unfavourable could be reversed."}
             </p>
+            </Technical>
           </div>
         </div>
       </section>
@@ -223,7 +227,7 @@ export function AnnualForecastView() {
           {themes.map(({ label, god, good }) => (
             <div key={label} className={`${CARD} space-y-2 p-5 text-sm`}>
               <p className="text-xs text-ink-soft">{label}</p>
-              <h3 className="text-base"><Zh serif>{TEN_GOD_INFO[god].hanzi}</Zh> {TEN_GOD_INFO[god].english}</h3>
+              <h3 className="text-base"><Bilingual serif hanzi={TEN_GOD_INFO[god].hanzi} english={TEN_GOD_INFO[god].english} /></h3>
               <p>{TEN_GOD_THEME[god].theme}</p>
               <p className="text-ink-soft">{good ? TEN_GOD_THEME[god].help : TEN_GOD_THEME[god].watch}</p>
             </div>
@@ -254,7 +258,7 @@ export function AnnualForecastView() {
           <TaiSuiList relations={f.taiSui} />
         )}
         <h3 className="mb-3 mt-6 flex items-baseline gap-2"><Zh serif className="text-lg">流年神煞</Zh><span className="text-sm text-ink-soft">Stars of the year for the {BRANCH_INFO[natal.pillars.year.branch].animal}</span></h3>
-        <YearStars stars={f.stars} />
+        <YearStars stars={f.stars} year={f.pillar.branch} />
         <p className="mt-3 text-xs text-ink-soft">
           Everyone born in the year of the {BRANCH_INFO[natal.pillars.year.branch].animal} shares these stars, and they do not change the outlook above. The animal year starts at Li Chun, so January and February birthdays may differ from Lunar New Year lists. Star positions follow classical tables; the advice is this app&rsquo;s own.{" "}
           <Link href={`/bazi/zodiac/?year=${f.year}`} className="underline underline-offset-2">See all twelve animals</Link>
@@ -263,11 +267,16 @@ export function AnnualForecastView() {
 
       <section aria-labelledby="interactions">
         <Heading id="interactions" hanzi="岁运">The year against your chart</Heading>
-        <ul className="space-y-4 text-sm">
-          <Specials reading={f} />
-          {f.interactions.map((it, i) => <InteractionRow key={i} it={it} self="transit.year" />)}
-          {f.interactions.length + f.special.length === 0 && <li className="text-ink-soft">The year forms no combinations or clashes with your chart.</li>}
-        </ul>
+        {f.interactions.length + f.special.length === 0
+          ? <p className="text-sm text-ink-soft">The year forms no combinations or clashes with your chart.</p>
+          : (
+            <Technical summary={`Show ${f.interactions.length + f.special.length} ${f.interactions.length + f.special.length === 1 ? "contact" : "contacts"} between the year and your chart`}>
+              <ul className="space-y-4 text-sm">
+                <Specials reading={f} />
+                {f.interactions.map((it, i) => <InteractionRow key={i} it={it} self="transit.year" />)}
+              </ul>
+            </Technical>
+          )}
         {!natal.timeKnown && <p className="mt-3 text-xs text-ink-soft">The birth time is unknown, so the hour pillar is left out.</p>}
       </section>
 
@@ -290,14 +299,19 @@ export function AnnualForecastView() {
             <span className="text-base"><Zh serif>{month.pillar.hanzi}</Zh> {pillarEnglish(month.pillar)}</span>
             <span className="text-xs text-ink-soft">{date(month.startEpochMs, true)} – {date(month.endEpochMs, true)}</span>
           </h3>
-          <p><Zh>{TEN_GOD_INFO[month.stemTenGod].hanzi}</Zh> {TEN_GOD_INFO[month.stemTenGod].english}: {TEN_GOD_THEME[month.stemTenGod].theme}</p>
-          <Reasons reading={month} unit="month" />
-          {month.interactions.length + month.special.length > 0 && (
-            <ul className="space-y-3 border-t border-hairline pt-4">
-              <Specials reading={month} />
-              {month.interactions.map((it, i) => <InteractionRow key={i} it={it} self="transit.month" />)}
-            </ul>
-          )}
+          <p><Bilingual hanzi={TEN_GOD_INFO[month.stemTenGod].hanzi} english={TEN_GOD_INFO[month.stemTenGod].english} />: {TEN_GOD_THEME[month.stemTenGod].theme}</p>
+          <p>{OUTLOOK_COPY[month.outlook].english}{month.lean ? `, leaning ${month.lean}` : ""}.</p>
+          <Technical summary="Why this month?">
+            <div className="space-y-4">
+              <Reasons reading={month} unit="month" />
+              {month.interactions.length + month.special.length > 0 && (
+                <ul className="space-y-3 border-t border-hairline pt-4">
+                  <Specials reading={month} />
+                  {month.interactions.map((it, i) => <InteractionRow key={i} it={it} self="transit.month" />)}
+                </ul>
+              )}
+            </div>
+          </Technical>
         </div>
       </section>
 

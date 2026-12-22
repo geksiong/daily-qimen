@@ -3,8 +3,8 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { createEntry, getSetting } from "@/db/repo";
-import { findDates, type FindDatesInput, type FindDatesResult, type ScoredDay } from "@/engine/dateFinder";
-import { OFFICER_INFO, PALACE_INFO } from "@/engine/glossary";
+import { findDates, type DayRule, type FindDatesInput, type FindDatesResult, type ScoredDay } from "@/engine/dateFinder";
+import { PALACE_INFO } from "@/engine/glossary";
 import { INTENTS, INTENT_INFO, type Intent } from "@/engine/intents";
 import { computeNatal } from "@/engine/natal";
 import { instantToWall } from "@/engine/solarTime";
@@ -13,16 +13,21 @@ import { DIRECTION_NAME, formatRange, shiChenHanzi } from "@/lib/format";
 import type { DateFinderMessage, DateFinderRequest } from "@/workers/dateFinder.worker";
 import { CopyForAI } from "../CopyForAI";
 import { useData } from "../DataProvider";
+import { usePreferences } from "../PreferencesProvider";
 import { Button, Field, Segmented, inputClass } from "../ui/form";
 import { PageHeader } from "../ui/PageHeader";
+import { Technical } from "../ui/Technical";
+import { Term } from "../ui/Term";
 import { Zh } from "../ui/Zh";
+import { DateWorking } from "./DateWorking";
 
-const REASON: Record<string, string> = {
-  officer_match: "officer suits this intent",
-  favourable_or_gui_ren: "favourable element or Nobleman",
-  huang_dao: "Yellow Path day",
-  hei_dao: "Black Path day",
-  sui_po: "Year Breaker",
+/** Plain-English reasons; the rules and points are in DateWorking. */
+const REASON: Record<DayRule, string> = {
+  officer_match: "suits this kind of task",
+  favourable_or_gui_ren: "supports your chart",
+  huang_dao: "a lucky day in the almanac",
+  hei_dao: "a less lucky day in the almanac",
+  sui_po: "opposes the year, so keep plans modest",
 };
 const EXCLUSION: Record<string, string> = { clash_natal: "clashes your chart", po_day: "Destruction day", si_jue: "Four Extinctions", si_li: "Four Separations" };
 
@@ -64,6 +69,8 @@ function runFinder(input: Omit<FindDatesInput, "onProgress">, onProgress: (d: nu
 
 export function DateFinderView() {
   const { status, activeProfile, location, client, write } = useData();
+  const { mode } = usePreferences();
+  const practitioner = mode === "practitioner";
   const [intent, setIntent] = useState<Intent>("career");
   const [days, setDays] = useState<"30" | "60" | "90">("30");
   const [progress, setProgress] = useState<[number, number] | null>(null);
@@ -149,23 +156,26 @@ export function DateFinderView() {
                     <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
                       <span className="text-xs tabular-nums text-ink-faint">#{rank + 1}</span>
                       <span className="whitespace-nowrap text-lg font-medium">{fmtDate(d.date)}</span>
-                      <Zh serif className="text-lg">{d.dayPillar.hanzi}</Zh>
-                      <span className="whitespace-nowrap text-sm"><Zh>{OFFICER_INFO[d.officer].hanzi}</Zh> {OFFICER_INFO[d.officer].english}</span>
+                      {practitioner && <Zh serif className="text-lg">{d.dayPillar.hanzi}</Zh>}
+                      <Term id={d.officer} className="whitespace-nowrap text-sm" />
                     </div>
-                    <span className="mt-1 shrink-0 rounded-full border border-hairline px-2 py-0.5 text-xs tabular-nums">score {d.total}</span>
+                    {practitioner && <span className="mt-1 shrink-0 rounded-full border border-hairline px-2 py-0.5 text-xs tabular-nums">score {d.total}</span>}
                   </div>
-                  <p className="mt-1 text-xs text-ink-soft">{d.reasons.map((r) => REASON[r] ?? r).join(" · ")}</p>
+                  {!practitioner && <p className="mt-1 text-sm text-ink-soft first-letter:uppercase">{d.reasons.map((r) => REASON[r]).join(" · ")}</p>}
                   <ul className="mt-3 grid gap-2 sm:grid-cols-3">
                     {d.windows.map((w) => (
                       <li key={w.startEpochMs} className={`rounded-[var(--radius-card)] px-3 py-2 text-xs ${w.score >= 20 ? "st-green" : "bg-paper"}`}>
                         <Zh className="font-medium">{shiChenHanzi(w.branch, w.part)}</Zh> <span className="tabular-nums">{formatRange(w.startEpochMs, w.endEpochMs, zone)}</span>
                         <span className="block opacity-80">
-                          {w.huangDao ? "Yellow Path" : "Black Path"} · Qimen {w.qimenSignal === "green" ? "good" : "weak"}
+                          {practitioner
+                            ? `${w.huangDao ? "Yellow Path" : "Black Path"} · Qimen ${w.qimenSignal === "green" ? "good" : "weak"}`
+                            : w.score >= 20 ? "Strong time" : "Usable, not a strong time"}
                           {w.direction ? ` · face ${DIRECTION_NAME[PALACE_INFO[w.direction.facing].direction]}` : ""}
                         </span>
                       </li>
                     ))}
                   </ul>
+                  <div className="mt-4"><Technical summary="Why this day?"><DateWorking day={d} zone={zone} /></Technical></div>
                   <button type="button" className="mt-3 text-sm text-ink-soft underline-offset-2 hover:text-ink hover:underline disabled:no-underline disabled:opacity-50"
                     disabled={saved.has(key)} onClick={() => void save(d)}>
                     {saved.has(key) ? "Saved to journal" : "Save to journal"}

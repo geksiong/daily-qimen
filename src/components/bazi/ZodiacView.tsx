@@ -91,7 +91,7 @@ export function ZodiacView() {
               <p className="mt-1 text-xs tabular-nums text-ink-soft">Born {birthYears(b, thisYear).join(", ")}</p>
             </div>
             {relations.length > 0 && <TaiSuiList relations={relations} />}
-            <YearStars stars={annualStars(b, pillar.branch)} heading="h3" />
+            <YearStars stars={annualStars(b, pillar.branch)} year={pillar.branch} heading="h3" />
           </section>
         );
       })}

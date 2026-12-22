@@ -1,6 +1,12 @@
+"use client";
+
 import { STAR_COPY, STAR_TONE, TAI_SUI_COPY } from "@/content/annualForecastCopy";
 import type { TaiSuiRelation } from "@/engine/annualForecast";
 import type { AnnualStars } from "@/engine/annualStars";
+import type { Branch } from "@/engine/glossary";
+import { starRule } from "@/lib/starRule";
+import { usePreferences } from "../PreferencesProvider";
+import { Bilingual } from "../ui/Bilingual";
 import { Zh } from "../ui/Zh";
 
 /** How the year meets a birth-year animal. */
@@ -8,14 +14,15 @@ export function TaiSuiList({ relations }: { relations: TaiSuiRelation[] }) {
   return (
     <ul className="space-y-2 text-sm">
       {relations.map((r) => (
-        <li key={r}><span className="st-amber mr-2 rounded-full px-2 py-0.5 text-xs"><Zh>{TAI_SUI_COPY[r].hanzi}</Zh> {TAI_SUI_COPY[r].english}</span><span className="text-ink-soft">{TAI_SUI_COPY[r].meaning}</span></li>
+        <li key={r}><span className="st-amber mr-2 rounded-full px-2 py-0.5 text-xs"><Bilingual hanzi={TAI_SUI_COPY[r].hanzi} english={TAI_SUI_COPY[r].english} /></span><span className="text-ink-soft">{TAI_SUI_COPY[r].meaning}</span></li>
       ))}
     </ul>
   );
 }
 
-/** The year's stars on a birth-year animal: the cycle star first, then any others. */
-export function YearStars({ stars, heading: H = "h4" }: { stars: AnnualStars; heading?: "h3" | "h4" }) {
+/** The year's stars on a birth-year animal: the cycle star first, then any others. Practitioner mode adds the rule that placed each one. */
+export function YearStars({ stars, year, heading: H = "h4" }: { stars: AnnualStars; year: Branch; heading?: "h3" | "h4" }) {
+  const { mode } = usePreferences();
   return (
     <ul className="grid gap-3 md:grid-cols-2">
       {[stars.cycle, ...stars.extras].map((id, i) => {
@@ -24,11 +31,12 @@ export function YearStars({ stars, heading: H = "h4" }: { stars: AnnualStars; he
         return (
           <li key={id} className="space-y-2 rounded-[var(--radius-card)] border border-hairline bg-paper-raised p-4 text-sm">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
-              <H className="text-base"><Zh serif>{c.hanzi}</Zh> {c.english}{i === 0 && <>{" "}<span className="ml-2 text-xs text-ink-soft">main star</span></>}</H>
+              <H className="text-base"><Bilingual serif hanzi={c.hanzi} english={c.english} />{i === 0 && <>{" "}<span className="ml-2 text-xs text-ink-soft">main star</span></>}</H>
               <span className={`rounded-full px-2 py-0.5 text-xs ${t.tone}`}>{t.label}</span>
             </div>
             <p>{c.meaning}</p>
             <p className="text-ink-soft">{c.suggestion}</p>
+            {mode === "practitioner" && <p className="border-t border-hairline pt-2 text-xs text-ink-soft"><span className="text-ink"><Zh>起例</Zh> Placement</span> · {starRule(id, year)}</p>}
           </li>
         );
       })}

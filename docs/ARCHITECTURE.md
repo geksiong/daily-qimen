@@ -79,7 +79,7 @@
   └── components/
       ├── AppShell.tsx, DataProvider.tsx, PreferencesProvider.tsx, ServiceWorker.tsx
       ├── TodayView.tsx + today/   # TodayBanner, Scrubber
-      ├── qimen/                   # QimenView, QimenGrid3x3, CompassRing
+      ├── qimen/                   # QimenView, AdvisorQimenPlate, QimenMingPan, CompassRing
       ├── bazi/BaziView.tsx        # Pillars with SVG interaction arcs, Da Yun, Liu Nian
       ├── dates/DateFinderView.tsx # Runs the worker
       ├── journal/JournalView.tsx  # Entries, outcomes, accuracy, backup/restore

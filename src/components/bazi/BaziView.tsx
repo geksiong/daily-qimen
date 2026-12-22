@@ -3,14 +3,18 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { baziYearAt, luckIndexAt, yearPillarOf } from "@/engine/annualForecast";
-import { findInteractions, type Interaction, type PillarRef, type Slot } from "@/engine/baziEngine";
-import { BRANCH_INFO, ELEMENTS, ELEMENT_INFO, STEM_INFO, TEN_GOD_INFO } from "@/engine/glossary";
+import { findInteractions, type Interaction, type PillarRef, type Slot, type Strength } from "@/engine/baziEngine";
+import { BRANCH_INFO, ELEMENT_INFO, STEM_INFO, TEN_GOD_INFO } from "@/engine/glossary";
 import { computeNatal } from "@/engine/natal";
 import { CopyForAI } from "../CopyForAI";
 import { useData } from "../DataProvider";
+import { usePreferences } from "../PreferencesProvider";
 import { ChartSettings } from "../settings/ChartSettings";
 import { PageHeader } from "../ui/PageHeader";
+import { Bilingual } from "../ui/Bilingual";
 import { Zh } from "../ui/Zh";
+import { BaziWorking } from "./BaziWorking";
+import { CurrentDecade } from "./CurrentDecade";
 import { BaziTabs } from "./BaziTabs";
 import { YearStrip } from "./YearStrip";
 
@@ -55,8 +59,18 @@ function Arcs({ interactions, active, part }: { interactions: Interaction[]; act
   );
 }
 
+const STRENGTH_TEXT: Record<Strength, string> = {
+  strong: "Strong: the rest of your chart gives this element good support.",
+  balanced: "Balanced: the rest of your chart gives this element moderate support.",
+  weak: "Weak: the rest of your chart gives this element little support. This describes the chart, not your character.",
+};
+
 export function BaziView() {
   const { status, activeProfile } = useData();
+  const { mode } = usePreferences();
+  const [expanded, setExpanded] = useState(false);
+  const practitioner = mode === "practitioner";
+  const detail = practitioner || expanded;
   const [active, setActive] = useState<number | null>(null);
   const [decade, setDecade] = useState<number | null>(null);
   const [nowMs, setNowMs] = useState<number | null>(null);
@@ -88,8 +102,6 @@ export function BaziView() {
   const transits = findInteractions([...natalRefs, ...transitRefs]).filter((i) => i.members.some((m) => m.key.startsWith("transit")) && i.members.some((m) => m.key.startsWith("natal")));
   const refName = (key: string) => ({ "transit.luck": "luck pillar", "transit.year": "this year" } as Record<string, string>)[key] ?? SLOT_LABEL[key.split(".")[1] as Slot][1].toLowerCase();
 
-  const maxW = Math.max(...ELEMENTS.map((e) => y.weights[e]), 1);
-
   return (
     <div className="mx-auto max-w-4xl space-y-12">
       <div>
@@ -113,15 +125,20 @@ export function BaziView() {
                 <figcaption className="text-xs text-ink-soft"><Zh>{SLOT_LABEL[s][0]}</Zh> {SLOT_LABEL[s][1]}</figcaption>
                 {p && pa ? (
                   <>
-                    <p className="mt-2 h-4 text-[0.7rem] text-ink-soft"><Zh>{pa.stemTenGod ? TEN_GOD_INFO[pa.stemTenGod].hanzi : "日主"}</Zh></p>
+                    {detail && (
+                      <p className="mt-2 min-h-4 text-[0.7rem] text-ink-soft">
+                        <Zh>{pa.stemTenGod ? TEN_GOD_INFO[pa.stemTenGod].hanzi : "日主"}</Zh>
+                        {!practitioner && <span className="block">{pa.stemTenGod ? TEN_GOD_INFO[pa.stemTenGod].english : "Day Master"}</span>}
+                      </p>
+                    )}
                     <Zh serif className={`el-${STEM_INFO[p.stem].element} block text-4xl font-semibold leading-tight sm:text-5xl`}>{STEM_INFO[p.stem].hanzi}</Zh>
                     <Zh serif className={`el-${BRANCH_INFO[p.branch].element} block text-4xl font-semibold leading-tight sm:text-5xl`}>{BRANCH_INFO[p.branch].hanzi}</Zh>
                     <p className="mt-2 text-[0.7rem] text-ink-soft">{STEM_INFO[p.stem].english} · {BRANCH_INFO[p.branch].animal}</p>
-                    <p className="mt-2 flex flex-wrap justify-center gap-x-2 gap-y-0.5 text-[0.7rem]" title="Hidden stems 藏干">
+                    {detail && <p className="mt-2 flex flex-wrap justify-center gap-x-2 gap-y-0.5 text-[0.7rem]" title="Hidden stems 藏干">
                       {pa.hidden.map((h) => (
-                        <span key={h.stem} className={`el-${STEM_INFO[h.stem].element}`}><Zh>{STEM_INFO[h.stem].hanzi}</Zh><Zh className="text-ink-faint">{TEN_GOD_INFO[h.tenGod].hanzi}</Zh></span>
+                        <span key={h.stem} title={`${STEM_INFO[h.stem].english}: ${TEN_GOD_INFO[h.tenGod].english}`} className={`el-${STEM_INFO[h.stem].element}`}><Zh>{STEM_INFO[h.stem].hanzi}</Zh><Zh className="text-ink-faint">{TEN_GOD_INFO[h.tenGod].hanzi}</Zh>{!practitioner && <span className="block text-ink-soft">{TEN_GOD_INFO[h.tenGod].english}</span>}</span>
                       ))}
-                    </p>
+                    </p>}
                   </>
                 ) : <p className="py-10 text-xs text-ink-faint">Unknown</p>}
               </figure>
@@ -129,6 +146,11 @@ export function BaziView() {
           })}
         </div>
         <Arcs interactions={interactions} active={active} part="branch" />
+        {!practitioner && (
+          <button type="button" className="mt-2 text-sm text-ink-soft underline underline-offset-2 hover:text-ink" aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>
+            {expanded ? "Hide technical detail" : "Show technical detail: Ten Gods, hidden stems and method"}
+          </button>
+        )}
         <ul className="mt-4 flex flex-wrap gap-2 text-sm" onMouseLeave={() => setActive(null)}>
           {interactions.map((it, i) => {
             const t = INTERACTION_TEXT[it.type];
@@ -138,7 +160,7 @@ export function BaziView() {
                 <button type="button" onMouseEnter={() => setActive(i)} onFocus={() => setActive(i)} onClick={() => setActive(active === i ? null : i)}
                   title={t.meaning} aria-pressed={active === i}
                   className={`rounded-full px-3 py-1 ${POSITIVE_INTERACTIONS.has(it.type) ? "st-green" : "st-red"}`}>
-                  <Zh>{t.hanzi}</Zh> {t.english}{it.partial ? " (partial)" : ""}{it.element ? ` → ${ELEMENT_INFO[it.element].english}` : ""} · {who}
+                  <Bilingual hanzi={t.hanzi} english={t.english} />{it.partial ? " (partial)" : ""}{it.element ? ` → ${ELEMENT_INFO[it.element].english}` : ""} · {who}
                 </button>
               </li>
             );
@@ -148,33 +170,25 @@ export function BaziView() {
         {active !== null && interactions[active] && <p className="mt-3 text-sm text-ink-soft" aria-live="polite">{INTERACTION_TEXT[interactions[active]!.type].meaning}</p>}
       </section>
 
-      <section aria-labelledby="dm" className="grid gap-6 rounded-[var(--radius-card)] border border-hairline bg-paper-raised p-6 md:grid-cols-2">
-        <div>
-          <h2 id="dm" className="flex items-baseline gap-2"><Zh serif className="text-xl">日主</Zh><span className="text-sm text-ink-soft">Day Master</span></h2>
-          <p className="mt-3 text-sm">
+      <section aria-labelledby="dm" className="rounded-[var(--radius-card)] border border-hairline bg-paper-raised p-6">
+        <h2 id="dm" className="flex items-baseline gap-2"><Zh serif className="text-xl">日主</Zh><span className="text-sm text-ink-soft">Day Master</span></h2>
+        <div className="mt-3 space-y-3 text-sm">
+          <p>
             <Zh serif className={`el-${STEM_INFO[a.dayMaster].element} mr-2 text-3xl`}>{STEM_INFO[a.dayMaster].hanzi}</Zh>
-            {STEM_INFO[a.dayMaster].english}, <strong>{y.strength}</strong> (support {Math.round(y.ratio * 100)}%)
+            {practitioner
+              ? <>{STEM_INFO[a.dayMaster].english}, <strong>{y.strength}</strong></>
+              : <>You are <strong>{STEM_INFO[a.dayMaster].english}</strong>. {STRENGTH_TEXT[y.strength]}</>}
           </p>
-          <p className="mt-3 text-sm">
-            Favourable <Zh>用神</Zh>: {y.favourable.map((e, i) => <span key={e} className={`el-${e} mr-2 ${i === 0 ? "font-semibold" : ""}`}><Zh>{ELEMENT_INFO[e].hanzi}</Zh> {ELEMENT_INFO[e].english}</span>)}
+          <p>
+            {practitioner ? <>Favourable <Zh>用神</Zh></> : "Elements that help you"}: {y.favourable.map((e, i) => <span key={e} className={`el-${e} mr-2 ${i === 0 ? "font-semibold" : ""}`}><Bilingual hanzi={ELEMENT_INFO[e].hanzi} english={ELEMENT_INFO[e].english} /></span>)}
           </p>
-          <p className="mt-1 text-sm text-ink-soft">Unfavourable: {y.unfavourable.map((e) => ELEMENT_INFO[e].english).join(", ")}</p>
-          <p className="mt-3 text-xs text-ink-faint">
-            Method: {y.method.replace("_", " ")}{y.structure ? ` · structure ${TEN_GOD_INFO[y.structure].english}` : ""}
-            {y.transformations.length ? ` · ${y.transformations.length} transformation(s) applied` : ""}
-            {y.specialStructurePossible ? " · possible special structure, practitioner review suggested" : ""}
-          </p>
+          {y.unfavourable.length > 0 && <p className="text-ink-soft">{practitioner ? <>Unfavourable <Zh>忌神</Zh></> : "Elements to take care with"}: {y.unfavourable.map((e) => ELEMENT_INFO[e].english).join(", ")}</p>}
+          {y.specialStructurePossible && <p className="text-xs text-ink-soft">This chart may have a special structure, in which case the helpful and unhelpful elements could be reversed. Practitioner review suggested.</p>}
         </div>
-        <div className="space-y-2" aria-label="Element weights">
-          {ELEMENTS.map((e) => (
-            <div key={e} className="grid grid-cols-[4.5rem_1fr_2.5rem] items-center gap-2 text-xs">
-              <span className={`el-${e}`}><Zh>{ELEMENT_INFO[e].hanzi}</Zh> {ELEMENT_INFO[e].english}</span>
-              <span className="h-2 rounded-full bg-hairline"><span className={`el-${e} block h-2 rounded-full`} style={{ width: `${(y.weights[e] / maxW) * 100}%`, background: "currentColor" }} /></span>
-              <span className="tabular-nums text-ink-soft">{y.weights[e].toFixed(1)}</span>
-            </div>
-          ))}
-        </div>
+        {detail && <BaziWorking natal={natal} transformationsOn={activeProfile.schoolConfig.bazi_transformations === "evaluate"} />}
       </section>
+
+      {!practitioner && currentDecade >= 0 && <CurrentDecade luck={natal.luck.pillars[currentDecade]!} favourable={y.favourable} />}
 
       <section aria-labelledby="dayun">
         <h2 id="dayun" className="mb-1 flex items-baseline gap-2"><Zh serif className="text-xl">大运</Zh><span className="text-sm text-ink-soft">Luck pillars</span></h2>
@@ -202,7 +216,7 @@ export function BaziView() {
           <ul className="space-y-2 text-sm">
             {transits.map((it, i) => (
               <li key={i} className="flex flex-wrap items-baseline gap-2">
-                <span className={`rounded-full px-2 py-0.5 text-xs ${POSITIVE_INTERACTIONS.has(it.type) ? "st-green" : "st-red"}`}><Zh>{INTERACTION_TEXT[it.type].hanzi}</Zh> {INTERACTION_TEXT[it.type].english}{it.partial ? " (partial)" : ""}</span>
+                <span className={`rounded-full px-2 py-0.5 text-xs ${POSITIVE_INTERACTIONS.has(it.type) ? "st-green" : "st-red"}`}><Bilingual hanzi={INTERACTION_TEXT[it.type].hanzi} english={INTERACTION_TEXT[it.type].english} />{it.partial ? " (partial)" : ""}</span>
                 <span>{[...new Set(it.members.map((m) => refName(m.key)))].join(" + ")}</span>
                 <span className="text-ink-soft">{INTERACTION_TEXT[it.type].meaning}</span>
               </li>
@@ -218,7 +232,7 @@ export function BaziView() {
           transits: transits.map((it) => ({ type: it.type, members: it.members.map((m) => m.key) })),
         }} />
         <span className="text-xs text-ink-faint">
-          Ten Gods appear above each stem and beside each hidden stem. <Link href="/learn/bazi/#ten-gods" className="underline underline-offset-2">Learn to read them</Link>
+          {detail ? "Ten Gods appear above each stem and beside each hidden stem." : "New to BaZi?"} <Link href="/learn/bazi/#ten-gods" className="underline underline-offset-2">{detail ? "Learn to read them" : "Learn to read a chart"}</Link>
         </span>
       </div>
     </div>
