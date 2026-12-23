@@ -1,6 +1,7 @@
 /**
  * Text for the annual forecast. Tendencies and suggestions only: never predict illness, death, divorce or loss.
- * A difficulty is named plainly, then paired with something useful to do. Keep the caution; never urge haste, risk or spending. VERIFY: V6.4
+ * Helpful, neutral and difficult influences are each named plainly, then paired with something useful to do. Keep the caution;
+ * never urge haste, risk or spending, and never let a neutral influence sound like a good or bad one. VERIFY: V6.4
  */
 import type { ClashEase, Effect, Outlook, SpecialEvent, TaiSuiRelation } from "@/engine/annualForecast";
 import type { YearCycleStar, YearExtraStar } from "@/engine/annualStars";
@@ -16,25 +17,25 @@ export const OUTLOOK_COPY: Record<Outlook, { hanzi: string; english: string; ton
 
 /** First line of the main card, by outlook or, for a mixed year, by its lean. */
 export const YEAR_OPENING: Record<Outlook | "leaning_supportive" | "leaning_challenging", string> = {
-  supportive: "A good year overall. More is working for you than against you, so it is a good time to move plans forward.",
-  leaning_supportive: "A mixed year that leans in your favour. Go ahead with what matters, but choose your timing.",
-  mixed: "An even year, with help and difficulty in roughly equal measure. Choose your timing and stay flexible.",
+  supportive: "A good year overall. More is working for you than against you, so choose the plan that matters most and move it forward.",
+  leaning_supportive: "A mixed year that leans in your favour. Go ahead with what matters most, one clear step at a time.",
+  mixed: "An even year, with help and difficulty in roughly equal measure. Your own choices can tip the balance: keep what works going, and try new things on a small scale first.",
   leaning_challenging: "A mixed year with a little more against you than for you. Put your effort into a few priorities and leave some slack.",
   challenging: "A demanding year overall. More is working against you than for you, so choose fewer goals, prepare well and build strength for later.",
 };
 
 /** `help` is shown when the element is favourable, `watch` when it is not. */
 export const TEN_GOD_THEME: Record<TenGod, { theme: string; help: string; watch: string }> = {
-  bi_jian: { theme: "Peers, independence and standing on your own feet.", help: "Friends and colleagues can back you; shared efforts go well.", watch: "Rivalry or stubbornness can drain time and money. Find allies whose strengths differ from yours, and agree terms early." },
-  jie_cai: { theme: "Competition, bold moves and shared resources.", help: "Drive and teamwork can open doors that caution would not.", watch: "Rivals and impulsive spending can cost you. Share credit, turn competitors into partners where you can, and put loans in writing." },
-  shi_shen: { theme: "Creativity, enjoyment and steady output.", help: "Good for making, teaching and work that shows your skill.", watch: "Comfort can slide into drift. Pick one project you enjoy, set a date and finish it." },
-  shang_guan: { theme: "Expression, originality and questioning the rules.", help: "Good for performance, new ideas and standing out.", watch: "Sharp words can strain ties with managers or authorities. Put the criticism to work: bring a better idea, and choose your moment." },
-  pian_cai: { theme: "Opportunity, deals and wider networks.", help: "Open to side projects, sales and new contacts.", watch: "Fast gains can tempt you to overreach. Choose one or two openings, set a limit and test them small." },
-  zheng_cai: { theme: "Earned income, practical matters and commitment.", help: "Steady work and careful budgeting pay off.", watch: "Money or duties can take up all your energy. Hand over what you can, and do fewer things well." },
-  qi_sha: { theme: "Pressure, challenge and decisive action.", help: "Demanding tasks can build authority and respect.", watch: "Pressure can build up. Choose one hard challenge that matters, prepare well, and protect your rest." },
-  zheng_guan: { theme: "Responsibility, status and structure.", help: "Good for recognition, formal roles and orderly progress.", watch: "Rules and expectations can feel heavy. Agree what is expected of you, keep paperwork in order, and let reliability build trust." },
-  pian_yin: { theme: "Insight, specialist study and time alone.", help: "Good for research, unusual skills and reflection.", watch: "Overthinking or isolation can stall action. Try one idea in practice, and talk it through with someone." },
-  zheng_yin: { theme: "Learning, support and protection.", help: "Good for study, mentors and qualifications.", watch: "Relying on others or waiting for certainty can slow you down. Use what you already know and take a small first step." },
+  bi_jian: { theme: "Peers, independence and standing on your own feet.", help: "Friends and colleagues can back you. Start something together, or ask for support with a goal of your own.", watch: "Rivalry or stubbornness can drain time and money. Find allies whose strengths differ from yours, and agree terms early." },
+  jie_cai: { theme: "Competition, bold moves and shared resources.", help: "Drive and teamwork can open doors. Team up on a goal that is too big for one person, and agree shares at the start.", watch: "Rivals and impulsive spending can cost you. Share credit, turn competitors into partners where you can, and put loans in writing." },
+  shi_shen: { theme: "Creativity, enjoyment and steady output.", help: "Your skills come through easily. Make, teach or publish something, and let people see it.", watch: "Comfort can slide into drift. Pick one project you enjoy, set a date and finish it." },
+  shang_guan: { theme: "Expression, originality and questioning the rules.", help: "New ideas and a distinct voice are welcome. Pitch, perform or propose the change you have been thinking about.", watch: "Sharp words can strain ties with managers or authorities. Put the criticism to work: bring a better idea, and choose your moment." },
+  pian_cai: { theme: "Opportunity, deals and wider networks.", help: "New contacts and openings come more easily. Meet people, follow up, and test one promising idea.", watch: "Fast gains can tempt you to overreach. Choose one or two openings, set a limit and test them small." },
+  zheng_cai: { theme: "Earned income, practical matters and commitment.", help: "Steady work pays off. Set a savings or income goal, and build routines that will last beyond this year.", watch: "Money or duties can take up all your energy. Hand over what you can, and do fewer things well." },
+  qi_sha: { theme: "Pressure, challenge and decisive action.", help: "Demanding tasks can build authority and respect. Volunteer for one you can prepare for, and see it through.", watch: "Pressure can build up. Choose one hard challenge that matters, prepare well, and protect your rest." },
+  zheng_guan: { theme: "Responsibility, status and structure.", help: "Recognition and formal roles come more easily. Put yourself forward for a role, or ask for a review of the one you have.", watch: "Rules and expectations can feel heavy. Agree what is expected of you, keep paperwork in order, and let reliability build trust." },
+  pian_yin: { theme: "Insight, specialist study and time alone.", help: "Insight and focus come more easily. Go deep on one specialist subject, and set aside quiet time for it.", watch: "Overthinking or isolation can stall action. Try one idea in practice, and talk it through with someone." },
+  zheng_yin: { theme: "Learning, support and protection.", help: "Teachers and supporters are easier to find. Start a course or qualification, or ask someone you respect to mentor you.", watch: "Relying on others or waiting for certainty can slow you down. Use what you already know and take a small first step." },
 };
 
 export const SLOT_AREA: Record<Slot, string> = {
@@ -95,9 +96,9 @@ export const TAI_SUI_COPY: Record<TaiSuiRelation, { hanzi: string; english: stri
 };
 
 export const SPECIAL_COPY: Record<SpecialEvent["type"], { hanzi: string; english: string; meaning: string }> = {
-  fu_yin: { hanzi: "伏吟", english: "Repeated pillar", meaning: "The same pillar returns, so its themes are amplified and old matters can resurface." },
-  fan_yin: { hanzi: "反吟", english: "Full opposition", meaning: "Stem and branch both oppose this pillar, which points to a marked change of direction." },
-  sui_yun_bing_lin: { hanzi: "岁运并临", english: "Year matches luck pillar", meaning: "The decade and year share one pillar, so the influence of both is stronger than usual, for better or worse." },
+  fu_yin: { hanzi: "伏吟", english: "Repeated pillar", meaning: "The same pillar returns, so its themes are amplified and old matters can resurface. Finish or update something you left open." },
+  fan_yin: { hanzi: "反吟", english: "Full opposition", meaning: "Stem and branch both oppose this pillar, which points to a marked change of direction. Decide early what you want to keep and what you are ready to change." },
+  sui_yun_bing_lin: { hanzi: "岁运并临", english: "Year matches luck pillar", meaning: "The decade and year share one pillar, so the influence of both is stronger than usual, for better or worse. Build on what is already going well this decade, and deal early with what is not." },
 };
 
 export type StarTone = "helpful" | "mixed" | "care";

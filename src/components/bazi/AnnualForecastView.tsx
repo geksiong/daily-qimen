@@ -263,7 +263,7 @@ export function AnnualForecastView() {
           {f.repeatsLuckBranch && (
             <p>
               <span className="st-amber mr-2 rounded-full px-2 py-0.5 text-xs"><Bilingual hanzi="同支" english="Same animal" /></span>
-              The year repeats your luck pillar&apos;s animal, the {BRANCH_INFO[f.pillar.branch].animal}, so the decade&apos;s themes stand out more. This does not change the outlook.
+              The year repeats your luck pillar&apos;s animal, the {BRANCH_INFO[f.pillar.branch].animal}, so the decade&apos;s themes stand out more. Take stock of the decade so far, and choose one thing to build on. This does not change the outlook.
             </p>
           )}
           {f.luckChange && (
