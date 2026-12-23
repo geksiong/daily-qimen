@@ -12,6 +12,7 @@ import { SLOTS, type Interaction, type Slot } from "@/engine/baziEngine";
 import { BRANCH_INFO, ELEMENT_INFO, STEM_INFO, TEN_GOD_INFO } from "@/engine/glossary";
 import { computeNatal } from "@/engine/natal";
 import type { Pillar } from "@/engine/tymeAdapter";
+import { yearInWords } from "@/lib/yearInWords";
 import { CopyForAI } from "../CopyForAI";
 import { useData } from "../DataProvider";
 import { PageHeader } from "../ui/PageHeader";
@@ -166,6 +167,7 @@ export function AnnualForecastView() {
   const f = forecast;
   const y = natal.analysis.yongShen;
   const summary = yearSummary(f);
+  const words = yearInWords(f, nowMs);
   const date = (ms: number, withYear = false) =>
     new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", ...(withYear ? { year: "numeric" } : {}), timeZone: location.tz }).format(ms);
   const currentMonth = f.months.findIndex((m) => nowMs >= m.startEpochMs && nowMs < m.endEpochMs);
@@ -207,7 +209,9 @@ export function AnnualForecastView() {
           </div>
           <div className="space-y-3">
             <p><OutlookChip outlook={f.outlook} />{f.lean && <span className="ml-2 text-sm text-ink-soft">leaning {f.lean}</span>}</p>
-            <p>{OUTLOOK_COPY[f.outlook].summary}</p>
+            <p className="font-medium">{words.opening}</p>
+            <p>{words.about}</p>
+            {words.timing && <p>{words.timing}</p>}
             {y.specialStructurePossible && <p className="text-xs text-ink-soft">Your chart may have a special structure, in which case favourable and unfavourable could be reversed.</p>}
             <Technical summary="Why this outlook?">
             <Reasons reading={f} unit="year" />
