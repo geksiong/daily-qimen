@@ -173,7 +173,7 @@ export function Bazi() {
           They do not change the outlook either.
         </p>
         <Note kind="simplified">
-          The principles come from 《滴天髓阐微》 and 《三命通会》, but the texts give no scale, so how far each step moves the outlook is this app&rsquo;s choice. Schools differ, and the chart&rsquo;s structure (格局) is not judged separately. The outlook also depends on your favourable elements, which this app finds with a simplified method.
+          The principles come from 《滴天髓阐微》 and 《三命通会》, but the texts give no scale, so how far each step moves the outlook is this app&rsquo;s choice. Schools differ, and the chart&rsquo;s structure (格局) is not judged separately. The outlook also depends on your favourable elements, which this app finds with a simplified method. The suggestions of what to do are modern, in the app&rsquo;s own words, and do not come from the classical texts.
         </Note>
       </LearnSection>
     </>
