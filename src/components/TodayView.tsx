@@ -8,10 +8,11 @@ import { ENGINE_VERSION } from "@/engine/version";
 import { CopyForAI } from "./CopyForAI";
 import { Button } from "./ui/form";
 import { BRANCH_INFO, ELEMENT_INFO, OFFICER_INFO, QIMEN_DOOR_INFO, STEM_INFO, TEN_GOD_INFO, TWELVE_GOD_INFO, type PalaceNumber } from "@/engine/glossary";
-import { INTENTS, INTENT_INFO, isIntent, type Intent } from "@/engine/intents";
+import { INTENT_INFO, isIntent, type Intent } from "@/engine/intents";
 import { computeNatal } from "@/engine/natal";
 import { formatOffsetBadge } from "@/engine/solarTime";
 import { buildToday } from "@/engine/today";
+import { buildTopicOverview } from "@/engine/topicOverview";
 import { dayTaboos } from "@/engine/tymeAdapter";
 import { DIRECTION_NAME, formatRange, shiChenHanzi, tok } from "@/lib/format";
 import { bannerTokens } from "@/lib/bannerTokens";
@@ -24,6 +25,7 @@ import { AdvisorQimenPlate } from "./qimen/AdvisorQimenPlate";
 import { Scrubber } from "./today/Scrubber";
 import { SectorsToAvoid } from "./today/SectorsToAvoid";
 import { TodayBanner } from "./today/TodayBanner";
+import { TopicOverview } from "./today/TopicOverview";
 import { YearCard } from "./today/YearCard";
 import { PageHeader } from "./ui/PageHeader";
 import { Term } from "./ui/Term";
@@ -89,13 +91,19 @@ export function TodayView() {
     });
   }, [natal, activeProfile, now, location.tz, location.lng, intent, dayStart, selected]);
 
+  // Separate from the model so that changing the focus or hour does not re-evaluate every topic.
+  const overview = useMemo(() => {
+    if (!natal || !activeProfile || now === null) return null;
+    return buildTopicOverview({ epochMs: now, natal, config: activeProfile.schoolConfig, zone: location.tz, longitude: location.lng, dayStart });
+  }, [natal, activeProfile, now, location.tz, location.lng, dayStart]);
+
   const dateKey = model ? `${model.date.year}-${String(model.date.month).padStart(2, "0")}-${String(model.date.day).padStart(2, "0")}` : null;
   const isFixed = useMemo(() => (client && activeProfile && dateKey ? client.read((db) => getFixedDeadline(db, activeProfile.id, dateKey)) : false),
     // eslint-disable-next-line react-hooks/exhaustive-deps -- re-read when the database changes
     [client, activeProfile, dateKey, version]);
 
   if (status === "error") return <p className="mx-auto max-w-4xl text-sm text-ink-soft">Storage could not be opened: {error}</p>;
-  if (!model || !natal || !activeProfile) return <TodaySkeleton />;
+  if (!model || !overview || !natal || !activeProfile) return <TodaySkeleton />;
 
   // Re-resolve with the stored fixed-deadline flag (cheap: no recomputation of hours).
   const resolution = isFixed && (model.resolution.state === "personal_veto" || model.resolution.state === "hard_stop")
@@ -138,15 +146,12 @@ export function TodayView() {
         }
       />
 
-      <div className="flex flex-wrap items-center gap-3 text-sm">
-        <label htmlFor="intent" className="text-ink-soft">Focus</label>
-        <select id="intent" value={intent} onChange={(e) => setIntent(e.target.value as Intent)}
-          className="rounded-[var(--radius-card)] border border-hairline bg-paper-raised px-3 py-1.5">
-          {INTENTS.map((i) => <option key={i} value={i}>{INTENT_INFO[i].label} · {INTENT_INFO[i].hanzi}</option>)}
-        </select>
-        <span className="text-ink-faint">for {activeProfile.name}</span>
+      <TopicOverview overview={overview} bazi={model.signals.bazi} intent={intent} onSelect={setIntent} profileName={activeProfile.name} zone={zone} />
+
+      <div id="guidance" className="scroll-mt-20 space-y-1 text-sm">
+        <p><span className="text-ink-soft">Focus:</span> <span className="font-medium">{INTENT_INFO[intent].label}</span> <Zh>{INTENT_INFO[intent].hanzi}</Zh></p>
         {intent === "medical" && (
-          <p className="w-full text-xs text-ink-soft">Consult a qualified medical professional; use timing only for scheduling you would do anyway.</p>
+          <p className="text-xs text-ink-soft">Consult a qualified medical professional; use timing only for scheduling you would do anyway.</p>
         )}
       </div>
 

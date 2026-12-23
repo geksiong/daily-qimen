@@ -17,15 +17,18 @@ import { instantToWall } from "./solarTime";
 import { dayAlmanac, tongShuSignal, type DayAlmanac } from "./tongShuEngine";
 import type { Pillar } from "./tymeAdapter";
 
-export interface TodayInput {
+export interface DayInput {
   epochMs: number;
   natal: Natal;
   config: SchoolConfig;
   zone: string;
   longitude: number | null;
+  dayStart: "zi_2300" | "midnight";
+}
+
+export interface TodayInput extends DayInput {
   intent: Intent;
   isFixedDeadline: boolean;
-  dayStart: "zi_2300" | "midnight";
   /** Window to inspect (scrubber); defaults to the one containing `epochMs`. */
   selectedIndex?: number;
 }
@@ -55,8 +58,9 @@ const nextDate = (d: CivilDate): CivilDate => {
   return { year: t.getUTCFullYear(), month: t.getUTCMonth() + 1, day: t.getUTCDate() };
 };
 
-export function buildToday(input: TodayInput): TodayModel {
-  const { epochMs, natal, config, zone, longitude, intent } = input;
+/** The day containing the instant, with its hours evaluated for one intent. */
+export function evaluateDay(input: DayInput, intent: Intent): Pick<TodayModel, "date" | "almanac" | "hours" | "currentIndex"> {
+  const { epochMs, natal, config, zone, longitude } = input;
   const place = { zone, longitude, config, dayStart: input.dayStart };
   const natalFacts = { dayBranch: natal.pillars.day.branch };
 
@@ -72,7 +76,18 @@ export function buildToday(input: TodayInput): TodayModel {
   }
 
   const found = hours.findIndex((h) => epochMs >= h.window.startEpochMs && epochMs < h.window.endEpochMs);
-  const currentIndex = found >= 0 ? found : 0;
+  return { date, almanac, hours, currentIndex: found >= 0 ? found : 0 };
+}
+
+/** First window from now on whose scrubber colour is green (DOMAIN §8); null if none is left. */
+export function firstGreenIndex(hours: readonly HourEvaluation[], currentIndex: number): number | null {
+  const best = hours.findIndex((h, i) => i >= currentIndex && h.colour === "green");
+  return best >= 0 ? best : null;
+}
+
+export function buildToday(input: TodayInput): TodayModel {
+  const { epochMs, natal, config, zone, longitude, intent } = input;
+  const { date, almanac, hours, currentIndex } = evaluateDay(input, intent);
   const selectedIndex = input.selectedIndex !== undefined && hours[input.selectedIndex] ? input.selectedIndex : currentIndex;
   const selected = hours[selectedIndex]!;
   const chart = castQimen({ epochMs: selectedIndex === currentIndex ? epochMs : selected.window.midEpochMs, zone, longitude, config });
@@ -92,14 +107,13 @@ export function buildToday(input: TodayInput): TodayModel {
     ? hours.findIndex((h, i) => i > selectedIndex && h.qimen.signal === "green")
     : null;
 
-  const best = hours.findIndex((h, i) => i >= currentIndex && h.colour === "green");
   const rel = transitRelation(natal.pillars.day.stem, almanac.dayPillar.stem);
   return {
     date, almanac, hours, currentIndex, selectedIndex, selected, chart,
     signals: { tongShu, bazi: bz.signal, baziReasons: bz.reasons, qimen: selected.qimen.signal },
     resolution,
     nextGreenIndex: nextGreenIndex !== null && nextGreenIndex >= 0 ? nextGreenIndex : null,
-    bestIndex: best >= 0 ? best : null,
+    bestIndex: firstGreenIndex(hours, currentIndex),
     yearStar: annualStars(natal.pillars.year.branch, yearPillarOf(baziYearAt(epochMs)).branch).cycle,
     transit: { today: almanac.dayPillar, ...rel },
   };

@@ -12,6 +12,20 @@ export function DailyGuide() {
   const rows = SIGNALS.flatMap((t) => SIGNALS.flatMap((b) => SIGNALS.map((q) => ({ t, b, q }))));
   return (
     <>
+      <LearnSection id="overview" title="Today by topic" hanzi="诸事" pinyin="Zhū shì">
+        <p>
+          The list at the top of the Today page compares every topic at once. Each row shows the first strong window left today, the
+          direction to face in it, and how all the day&rsquo;s hours score. Choose a topic to make it the focus of the rest of the page.
+        </p>
+        <ul className="ml-5 list-disc space-y-1 max-w-prose">
+          <li>The almanac and any personal clash apply to the whole day, so they appear once above the rows.</li>
+          <li>Topics share a row when they look for the same Qimen symbol, because their hours are then always the same.</li>
+          <li><strong>Almanac suits this</strong> marks a topic whose favoured Day Officer makes an otherwise unfavourable day usable.</li>
+          <li><strong>Constructive release</strong> marks medical and release topics on a Remove (除) or Destruction (破) day.</li>
+        </ul>
+        <p>Rows keep the same order every day. They are not ranked.</p>
+      </LearnSection>
+
       <LearnSection id="signals" title="Three signals" hanzi="三层" pinyin="Sān céng">
         <p>The Today page asks three separate questions and gives each a green or red answer:</p>
         <RefTable head={["Layer", "Question", "Red when…"]}>

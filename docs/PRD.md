@@ -16,6 +16,7 @@ A privacy-first, 100% static browser application (`output: 'export'`) that unifi
    - Automatic True Solar Time (Longitude + Equation of Time) adjustment with visible offset badge.
    - Graceful handling of unknown birth times (3-pillar BaZi fallback mode).
 2. **Unified "Today" Hub:**
+   - **Topic Overview:** Every intent at a glance, with its best window left today, facing direction and hour strip. Choosing a topic sets the focus for the rest of the page.
    - **Conflict Resolution Banner:** Synthesizes disagreements across Tong Shu, personal BaZi transits, and Qimen Dunjia into 8 deterministic alert states (one per signal combination) + a Constructive Release intent override + a per-day Fixed Deadline toggle. See `DOMAIN_ENGINE_SPEC.md` §5.
    - **Tier 1 (Tong Shu Card):** 12 Day Officer (*Jian Chu*) headline + Personal Clash filter against user's natal Day and Year branches.
    - **Tier 2 (BaZi Transit Weather):** Elemental interaction between Today's Day Pillar and User's Natal Day Master.
