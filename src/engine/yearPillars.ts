@@ -11,7 +11,7 @@ import { hiddenStemsOf } from "./tymeAdapter";
 type ClashReason = Extract<OutlookReason, { rule: "clash" }>;
 
 export type PillarContact =
-  | { type: "clash"; element: Element; favourable: boolean; result: ClashReason["result"]; effect: Effect }
+  | { type: "clash"; element: Element; favourable: boolean; result: ClashReason["result"]; effect: Effect; easedBy: ClashReason["easedBy"] }
   /** 六合. Transits never transform (§3.4), so it binds (合而不化，反为羁绊) and has no effect of its own. */
   | { type: "six_combo"; effect: 0 }
   /** A full group. `counted` is false when the outlook does not use it, e.g. the chart already had the year's branch. */
@@ -46,7 +46,7 @@ export function yearAgainstPillars(
     const debated: DebatedContact[] = [];
 
     if (clash?.targets.includes(slot)) {
-      contacts.push({ type: "clash", element: clash.element, favourable: clash.favourable, result: clash.result, effect: clash.effect });
+      contacts.push({ type: "clash", element: clash.element, favourable: clash.favourable, result: clash.result, effect: clash.effect, easedBy: clash.easedBy });
     }
     if (branch === year) contacts.push({ type: "same", effect: 0 });
     else {

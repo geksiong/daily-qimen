@@ -55,6 +55,8 @@ export function yearInWords(f: AnnualForecast, nowMs: number): YearInWords {
 
   const decade = f.reasons.find((r) => r.rule === "luck");
   if (decade?.effect) timing.push(decade.effect > 0 ? "The ten-year period behind this year gives you extra support." : "The ten-year period behind this year adds some weight, so allow more time for things.");
+  const conflict = f.reasons.find((r) => r.rule === "luck_conflict");
+  if (conflict?.effect) timing.push(conflict.effect > 0 ? "The year also eases something that has been holding you back in this ten-year period." : "The year pulls against the direction of the wider ten-year period, so expect to adjust plans as you go.");
   if (f.luckChange) timing.push(`${f.luckChange.from ? "A new" : "Your first"} ten-year period also begins this year, so expect a gradual change of direction.`);
 
   // In the current year, only months that are not over are any use.

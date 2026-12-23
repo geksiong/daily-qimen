@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import {
-  EFFECT_MARK, OUTLOOK_COPY, PERSONAL_STAR_COPY, SLOT_AREA, SPECIAL_COPY, TEN_GOD_THEME,
+  easeNote, EFFECT_MARK, OUTLOOK_COPY, PERSONAL_STAR_COPY, SLOT_AREA, SPECIAL_COPY, TEN_GOD_THEME,
 } from "@/content/annualForecastCopy";
 import { annualForecast, baziYearAt, forecastExport, pillarEnglish, yearSummary, type Outlook, type OutlookReason, type TransitReading } from "@/engine/annualForecast";
 import { SLOTS, type Interaction, type Slot } from "@/engine/baziEngine";
@@ -81,6 +81,16 @@ function reasonText(r: OutlookReason, unit: "year" | "month"): [string, string] 
     case "pressed_by_year": return ["岁伤日干", "The year stem controls your Day Master. Traditionally a lighter kind of pressure."];
     case "opposes_day": return ["天克地冲", `Stem and branch both oppose your day pillar. ${r.effect ? "Your Day Master is weak, so this is harder to absorb." : "Your Day Master is not weak and can absorb it."}`];
     case "year_equals_luck": return ["岁运并临", r.harsh ? "The year repeats your luck pillar and brings a forceful Ten God, which adds strain." : "The year repeats your luck pillar, but not with the Ten Gods traditionally feared."];
+    case "luck_conflict": {
+      const by = ELEMENT_INFO[r.by].english, hit = ELEMENT_INFO[r.controls].english;
+      const base = r.controller === "year" ? `The year's ${by} stem controls the ${hit} stem of your luck pillar` : `The ${by} stem of your luck pillar controls the year's ${hit} stem`;
+      if (r.eased === "weak") return ["岁运相战", `${base}, but one of them has little strength here, so not much comes of it.`];
+      if (r.eased === "seated") return ["岁运相战", `${base}. ${hit} is favourable for you, and it stands firm on its own branch, so little is lost.`];
+      if (r.eased === "mediated") return ["岁运相战", `${base}. ${hit} is favourable for you, and another stem in your chart eases the conflict.`];
+      if (r.favoured === "controlled") return ["岁运相战", `${base}. ${hit} is favourable for you and nothing eases the conflict, which hurts.`];
+      if (r.favoured === "controller") return ["岁运相战", r.effect > 0 ? `${base}. This holds back unfavourable ${hit}, which helps.` : `${base}. ${hit} is unfavourable for you, but a decade does not easily subdue a year.`];
+      return ["岁运相战", `${base}. Both weigh about the same for you, so it changes little.`];
+    }
     case "luck":
       return ["大运", r.effect > 0 ? "Your luck pillar is favourable and lifts the year."
         : r.effect < 0 ? "Your luck pillar is unfavourable and weighs on the year."
@@ -97,7 +107,9 @@ function Reasons({ reading, unit }: { reading: TransitReading; unit: "year" | "m
         return (
           <li key={r.rule} className="flex gap-2">
             <span aria-hidden className={`w-3 shrink-0 text-center ${e.tone}`}>{e.mark}</span>
-            <span><span className="sr-only">{e.label}</span><Zh className="mr-1.5 text-ink-soft">{hanzi}</Zh>{text}</span>
+            <span><span className="sr-only">{e.label}</span><Zh className="mr-1.5 text-ink-soft">{hanzi}</Zh>{text}
+              {r.rule === "clash" && r.easedBy.length > 0 && <span className="block text-ink-soft"><Zh>贪合忘冲</Zh> {easeNote(r.easedBy, unit)}</span>}
+            </span>
           </li>
         );
       })}

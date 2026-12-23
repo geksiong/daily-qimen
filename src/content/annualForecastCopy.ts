@@ -1,5 +1,5 @@
 /** Text for the annual forecast. Tendencies and suggestions only: never predict illness, death, divorce or loss. */
-import type { Effect, Outlook, SpecialEvent, TaiSuiRelation } from "@/engine/annualForecast";
+import type { ClashEase, Effect, Outlook, SpecialEvent, TaiSuiRelation } from "@/engine/annualForecast";
 import type { YearCycleStar, YearExtraStar } from "@/engine/annualStars";
 import type { PunishmentKind, Slot } from "@/engine/baziEngine";
 import type { TenGod } from "@/engine/glossary";
@@ -62,6 +62,17 @@ export const EFFECT_MARK: Record<Effect, { mark: string; label: string; tone: st
   0: { mark: "·", label: "Noted: ", tone: "text-ink-soft" },
   [-1]: { mark: "−", label: "Hinders: ", tone: "text-[var(--bad-fg)]" },
 };
+
+/** 贪合忘冲 as a note beside a clash. Empty when nothing pairs with either side. */
+export function easeNote(easedBy: readonly ClashEase[], unit: "year" | "month"): string {
+  if (easedBy.length === 0) return "";
+  const name = (e: ClashEase) => (e.by === "luck" ? "the luck pillar" : e.by === "transit_year" ? "the year" : `your ${e.by} pillar`);
+  const group = (side: ClashEase["pairsWith"], what: string) => {
+    const xs = easedBy.filter((e) => e.pairsWith === side).map(name);
+    return xs.length ? [`${xs.length > 2 ? `${xs.slice(0, -1).join(", ")} and ${xs.at(-1)}` : xs.join(" and ")} ${xs.length > 1 ? "pair" : "pairs"} with ${what}`] : [];
+  };
+  return `This clash may be eased, because ${[...group("transit", `the ${unit}`), ...group("target", "the clashed branch")].join(", and ")}. Schools differ, so this is not counted.`;
+}
 
 /** 刑 and 害, which 《滴天髓阐微》 rejects. Softened from the characters given in 《三命通会》 卷二. */
 export const DEBATED_COPY: Record<PunishmentKind | "harm", { hanzi: string; english: string; meaning: string }> = {

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { annualForecast, baziYearAt, forecastExport, isFanYin, judge, liChunOf, luckIndexAt, luckStartOf, taiSuiRelations, yearPillarOf } from "../annualForecast";
+import { easeNote } from "@/content/annualForecastCopy";
 import { analyseNatal, findInteractions, type PillarRef } from "../baziEngine";
 import { BRANCHES, type Element } from "../glossary";
 import { computeNatal } from "../natal";
@@ -135,6 +136,40 @@ describe("outlook principles (DOMAIN §3.5)", () => {
     const weakFire = "壬子 壬子 庚午 庚辰"; // water and metal far outweigh fire
     expect(run(weakFire, "戊子", ["earth"]).get("clash")).toMatchObject({ targets: ["day"], result: "removes", effect: 1 });
     expect(run(weakFire, "戊子", ["fire"]).get("clash")).toMatchObject({ result: "removes", effect: -1 });
+  });
+  it("岁运相战: hurts when the favourable stem is overpowered, unless eased", () => {
+    // Year 丙 controls luck 庚. No earth or water stem outside the Day Master to ease it.
+    const c = "甲寅 丙寅 甲寅 丙寅";
+    expect(run(c, "丙午", ["metal"], { luck: "庚午" }).get("luck_conflict")).toMatchObject({ controller: "year", favoured: "controlled", eased: null, effect: -1 });
+    expect(run(c, "丙午", ["fire"], { luck: "庚午" }).get("luck_conflict")).toMatchObject({ favoured: "controller", effect: 1 });
+    expect(run(c, "丙午", ["fire", "metal"], { luck: "庚午" }).get("luck_conflict")).toMatchObject({ favoured: null, effect: 0 });
+    expect(run(c, "丙子", ["metal"], { luck: "庚申" }).get("luck_conflict")).toMatchObject({ eased: "seated", effect: 0 });
+    for (const month of ["戊寅", "壬寅"]) expect(run(`甲寅 ${month} 甲寅 丙寅`, "丙午", ["metal"], { luck: "庚午" }).get("luck_conflict")).toMatchObject({ eased: "mediated", effect: 0 });
+  });
+  it("岁运相战: a favourable luck stem does not subdue the year, and combining or months do not count", () => {
+    const c = "甲寅 丙寅 甲寅 丙寅";
+    expect(run(c, "庚午", ["fire"], { luck: "丙午" }).get("luck_conflict")).toMatchObject({ eased: "weak", effect: 0 }); // rootless year stem
+    expect(run(c, "庚申", ["fire"], { luck: "丙午" }).get("luck_conflict")).toMatchObject({ controller: "luck", favoured: "controller", eased: null, effect: 0 });
+    expect(run(c, "庚申", ["metal"], { luck: "丙午" }).get("luck_conflict")).toMatchObject({ controller: "luck", favoured: "controlled", effect: -1 });
+    expect(run(c, "丙午", ["metal"], { luck: "辛未" }).get("luck_conflict")).toBeUndefined(); // 丙辛 combine
+    expect(run(c, "丙午", ["metal"], { luck: "庚午", month: true }).get("luck_conflict")).toBeUndefined();
+  });
+  it("贪合忘冲 is noted but never changes the clash", () => {
+    const plain = run("壬子 壬子 庚午 庚辰", "戊子", ["earth"]).get("clash");
+    const paired = run("壬子 壬子 庚午 庚辰", "戊子", ["earth"], { luck: "乙丑" }).get("clash");
+    expect(plain).toMatchObject({ easedBy: [], effect: 1 });
+    expect(paired).toMatchObject({ easedBy: [{ by: "luck", pairsWith: "transit" }], effect: 1 }); // 丑 pairs with 子
+    expect(run("己未 壬子 庚午 庚辰", "戊子", ["earth"]).get("clash")).toMatchObject({ easedBy: [{ by: "year", pairsWith: "target" }] }); // 未 pairs with 午
+  });
+  it("贪合忘冲 tells the birth-year pillar from the passing year", () => {
+    const f = annualForecast(natal, 2024); // 辰 clashes the 戌 luck pillar, which pairs with the birth year's 卯
+    const clash = f.reasons.find((r) => r.rule === "clash")!;
+    expect(clash.easedBy).toEqual([{ by: "year", pairsWith: "target" }]);
+    expect(easeNote(clash.easedBy, "year")).toContain("because your year pillar pairs with the clashed branch");
+    const months = [2024, 2025, 2026, 2027].flatMap((y) => annualForecast(natal, y).months.flatMap((m) => m.reasons));
+    const fromYear = months.flatMap((r) => (r.rule === "clash" ? r.easedBy : [])).filter((e) => e.by === "transit_year");
+    expect(fromYear.length).toBeGreaterThan(0);
+    expect(easeNote(fromYear, "month")).toContain("the year");
   });
   it("冲: a weak clash provokes an unfavourable element and leaves a favourable one unharmed", () => {
     const strongFire = "丙寅 甲午 丙午 甲午";

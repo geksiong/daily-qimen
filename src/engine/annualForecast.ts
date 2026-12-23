@@ -5,7 +5,7 @@
 import { annualStars, type AnnualStars } from "./annualStars";
 import {
   branchesClash, branchesHarm, branchesPunish, controllerOf, findInteractions, producerOf, tenGodOf,
-  SLOTS, STEM_COMBOS, type Interaction, type PillarRef, type Slot,
+  SIX_COMBOS, SLOTS, STEM_COMBOS, type Interaction, type PillarRef, type Slot,
 } from "./baziEngine";
 import { BRANCH_INFO, STEM_INFO, type Branch, type Element, type Stem, type TenGod } from "./glossary";
 import type { Natal } from "./natal";
@@ -85,6 +85,8 @@ export type Outlook = (typeof OUTLOOKS)[number];
 /** What a step does to the outlook: improves it, worsens it, or is noted without moving it. */
 export type Effect = 1 | 0 | -1;
 export type ClashTarget = Slot | "luck";
+/** 贪合忘冲: a branch that forms a 六合 with one side of a clash. Noted only; it never changes the effect. */
+export interface ClashEase { by: ClashTarget | "transit_year"; pairsWith: "transit" | "target" }
 
 export type OutlookReason =
   /** 天干: the leading influence, unless it has no root (虚浮) or is tied up by another stem (合绊). */
@@ -92,7 +94,9 @@ export type OutlookReason =
   /** 地支: `group` is set when the branch completes a full trio and so acts as that element. */
   | { rule: "branch"; element: Element; favourable: boolean; group: "three_harmony" | "directional" | null; effect: Effect }
   /** 冲: judged by what is clashed and whether the clash is strong enough to remove it. */
-  | { rule: "clash"; targets: ClashTarget[]; element: Element; favourable: boolean; result: "removes" | "provokes" | "storage"; effect: Effect }
+  | { rule: "clash"; targets: ClashTarget[]; element: Element; favourable: boolean; result: "removes" | "provokes" | "storage"; effect: Effect; easedBy: ClashEase[] }
+  /** 战: the luck stem and year stem control one another (岁运相战). Years only. */
+  | { rule: "luck_conflict"; controller: "luck" | "year"; controls: Element; by: Element; favoured: "controller" | "controlled" | null; eased: "weak" | "seated" | "mediated" | null; effect: Effect }
   /** 日犯岁君: the Day Master controls the year stem (same polarity). */
   | { rule: "offends_year"; excuse: "not_weak" | "favourable" | "rescued" | "yin" | null; effect: Effect }
   /** 岁伤日干: the year stem controls the Day Master (same polarity). */
@@ -136,7 +140,9 @@ export function judge(
   //    The Day Master's own combination does not tie the stem up.
   const stemEl = STEM_INFO[stem].element;
   const stemGood = good(stemEl);
-  const rooted = [transit, ...context].some((r) => hiddenStemsOf(r.pillar.branch).some((h) => STEM_INFO[h.stem].element === stemEl));
+  const holds = (b: Branch, e: Element) => hiddenStemsOf(b).some((h) => STEM_INFO[h.stem].element === e);
+  const isRooted = (e: Element) => [transit, ...context].some((r) => holds(r.pillar.branch, e));
+  const rooted = isRooted(stemEl);
   const boundTo = context.filter((r) => r.key !== "natal.day" && combines(r.pillar.stem, stem)).map((r) => r.key);
   const limit = boundTo.length ? "bound" : rooted ? null : "unrooted";
   reasons.push({ rule: "stem", element: stemEl, favourable: stemGood, limit, boundTo, effect: limit ? 0 : effectOf(stemGood) });
@@ -163,8 +169,13 @@ export function judge(
       + (luck && [e, producerOf(e)].includes(mainElement(luck.pillar.branch)) ? 1 : 0);
     const result = own === target ? "storage" : side(own) >= side(target) ? "removes" : "provokes"; // 辰戌丑未较轻
     const effect: Effect = result === "storage" ? 0 : result === "removes" ? effectOf(!targetGood) : targetGood ? 0 : -1;
+    const refTarget = (key: string): ClashEase["by"] => (key.startsWith("natal.") ? (key.slice(6) as Slot) : key === "transit.luck" ? "luck" : "transit_year");
+    const pairs = (a: Branch, b: Branch) => SIX_COMBOS.some(([p, q]) => (p === a && q === b) || (p === b && q === a));
+    const easedBy = context.flatMap((r): ClashEase[] =>
+      pairs(r.pillar.branch, branch) ? [{ by: refTarget(r.key), pairsWith: "transit" }]
+      : pairs(r.pillar.branch, hit[0]!.pillar.branch) ? [{ by: refTarget(r.key), pairsWith: "target" }] : []);
     reasons.push({
-      rule: "clash", element: target, favourable: targetGood, result, effect,
+      rule: "clash", element: target, favourable: targetGood, result, effect, easedBy,
       targets: hit.map((r) => (r.key === "transit.luck" ? "luck" : (r.key.slice(6) as Slot))),
     });
     level += effect;
@@ -199,6 +210,27 @@ export function judge(
     const effect: Effect = branchFavourable === stemFavourable ? effectOf(branchFavourable) : 0; // 盖头截脚，吉凶减半
     reasons.push({ rule: "luck", branchFavourable, stemFavourable, effect });
     level += effect;
+
+    // 战: 岁克运，日主喜庚则凶，喜丙则吉. A stem pair that combines is 和, not 战, and is already "bound" in step 1.
+    const ls = luck.pillar.stem;
+    const byYear = controls(stem, ls);
+    if ((byYear || controls(ls, stem)) && !combines(ls, stem)) {
+      const [c, t] = byYear ? [transit.pillar, luck.pillar] : [luck.pillar, transit.pillar];
+      const by = STEM_INFO[c.stem].element, controlled = STEM_INFO[t.stem].element;
+      const favoured = good(by) === good(controlled) ? null : good(by) ? "controller" : "controlled";
+      // 局中得戊己泄丙，得壬癸克丙则吉: another natal stem that links the two elements or controls the controller.
+      const link = SLOTS.filter((s) => s !== "day").some((s) => {
+        const e = natal.pillars[s] && STEM_INFO[natal.pillars[s].stem].element;
+        return e && (producerOf(e) === by || controllerOf(by) === e);
+      });
+      const eased = limit || !isRooted(by) ? "weak"
+        : favoured !== "controlled" ? null
+        : holds(t.branch, controlled) && !holds(c.branch, by) ? "seated" // 要丙坐子辰，庚坐申辰
+        : link ? "mediated" : null;
+      const step: Effect = eased || !favoured ? 0 : favoured === "controlled" ? -1 : byYear ? 1 : 0; // 喜丙，则岁不降运
+      reasons.push({ rule: "luck_conflict", controller: byYear ? "year" : "luck", controls: controlled, by, favoured, eased, effect: step });
+      level += step;
+    }
   }
 
   const outlook: Outlook = level >= 2 ? "supportive" : level <= -2 ? "challenging" : "mixed";
