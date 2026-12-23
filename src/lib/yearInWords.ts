@@ -47,10 +47,10 @@ export function yearInWords(f: AnnualForecast, nowMs: number): YearInWords {
   const helped = areas((p) => p.contacts.some((c) => c.effect > 0)), strained = areas((p) => p.contacts.some((c) => c.effect < 0));
   const stirred = areas((p) => p.contacts.some((c) => c.type === "clash" && c.effect === 0));
   if (helped) about.push(`Changes involving ${helped} can work in your favour.`);
-  if (strained) about.push(`Go carefully with ${strained}, where change or strain is likelier.`);
+  if (strained) about.push(`Go carefully with ${strained}, where change or strain is likelier: prepare early and talk things through.`);
   if (stirred) about.push(`You may notice some movement around ${stirred}.`);
   if (f.reasons.some((r) => r.effect < 0 && (r.rule === "offends_year" || r.rule === "opposes_day" || r.rule === "year_equals_luck"))) {
-    about.push("The year may ask more of you than usual, so protect your rest.");
+    about.push("The year may ask more of you than usual, so choose what matters most and protect your rest.");
   }
 
   const decade = f.reasons.find((r) => r.rule === "luck");
@@ -65,10 +65,10 @@ export function yearInWords(f: AnnualForecast, nowMs: number): YearInWords {
   const good = ahead(strong.months), hard = ahead(careful.months);
   const still = current ? " left this year" : "";
   if (good.length) timing.push(`The ${strong.leaning ? "slightly easier" : "best"} time${still} for moving plans forward is roughly ${monthsInWords(good)}.`);
-  if (hard.length) timing.push(`Take things ${careful.leaning ? "a little slower" : "more slowly"} around ${monthsInWords(hard)}.`);
+  if (hard.length) timing.push(`Take things ${careful.leaning ? "a little slower" : "more slowly"} around ${monthsInWords(hard)}, and use the time to prepare, review or learn.`);
 
-  if (f.taiSui.includes("zhi")) timing.push("It is also the year of your own birth animal, by tradition a time to keep a low profile.");
-  if (f.taiSui.includes("chong")) timing.push("The year's animal is also the opposite of yours, by tradition a sign of change.");
+  if (f.taiSui.includes("zhi")) timing.push("It is also the year of your own birth animal, when you may be more visible and have more asked of you. Choose a few priorities and pace yourself.");
+  if (f.taiSui.includes("chong")) timing.push("The year's animal is also the opposite of yours, by tradition a sign of change, so it can suit a change you already want. Keep something in reserve.");
 
   return { opening: YEAR_OPENING[f.lean === "supportive" ? "leaning_supportive" : f.lean ? "leaning_challenging" : f.outlook], about: about.join(" "), timing: timing.join(" ") };
 }

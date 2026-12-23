@@ -1,4 +1,7 @@
-/** Text for the annual forecast. Tendencies and suggestions only: never predict illness, death, divorce or loss. */
+/**
+ * Text for the annual forecast. Tendencies and suggestions only: never predict illness, death, divorce or loss.
+ * A difficulty is named plainly, then paired with something useful to do. Keep the caution; never urge haste, risk or spending. VERIFY: V6.4
+ */
 import type { ClashEase, Effect, Outlook, SpecialEvent, TaiSuiRelation } from "@/engine/annualForecast";
 import type { YearCycleStar, YearExtraStar } from "@/engine/annualStars";
 import type { PunishmentKind, Slot } from "@/engine/baziEngine";
@@ -16,22 +19,22 @@ export const YEAR_OPENING: Record<Outlook | "leaning_supportive" | "leaning_chal
   supportive: "A good year overall. More is working for you than against you, so it is a good time to move plans forward.",
   leaning_supportive: "A mixed year that leans in your favour. Go ahead with what matters, but choose your timing.",
   mixed: "An even year, with help and difficulty in roughly equal measure. Choose your timing and stay flexible.",
-  leaning_challenging: "A mixed year with a little more against you than for you. Keep plans flexible and leave some slack.",
-  challenging: "A demanding year overall. More is working against you than for you, so pace yourself and prepare before big moves.",
+  leaning_challenging: "A mixed year with a little more against you than for you. Put your effort into a few priorities and leave some slack.",
+  challenging: "A demanding year overall. More is working against you than for you, so choose fewer goals, prepare well and build strength for later.",
 };
 
 /** `help` is shown when the element is favourable, `watch` when it is not. */
 export const TEN_GOD_THEME: Record<TenGod, { theme: string; help: string; watch: string }> = {
-  bi_jian: { theme: "Peers, independence and standing on your own feet.", help: "Friends and colleagues can back you; shared efforts go well.", watch: "Rivalry or stubbornness can drain time and money. Agree terms early." },
-  jie_cai: { theme: "Competition, bold moves and shared resources.", help: "Drive and teamwork can open doors that caution would not.", watch: "Be careful with lending, guarantees and impulsive spending." },
-  shi_shen: { theme: "Creativity, enjoyment and steady output.", help: "Good for making, teaching and work that shows your skill.", watch: "Comfort can slide into drift. Keep a routine and finish things." },
-  shang_guan: { theme: "Expression, originality and questioning the rules.", help: "Good for performance, new ideas and standing out.", watch: "Sharp words can strain ties with managers or authorities. Pause before replying." },
-  pian_cai: { theme: "Opportunity, deals and wider networks.", help: "Open to side projects, sales and new contacts.", watch: "Fast gains can tempt you to overreach. Set limits first." },
-  zheng_cai: { theme: "Earned income, practical matters and commitment.", help: "Steady work and careful budgeting pay off.", watch: "Money or duties can take up all your energy. Avoid taking on too much." },
-  qi_sha: { theme: "Pressure, challenge and decisive action.", help: "Demanding tasks can build authority and respect.", watch: "Stress can build up. Protect rest and avoid needless confrontation." },
-  zheng_guan: { theme: "Responsibility, status and structure.", help: "Good for recognition, formal roles and orderly progress.", watch: "Rules and expectations can feel heavy. Keep paperwork in order." },
-  pian_yin: { theme: "Insight, specialist study and time alone.", help: "Good for research, unusual skills and reflection.", watch: "Overthinking or isolation can stall action. Stay in touch with people." },
-  zheng_yin: { theme: "Learning, support and protection.", help: "Good for study, mentors and qualifications.", watch: "Relying on others or waiting for certainty can slow you down." },
+  bi_jian: { theme: "Peers, independence and standing on your own feet.", help: "Friends and colleagues can back you; shared efforts go well.", watch: "Rivalry or stubbornness can drain time and money. Find allies whose strengths differ from yours, and agree terms early." },
+  jie_cai: { theme: "Competition, bold moves and shared resources.", help: "Drive and teamwork can open doors that caution would not.", watch: "Rivals and impulsive spending can cost you. Share credit, turn competitors into partners where you can, and put loans in writing." },
+  shi_shen: { theme: "Creativity, enjoyment and steady output.", help: "Good for making, teaching and work that shows your skill.", watch: "Comfort can slide into drift. Pick one project you enjoy, set a date and finish it." },
+  shang_guan: { theme: "Expression, originality and questioning the rules.", help: "Good for performance, new ideas and standing out.", watch: "Sharp words can strain ties with managers or authorities. Put the criticism to work: bring a better idea, and choose your moment." },
+  pian_cai: { theme: "Opportunity, deals and wider networks.", help: "Open to side projects, sales and new contacts.", watch: "Fast gains can tempt you to overreach. Choose one or two openings, set a limit and test them small." },
+  zheng_cai: { theme: "Earned income, practical matters and commitment.", help: "Steady work and careful budgeting pay off.", watch: "Money or duties can take up all your energy. Hand over what you can, and do fewer things well." },
+  qi_sha: { theme: "Pressure, challenge and decisive action.", help: "Demanding tasks can build authority and respect.", watch: "Pressure can build up. Choose one hard challenge that matters, prepare well, and protect your rest." },
+  zheng_guan: { theme: "Responsibility, status and structure.", help: "Good for recognition, formal roles and orderly progress.", watch: "Rules and expectations can feel heavy. Agree what is expected of you, keep paperwork in order, and let reliability build trust." },
+  pian_yin: { theme: "Insight, specialist study and time alone.", help: "Good for research, unusual skills and reflection.", watch: "Overthinking or isolation can stall action. Try one idea in practice, and talk it through with someone." },
+  zheng_yin: { theme: "Learning, support and protection.", help: "Good for study, mentors and qualifications.", watch: "Relying on others or waiting for certainty can slow you down. Use what you already know and take a small first step." },
 };
 
 export const SLOT_AREA: Record<Slot, string> = {
@@ -84,11 +87,11 @@ export const DEBATED_COPY: Record<PunishmentKind | "harm", { hanzi: string; engl
 };
 
 export const TAI_SUI_COPY: Record<TaiSuiRelation, { hanzi: string; english: string; meaning: string }> = {
-  zhi: { hanzi: "值太岁", english: "Own year", meaning: "The year repeats your birth-year animal. Traditionally a year of change; keep a low profile." },
-  chong: { hanzi: "冲太岁", english: "Clash", meaning: "The year opposes your birth-year animal. Movement and change are likelier; plan for them." },
-  xing: { hanzi: "刑太岁", english: "Punishment", meaning: "Friction with rules or people. Check details and keep agreements clear." },
-  hai: { hanzi: "害太岁", english: "Harm", meaning: "Misunderstandings come more easily. Confirm things directly." },
-  po: { hanzi: "破太岁", english: "Destruction", meaning: "Small disruptions to plans. Leave some slack." },
+  zhi: { hanzi: "值太岁", english: "Own year", meaning: "The year repeats your birth-year animal. You may be more visible, with more asked of you. Choose a few priorities and pace yourself. Older advice is to keep a low profile." },
+  chong: { hanzi: "冲太岁", english: "Clash", meaning: "The year opposes your birth-year animal. Movement and change are likelier. Start a change you already want, and keep something in reserve." },
+  xing: { hanzi: "刑太岁", english: "Punishment", meaning: "Friction with rules or people is likelier. Use it to tidy up agreements, check details and settle small issues early." },
+  hai: { hanzi: "害太岁", english: "Harm", meaning: "Misunderstandings come more easily. Speak to people directly, and invest in the relationships you rely on." },
+  po: { hanzi: "破太岁", english: "Destruction", meaning: "Small disruptions to plans are likelier. Fix weak spots early, and have a second option ready." },
 };
 
 export const SPECIAL_COPY: Record<SpecialEvent["type"], { hanzi: string; english: string; meaning: string }> = {
@@ -109,18 +112,18 @@ export const STAR_TONE: Record<StarTone, { label: string; tone: string }> = {
  * come from the sources in VERIFICATION V2.10. The wording is this app's own. VERIFY: V6.3
  */
 export const STAR_COPY: Record<YearCycleStar | YearExtraStar, { hanzi: string; english: string; tone: StarTone; meaning: string; suggestion: string }> = {
-  tai_sui: { hanzi: "太岁", english: "Tai Sui", tone: "care", meaning: "The year's ruling star sits on your own animal, so its themes feel closer to home.", suggestion: "Choose a few priorities and avoid needless confrontation." },
+  tai_sui: { hanzi: "太岁", english: "Tai Sui", tone: "care", meaning: "The year's ruling star sits on your own animal, so its themes feel closer to home.", suggestion: "Use the attention for a few priorities, pace yourself, and let small quarrels go." },
   tai_yang: { hanzi: "太阳", english: "Sun", tone: "helpful", meaning: "Warmth, visibility and support from others.", suggestion: "Let your work be seen, and ask for introductions." },
-  sang_men: { hanzi: "丧门", english: "Mourning Gate", tone: "care", meaning: "Traditionally a star of sadness and farewells. Read here as a theme of care, not a prediction.", suggestion: "Make time for family and older relatives, and for things that lift your mood." },
+  sang_men: { hanzi: "丧门", english: "Mourning Gate", tone: "care", meaning: "Traditionally a star of sadness and farewells. Read here as a theme of care, not a prediction.", suggestion: "Visit or call the people who matter, and plan things that lift your mood." },
   tai_yin: { hanzi: "太阴", english: "Moon", tone: "helpful", meaning: "Quiet support, patience and behind-the-scenes help.", suggestion: "Build slowly, save steadily and listen to trusted advice." },
-  guan_fu: { hanzi: "官符", english: "Official Charm", tone: "care", meaning: "Traditionally about rules, paperwork and disputes.", suggestion: "Read contracts closely, meet deadlines and keep written records." },
-  si_fu: { hanzi: "死符", english: "Death Charm", tone: "care", meaning: "An old name for energy at its low point. Read here as things slowing down, not a prediction.", suggestion: "Finish or let go of what has stalled, and watch small expenses." },
-  sui_po: { hanzi: "岁破", english: "Year Breaker", tone: "care", meaning: "Your animal sits opposite the year, which points to change. It is also called 大耗, the star of large expenses.", suggestion: "Plan changes you already want, and set a budget before big purchases." },
+  guan_fu: { hanzi: "官符", english: "Official Charm", tone: "care", meaning: "Traditionally about rules, paperwork and disputes.", suggestion: "Get your paperwork in order early, read contracts closely, and ask an expert when unsure." },
+  si_fu: { hanzi: "死符", english: "Death Charm", tone: "care", meaning: "An old name for energy at its low point. Read here as things slowing down, not a prediction.", suggestion: "Clear space for something new: finish or let go of what has stalled, and trim small expenses." },
+  sui_po: { hanzi: "岁破", english: "Year Breaker", tone: "care", meaning: "Your animal sits opposite the year, which points to change. It is also called 大耗, the star of large expenses.", suggestion: "Start a change you already want, in stages, and set a budget before big purchases." },
   long_de: { hanzi: "龙德", english: "Dragon Virtue", tone: "helpful", meaning: "Goodwill and help in smoothing out difficulties.", suggestion: "Reach out to mentors, and return favours." },
-  bai_hu: { hanzi: "白虎", english: "White Tiger", tone: "care", meaning: "Traditionally a fierce star of haste and conflict. Read here as a call to slow down, not a prediction.", suggestion: "Avoid rushing, take normal safety precautions and cool off before replying." },
+  bai_hu: { hanzi: "白虎", english: "White Tiger", tone: "care", meaning: "Traditionally a fierce star of haste and conflict. Read here as strong drive that needs direction, not a prediction.", suggestion: "Put the drive into one demanding goal. Don't rush, take normal safety precautions, and cool off before replying." },
   fu_de: { hanzi: "福德", english: "Fortune Virtue", tone: "helpful", meaning: "Good fortune that comes through kindness and good conduct.", suggestion: "Be generous with time and credit; steady goodwill pays back." },
-  diao_ke: { hanzi: "吊客", english: "Condolence Guest", tone: "care", meaning: "Traditionally a star of worry and mourning. Read here as a theme of care, not a prediction.", suggestion: "Talk worries over early with someone you trust, and keep your routines steady." },
-  bing_fu: { hanzi: "病符", english: "Illness Charm", tone: "care", meaning: "Last year's ruling star, now fading. Read here as leftover tiredness, not a prediction.", suggestion: "Clear old tasks and protect your rest and routines." },
+  diao_ke: { hanzi: "吊客", english: "Condolence Guest", tone: "care", meaning: "Traditionally a star of worry and mourning. Read here as a theme of care, not a prediction.", suggestion: "Talk worries over early with someone you trust, offer support to others, and keep your routines steady." },
+  bing_fu: { hanzi: "病符", english: "Illness Charm", tone: "care", meaning: "Last year's ruling star, now fading. Read here as leftover tiredness, not a prediction.", suggestion: "Clear old tasks, then rebuild good habits around rest and routine." },
   hong_luan: { hanzi: "红鸾", english: "Red Phoenix", tone: "helpful", meaning: "Romance, celebrations and new relationships.", suggestion: "Say yes to invitations, or plan something special with a partner." },
   tian_xi: { hanzi: "天喜", english: "Heavenly Joy", tone: "helpful", meaning: "Happy occasions and lighter moods.", suggestion: "Mark good news and bring people together." },
   yi_ma: { hanzi: "驿马", english: "Travelling Horse", tone: "mixed", meaning: "Movement: travel, moving home or a change of role.", suggestion: "Choose your moves on purpose, and leave time to settle." },
