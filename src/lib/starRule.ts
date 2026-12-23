@@ -27,5 +27,12 @@ export function starRule(star: YearCycleStar | YearExtraStar, year: Branch): str
     case "hua_gai": return `The last (storage) branch of the year's 三合 trio: ${trioText} → ${target}.`;
     case "gu_chen": return `The branch just after the year's season: ${season} → ${target}.`;
     case "gua_su": return `The branch just before the year's season: ${season} → ${target}.`;
+    case "sui_he": return `The year branch's 六合 partner: ${zh(year)} → ${target}.`;
+    case "tian_de": return `Shares the branch of 福德, 9 forward from the year branch: ${zh(year)} → ${target}.`;
+    case "yue_de": return `Shares the branch of 死符, 5 forward from the year branch: ${zh(year)} → ${target}.`;
+    case "zi_wei": return `Shares the branch of 龙德, 7 forward from the year branch: ${zh(year)} → ${target}.`;
+    case "jie_sha": return `First of the 三煞, 1 branch after the year's 三合 trio ends: ${trioText} → ${target}.`;
+    case "zai_sha": return `Second of the 三煞, 2 branches after the year's 三合 trio ends: ${trioText} → ${target}.`;
+    case "sui_sha": return `Third of the 三煞, 3 branches after the year's 三合 trio ends: ${trioText} → ${target}.`;
   }
 }
