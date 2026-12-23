@@ -260,7 +260,7 @@ export function AnnualForecastView() {
         <h3 className="mb-3 mt-6 flex items-baseline gap-2"><Zh serif className="text-lg">流年神煞</Zh><span className="text-sm text-ink-soft">Stars of the year for the {BRANCH_INFO[natal.pillars.year.branch].animal}</span></h3>
         <YearStars stars={f.stars} year={f.pillar.branch} />
         <p className="mt-3 text-xs text-ink-soft">
-          Everyone born in the year of the {BRANCH_INFO[natal.pillars.year.branch].animal} shares these stars, and they do not change the outlook above. The animal year starts at Li Chun, so January and February birthdays may differ from Lunar New Year lists. Star positions follow classical tables; the advice is this app&rsquo;s own.{" "}
+          Everyone born in the year of the {BRANCH_INFO[natal.pillars.year.branch].animal} shares these stars, and they do not change the outlook above. The animal year starts at Li Chun, so January and February birthdays may differ from Lunar New Year lists. Star positions follow classical tables, except Purple Star (<Zh>紫微</Zh>), which follows modern practice; the advice is this app&rsquo;s own.{" "}
           <Link href={`/bazi/zodiac/?year=${f.year}`} className="underline underline-offset-2">See all twelve animals</Link>
         </p>
       </section>

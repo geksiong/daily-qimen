@@ -53,7 +53,7 @@ export const STAR_TONE: Record<StarTone, { label: string; tone: string }> = {
 };
 
 /**
- * Annual stars. Only the placements and, for the twelve-star cycle, which four are favourable (太阳 太阴 龙德 福德)
+ * Annual stars. Only the placements (紫微 from modern sources only) and, for the twelve-star cycle, which four are favourable (太阳 太阴 龙德 福德)
  * come from the sources in VERIFICATION V2.10. The wording is this app's own. VERIFY: V6.3
  */
 export const STAR_COPY: Record<YearCycleStar | YearExtraStar, { hanzi: string; english: string; tone: StarTone; meaning: string; suggestion: string }> = {
@@ -77,4 +77,11 @@ export const STAR_COPY: Record<YearCycleStar | YearExtraStar, { hanzi: string; e
   hua_gai: { hanzi: "华盖", english: "Canopy Star", tone: "mixed", meaning: "Art, study and reflection, with a liking for solitude.", suggestion: "Use quiet time for learning or creative work, and stay in touch with friends." },
   gu_chen: { hanzi: "孤辰", english: "Solitary Star", tone: "care", meaning: "A more independent mood; you may feel on your own at times.", suggestion: "Enjoy time alone, but keep regular plans with others." },
   gua_su: { hanzi: "寡宿", english: "Lonesome Star", tone: "care", meaning: "A quieter, more private mood.", suggestion: "Say what you need instead of withdrawing." },
+  sui_he: { hanzi: "岁合", english: "Year Harmony", tone: "helpful", meaning: "Your animal pairs with the year's animal, which points to cooperation and goodwill.", suggestion: "Work with partners, and settle agreements you have been discussing." },
+  tian_de: { hanzi: "天德", english: "Heavenly Virtue", tone: "helpful", meaning: "Protection and kindness that soften difficulties.", suggestion: "Act fairly, and accept help when it is offered." },
+  yue_de: { hanzi: "月德", english: "Monthly Virtue", tone: "helpful", meaning: "Gentle support that eases everyday problems.", suggestion: "Mend a strained relationship, and thank the people who steady you." },
+  zi_wei: { hanzi: "紫微", english: "Purple Star", tone: "helpful", meaning: "Support from people in senior positions, and a steadier standing.", suggestion: "Ask someone experienced for advice, and take on a responsibility you are ready for." },
+  jie_sha: { hanzi: "劫煞", english: "Robbery Sha", tone: "care", meaning: "Traditionally a star of loss and theft. Read here as a reminder to protect what you have, not a prediction.", suggestion: "Check your security and passwords, and be careful with loans and guarantees." },
+  zai_sha: { hanzi: "灾煞", english: "Calamity Sha", tone: "care", meaning: "Traditionally a star of sudden trouble. Read here as a reminder to prepare, not a prediction.", suggestion: "Keep insurance and backups up to date, and leave room in your plans." },
+  sui_sha: { hanzi: "岁煞", english: "Year Sha", tone: "care", meaning: "Traditionally a star of obstacles. Read here as slower progress, not a prediction.", suggestion: "Allow extra time, and avoid forcing big changes." },
 };

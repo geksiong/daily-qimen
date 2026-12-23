@@ -187,6 +187,9 @@ Placement by year branch, compared with the birth-year branch (VERIFICATION V2.1
 - **红鸾** is 卯 in a 子 year and moves backward; **天喜** is opposite it. (《三命通会》 卷三 also has a seasonal 天喜, not used.)
 - **驿马, 桃花, 将星, 华盖** come from the year branch's trio: the opposite of its first branch, its 沐浴 branch, its middle and its storage branch.
 - **孤辰 / 寡宿** are the branches just after / just before the year's seasonal group (巳午未 → 申 / 辰).
+- **岁合** is the year branch's 六合 partner (午 → 未).
+- **天德, 月德, 紫微** share a branch with 福德 (+9), 死符 (+5) and 龙德 (+7). These are the yearly stars, not the month-based 天德 / 月德 of a natal chart, nor the 紫微 of Zi Wei Dou Shu.
+- **三煞** (劫煞, 灾煞, 岁煞) are the three branches after the year's trio ends (寅午戌 → 亥, 子, 丑).
 
 ## 4. Qimen Dunjia Engine (`src/engine/qimenEngine.ts`) — Shi Jia hour chart (D1)
 ### 4.1 Solar term & Dun

@@ -73,7 +73,7 @@ export function ZodiacView() {
         </nav>
         <p className="text-xs text-ink-soft">
           Animal years start at Li Chun (<Zh>立春</Zh>), around 4 February, not at Lunar New Year. If you were born in January or early February, your animal may be the one before.
-          The stars are a general guide shared by everyone born under an animal. Star positions follow classical tables; the advice is this app&rsquo;s own.
+          The stars are a general guide shared by everyone born under an animal. Star positions follow classical tables, except Purple Star (<Zh>紫微</Zh>), which follows modern practice; the advice is this app&rsquo;s own.
         </p>
       </div>
 
