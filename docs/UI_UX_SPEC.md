@@ -81,7 +81,7 @@ Advisor answers "what should I do?"; Practitioner answers "why, and by which met
 | Screen | Advisor | Practitioner |
 |---|---|---|
 | BaZi chart | Pillars, Day Master, helpful elements and the current decade in plain English. One toggle opens the technical detail. | Ten Gods, hidden stems, support ratio, element weights, method, transformations (合化) and Nobleman (贵人) always shown. |
-| Annual forecast | Outlook, themes, decade, Tai Sui and stars. The reasoning and the contacts with the natal chart are collapsed. | Everything open, plus the placement rule (起例) of each year star. |
+| Annual forecast | Outlook, year at a glance, themes, decade, Tai Sui, animal stars, personal stars and the year against each pillar. The reasoning and the full contact list are collapsed. | Everything open, plus the placement rule (起例) of each year star and personal star. |
 | Zodiac | Stars with meaning and suggestion. | Adds the placement rule of each star. |
 | Qimen (moment chart) | Verdict, host/guest and direction first, then the plate. Pillars, Ju, lead and formations are collapsed. | Full plate first, then the verdict and all casting detail. |
 | Today | Compass, plain-English banner. | Plate (hanzi first), banner with each signal's reasons, 宜/忌, San Sha and all three Five Yellow positions, marked excluded or for reference. |

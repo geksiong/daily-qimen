@@ -5,9 +5,9 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import {
-  OUTLOOK_COPY, SLOT_AREA, SPECIAL_COPY, TEN_GOD_THEME,
+  EFFECT_MARK, OUTLOOK_COPY, PERSONAL_STAR_COPY, SLOT_AREA, SPECIAL_COPY, TEN_GOD_THEME,
 } from "@/content/annualForecastCopy";
-import { annualForecast, baziYearAt, forecastExport, pillarEnglish, type Outlook, type OutlookReason, type TransitReading } from "@/engine/annualForecast";
+import { annualForecast, baziYearAt, forecastExport, pillarEnglish, yearSummary, type Outlook, type OutlookReason, type TransitReading } from "@/engine/annualForecast";
 import { SLOTS, type Interaction, type Slot } from "@/engine/baziEngine";
 import { BRANCH_INFO, ELEMENT_INFO, STEM_INFO, TEN_GOD_INFO } from "@/engine/glossary";
 import { computeNatal } from "@/engine/natal";
@@ -19,7 +19,10 @@ import { Technical } from "../ui/Technical";
 import { Bilingual } from "../ui/Bilingual";
 import { Zh } from "../ui/Zh";
 import { BaziTabs } from "./BaziTabs";
+import { PersonalStars } from "./PersonalStars";
+import { YearPillars } from "./YearPillars";
 import { TaiSuiList, YearStars } from "./YearStars";
+import { YearSummary } from "./YearSummary";
 import { INTERACTION_TEXT, POSITIVE_INTERACTIONS, SLOT_LABEL } from "./BaziView";
 
 const CARD = "rounded-[var(--radius-card)] border border-hairline bg-paper-raised";
@@ -84,17 +87,11 @@ function reasonText(r: OutlookReason, unit: "year" | "month"): [string, string] 
   }
 }
 
-const EFFECT = {
-  1: { mark: "+", label: "Helps: ", tone: "text-[var(--ok-fg)]" },
-  0: { mark: "·", label: "Noted: ", tone: "text-ink-soft" },
-  [-1]: { mark: "−", label: "Hinders: ", tone: "text-[var(--bad-fg)]" },
-} as const;
-
 function Reasons({ reading, unit }: { reading: TransitReading; unit: "year" | "month" }) {
   return (
     <ul className="space-y-1.5 text-sm">
       {reading.reasons.map((r) => {
-        const e = EFFECT[r.effect];
+        const e = EFFECT_MARK[r.effect];
         const [hanzi, text] = reasonText(r, unit);
         return (
           <li key={r.rule} className="flex gap-2">
@@ -168,6 +165,7 @@ export function AnnualForecastView() {
 
   const f = forecast;
   const y = natal.analysis.yongShen;
+  const summary = yearSummary(f);
   const date = (ms: number, withYear = false) =>
     new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", ...(withYear ? { year: "numeric" } : {}), timeZone: location.tz }).format(ms);
   const currentMonth = f.months.findIndex((m) => nowMs >= m.startEpochMs && nowMs < m.endEpochMs);
@@ -221,6 +219,11 @@ export function AnnualForecastView() {
         </div>
       </section>
 
+      <section aria-labelledby="summary">
+        <Heading id="summary" hanzi="年览">The year at a glance</Heading>
+        <YearSummary forecast={f} summary={summary} nowMs={nowMs} date={date} onPick={setPicked} />
+      </section>
+
       <section aria-labelledby="themes">
         <Heading id="themes" hanzi="主题">Themes of the year</Heading>
         <div className="grid gap-4 md:grid-cols-2">
@@ -265,12 +268,22 @@ export function AnnualForecastView() {
         </p>
       </section>
 
+      <section aria-labelledby="personal-stars">
+        <Heading id="personal-stars" hanzi="命中神煞">Your own stars this year</Heading>
+        <PersonalStars forecast={f} natal={natal} date={date} onPick={setPicked} />
+      </section>
+
       <section aria-labelledby="interactions">
-        <Heading id="interactions" hanzi="岁运">The year against your chart</Heading>
+        <Heading id="interactions" hanzi="岁运">The year against your pillars</Heading>
+        <YearPillars readings={f.pillars} />
+        <p className="mb-6 mt-3 text-xs text-ink-soft">
+          The areas of life are classical readings of the birth chart; applying them to a passing year is common modern practice. Clashes and full groups marked + or − already count towards the outlook above.{" "}
+          <Link href="/learn/bazi/#annual-forecast" className="underline underline-offset-2">How this is read</Link>
+        </p>
         {f.interactions.length + f.special.length === 0
-          ? <p className="text-sm text-ink-soft">The year forms no combinations or clashes with your chart.</p>
+          ? <p className="text-sm text-ink-soft">The year forms no combinations or clashes with your chart or luck pillar.</p>
           : (
-            <Technical summary={`Show ${f.interactions.length + f.special.length} ${f.interactions.length + f.special.length === 1 ? "contact" : "contacts"} between the year and your chart`}>
+            <Technical summary={`Show ${f.interactions.length + f.special.length} ${f.interactions.length + f.special.length === 1 ? "contact" : "contacts"} in full, including stems and the luck pillar`}>
               <ul className="space-y-4 text-sm">
                 <Specials reading={f} />
                 {f.interactions.map((it, i) => <InteractionRow key={i} it={it} self="transit.year" />)}
@@ -280,7 +293,7 @@ export function AnnualForecastView() {
         {!natal.timeKnown && <p className="mt-3 text-xs text-ink-soft">The birth time is unknown, so the hour pillar is left out.</p>}
       </section>
 
-      <section aria-labelledby="months">
+      <section id="month-by-month" aria-labelledby="months" className="scroll-mt-28 lg:scroll-mt-20">
         <Heading id="months" hanzi="流月">Month by month</Heading>
         <p className="mb-4 text-xs text-ink-soft">Months start at solar terms, not on the 1st. Each is read by the same principles as the year, without counting the decade again. Choose one for details.</p>
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-4">
@@ -301,6 +314,14 @@ export function AnnualForecastView() {
           </h3>
           <p><Bilingual hanzi={TEN_GOD_INFO[month.stemTenGod].hanzi} english={TEN_GOD_INFO[month.stemTenGod].english} />: {TEN_GOD_THEME[month.stemTenGod].theme}</p>
           <p>{OUTLOOK_COPY[month.outlook].english}{month.lean ? `, leaning ${month.lean}` : ""}.</p>
+          {month.personal.length > 0 && (
+            <ul className="space-y-1">
+              {month.personal.map(({ star }) => {
+                const c = PERSONAL_STAR_COPY[star];
+                return <li key={star}><Bilingual hanzi={c.hanzi} english={c.english} />: <span className="text-ink-soft">{c.meaning} {c.suggestion}</span></li>;
+              })}
+            </ul>
+          )}
           <Technical summary="Why this month?">
             <div className="space-y-4">
               <Reasons reading={month} unit="month" />

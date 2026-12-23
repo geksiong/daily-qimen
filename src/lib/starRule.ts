@@ -1,7 +1,9 @@
 /** Plain statement of how a year star reached an animal, for Practitioner mode (DOMAIN §3.6). */
 import { YEAR_CYCLE_STARS, extraStarBranches, type YearCycleStar, type YearExtraStar } from "@/engine/annualStars";
 import { THREE_HARMONY } from "@/engine/baziEngine";
-import { BRANCHES, BRANCH_INFO, type Branch } from "@/engine/glossary";
+import { BRANCHES, BRANCH_INFO, STEM_INFO, type Branch } from "@/engine/glossary";
+import type { Natal } from "@/engine/natal";
+import { personalStarBranches, type PersonalStar } from "@/engine/personalStars";
 
 const zh = (b: Branch) => BRANCH_INFO[b].hanzi;
 
@@ -34,5 +36,17 @@ export function starRule(star: YearCycleStar | YearExtraStar, year: Branch): str
     case "jie_sha": return `First of the 三煞, 1 branch after the year's 三合 trio ends: ${trioText} → ${target}.`;
     case "zai_sha": return `Second of the 三煞, 2 branches after the year's 三合 trio ends: ${trioText} → ${target}.`;
     case "sui_sha": return `Third of the 三煞, 3 branches after the year's 三合 trio ends: ${trioText} → ${target}.`;
+  }
+}
+
+/** Plain statement of how the natal chart places a personal star (DOMAIN §3.7). */
+export function personalStarRule(star: PersonalStar, natal: Pick<Natal, "pillars" | "guiRen">): string {
+  const { year, day } = natal.pillars;
+  const at = personalStarBranches(natal)[star];
+  const to = (b: readonly Branch[] | undefined) => (b ?? []).map(zh).join(", ");
+  switch (star) {
+    case "gui_ren": return `From the Day Master: ${STEM_INFO[day.stem].hanzi} → ${to(at.day)}.`;
+    case "kong_wang": return `The two branches missing from the day pillar's xun: ${day.hanzi} → ${to(at.day)}.`;
+    default: return `From the 三合 trio of the year and day branches: year ${zh(year.branch)} → ${to(at.year)}; day ${zh(day.branch)} → ${to(at.day)}.`;
   }
 }

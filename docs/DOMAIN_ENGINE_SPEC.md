@@ -191,6 +191,21 @@ Placement by year branch, compared with the birth-year branch (VERIFICATION V2.1
 - **天德, 月德, 紫微** share a branch with 福德 (+9), 死符 (+5) and 龙德 (+7). These are the yearly stars, not the month-based 天德 / 月德 of a natal chart, nor the 紫微 of Zi Wei Dou Shu.
 - **三煞** (劫煞, 灾煞, 岁煞) are the three branches after the year's trio ends (寅午戌 → 亥, 子, 丑).
 
+### 3.7 Personal stars (`src/engine/personalStars.ts`)
+Stars the natal chart places on a branch, reported when the year or month branch matches (VERIFICATION V2.11). Shown on the annual forecast and in Copy-for-AI; not an input to the outlook (§3.5).
+- **贵人** (天乙) from the Day Master (§6.1). **空亡** from the day pillar's xun.
+- **驿马, 桃花** from the trio of the year branch and of the day branch; both are used and the source pillar is recorded.
+- Month branches repeat each year, so each star's months do too.
+
+**Year summary** (`yearSummary`): restates §3.5. The theme is the stem's Ten God, or the branch's main one if the stem is 虚浮 or 合绊. Months listed are those with a full `supportive` / `challenging` outlook; if there are none, the mixed months leaning that way, labelled as such.
+
+### 3.8 Year against pillars (`src/engine/yearPillars.ts`)
+The year branch against each natal branch (VERIFICATION V2.12). Shown on the annual forecast and in Copy-for-AI (`against_pillars`). It restates §3.5 by pillar and adds nothing to the outlook.
+- **Area:** year = ancestors; month = parents, siblings; day branch = partner, home; hour = children. **Theme:** Ten God of the natal branch's main hidden stem.
+- **Clash:** result and effect come from §3.5 step 4. **Full 三合 / 三会:** the effect comes from step 2; a group that step does not use is noted only.
+- **Noted only (effect 0):** 六合 (transits never transform, so 合而不化，反为羁绊), half 三合, and a repeated branch.
+- **刑, 害:** listed separately as "schools differ", with no effect. 破 is not shown here, only under Tai Sui.
+
 ## 4. Qimen Dunjia Engine (`src/engine/qimenEngine.ts`) — Shi Jia hour chart (D1)
 ### 4.1 Solar term & Dun
 Find the solar term containing the UTC instant (§1.3). Yang Dun: 冬至 → 芒种 (forward). Yin Dun: 夏至 → 大雪 (backward).

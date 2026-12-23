@@ -9,8 +9,10 @@ import {
 } from "./baziEngine";
 import { BRANCH_INFO, STEM_INFO, type Branch, type Element, type Stem, type TenGod } from "./glossary";
 import type { Natal } from "./natal";
+import { personalStarsAt, type PersonalStarHit } from "./personalStars";
 import { beijingWall } from "./solarTime";
 import { hiddenStemsOf, pillarFromIndex, solarTermsInYear, type HiddenType, type LuckCycles, type LuckPillar, type Pillar } from "./tymeAdapter";
+import { yearAgainstPillars, type PillarReading } from "./yearPillars";
 
 // ── Year boundary and luck timing ───────────────────────────────────────────
 
@@ -215,6 +217,8 @@ export interface TransitReading extends Judgement {
   /** Only interactions this pillar takes part in. Keys: natal.<slot>, transit.luck, transit.year, transit.month. */
   interactions: Interaction[];
   special: SpecialEvent[];
+  /** Stars the natal chart places on this branch (§3.7). Shown only; they do not move the outlook. */
+  personal: PersonalStarHit[];
 }
 
 export interface AnnualForecast extends TransitReading {
@@ -222,6 +226,8 @@ export interface AnnualForecast extends TransitReading {
   taiSui: TaiSuiRelation[];
   /** Stars the year places on the birth-year animal. Shown only; they do not move the outlook. */
   stars: AnnualStars;
+  /** The year branch against each natal branch (§3.8). Restates the outlook's reasons by pillar. */
+  pillars: PillarReading[];
   /** Luck pillar in effect for most of the year; null before the first one starts. */
   luck: LuckPillar | null;
   /** Set when a new luck pillar begins within the year. */
@@ -256,6 +262,7 @@ function read(
     hidden: hiddenStemsOf(pillar.branch).map((h) => ({ ...h, tenGod: tenGodOf(dm, h.stem) })),
     ...judge(self, natal, context, interactions, luck),
     interactions, special,
+    personal: personalStarsAt(natal, pillar.branch),
   };
 }
 
@@ -273,9 +280,11 @@ export function annualForecast(natal: Natal, year: number): AnnualForecast {
     return at >= start && at < end;
   });
 
+  const reading = read("transit.year", pillar, start, end, natal, luck, null);
   return {
     year,
-    ...read("transit.year", pillar, start, end, natal, luck, null),
+    ...reading,
+    pillars: yearAgainstPillars(natal, pillar.branch, reading.interactions, reading.reasons),
     taiSui: taiSuiRelations(natal.pillars.year.branch, pillar.branch),
     stars: annualStars(natal.pillars.year.branch, pillar.branch),
     luck,
@@ -289,6 +298,29 @@ export function annualForecast(natal: Natal, year: number): AnnualForecast {
       // Five Tigers (五虎遁): a 甲子 year opens with 丙寅 (2), and months run on through the sixty-cycle.
       return read("transit.month", pillarFromIndex(pillar.index * 12 + 2 + k), from, to, natal, luckAt((from + to) / 2), pillar);
     }),
+  };
+}
+
+/** The year in brief: its leading theme and the months that stand out. Restates the forecast; judges nothing new. */
+export interface YearSummary {
+  /** Ten God of the stem, or of the branch when the stem has little effect. */
+  theme: { god: TenGod; favourable: boolean };
+  /** Month indexes. `leaning` is set when no month reaches the full outlook and mixed months leaning that way are listed instead. */
+  strong: { months: number[]; leaning: boolean };
+  careful: { months: number[]; leaning: boolean };
+}
+
+export function yearSummary(f: AnnualForecast): YearSummary {
+  const pick = (outlook: "supportive" | "challenging") => {
+    const where = (test: (m: TransitReading) => boolean) => f.months.flatMap((m, i) => (test(m) ? [i] : []));
+    const full = where((m) => m.outlook === outlook);
+    return full.length ? { months: full, leaning: false } : { months: where((m) => m.lean === outlook), leaning: true };
+  };
+  const stem = f.reasons.find((r) => r.rule === "stem")!, branch = f.reasons.find((r) => r.rule === "branch")!;
+  return {
+    theme: stem.limit ? { god: f.hidden[0]!.tenGod, favourable: branch.favourable } : { god: f.stemTenGod, favourable: stem.favourable },
+    strong: pick("supportive"),
+    careful: pick("challenging"),
   };
 }
 
@@ -310,12 +342,14 @@ export function forecastExport(f: AnnualForecast) {
     interactions: r.interactions.map((i) =>
       `${i.partial ? "partial " : ""}${i.type}${i.punishment ? ` (${i.punishment})` : ""}${i.element ? ` -> ${i.element}` : ""}: ${i.members.map((m) => m.key).join(" + ")}`),
     special: r.special.map((x) => ("slot" in x ? `${x.type}: natal.${x.slot}` : x.type)),
+    personal_stars: r.personal.map((h) => `${h.star}: from ${h.from.map((p) => `natal.${p}`).join(" + ")}`),
   });
   return {
     year: f.year,
     ...reading(f),
     tai_sui: f.taiSui,
     annual_stars: { main: f.stars.cycle, others: f.stars.extras },
+    against_pillars: f.pillars.map((p) => ({ pillar: `natal.${p.slot}`, ten_god: p.tenGod, contacts: p.contacts, schools_differ: p.debated })),
     luck_pillar: f.luck?.pillar.hanzi ?? null,
     luck_change: f.luckChange && { at_utc: iso(f.luckChange.atEpochMs), from: f.luckChange.from?.pillar.hanzi ?? null, to: f.luckChange.to.pillar.hanzi },
     months: f.months.map(reading),
