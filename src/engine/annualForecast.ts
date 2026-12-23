@@ -2,12 +2,13 @@
  * Annual forecast (流年, DOMAIN §3.5): the year and its twelve solar months read against the natal chart
  * and the luck pillar in effect. Pure. A BaZi year runs from Li Chun to the next Li Chun.
  */
+import { annualSectors } from "./annualSectors";
 import { annualStars, type AnnualStars } from "./annualStars";
 import {
   branchesClash, branchesHarm, branchesPunish, controllerOf, findInteractions, producerOf, tenGodOf,
   SIX_COMBOS, SLOTS, STEM_COMBOS, type Interaction, type PillarRef, type Slot,
 } from "./baziEngine";
-import { BRANCH_INFO, STEM_INFO, type Branch, type Element, type Stem, type TenGod } from "./glossary";
+import { BRANCH_INFO, PALACE_INFO, STEM_INFO, type Branch, type Element, type Stem, type TenGod } from "./glossary";
 import type { Natal } from "./natal";
 import { personalStarsAt, type PersonalStarHit } from "./personalStars";
 import { beijingWall } from "./solarTime";
@@ -385,6 +386,7 @@ export function forecastExport(f: AnnualForecast) {
     tai_sui: f.taiSui,
     annual_stars: { main: f.stars.cycle, others: f.stars.extras },
     against_pillars: f.pillars.map((p) => ({ pillar: `natal.${p.slot}`, ten_god: p.tenGod, contacts: p.contacts, schools_differ: p.debated })),
+    year_sectors: annualSectors(f.year).map((s) => ({ id: s.id, direction: s.palace === null ? "C" : PALACE_INFO[s.palace].direction, bearing: s.bearing })),
     luck_pillar: f.luck?.pillar.hanzi ?? null,
     repeats_luck_branch: f.repeatsLuckBranch,
     luck_change: f.luckChange && { at_utc: iso(f.luckChange.atEpochMs), from: f.luckChange.from?.pillar.hanzi ?? null, to: f.luckChange.to.pillar.hanzi },

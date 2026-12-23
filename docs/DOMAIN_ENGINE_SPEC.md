@@ -369,6 +369,11 @@ From tyme4ts (§0.2) for both day and hour; path per GLOSSARY §6.
 - **Si Jue (四绝):** the local calendar day before 立春, 立夏, 立秋, 立冬.
 - **Si Li (四离):** the local calendar day before 春分, 夏至, 秋分, 冬至.
 
+### 6.5 Annual sectors (`src/engine/annualSectors.ts`)
+Sectors traditionally left undisturbed for the whole Li Chun year (VERIFICATION V2.14). Shown on the annual forecast and in Copy-for-AI (`year_sectors`). Display only: they do not use the §6.3 settings, and are not an input to §5, §7 or the outlook.
+- **五黄:** the annual Five Yellow palace (45°), or the centre. **三煞:** the San Sha direction of the year branch (shown as 45°).
+- **太岁:** the year branch as one of the 24 mountains, 15° wide, centred on 30° × branch index from 子 = 0°. **岁破:** the opposite branch.
+
 ## 7. Optimal Direction (`src/engine/direction.ts`)
 For a Shi Chen + intent:
 1. Exclude palaces in the San Sha direction(s) and Five Yellow palace(s) selected by config (§6.3), and Kong Wang palaces under the configured basis.

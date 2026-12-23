@@ -87,6 +87,11 @@ export function TongShu() {
           })}
         </RefTable>
         <Note>Monthly and daily Five Yellow follow the same flying-star rules. Settings lets you avoid those too.</Note>
+        <p>
+          The annual forecast also lists four sectors that are traditionally left undisturbed for the whole year: the yearly Five Yellow and Three Killings, <strong>Tai Sui</strong> (太岁),
+          the direction of the year&rsquo;s own branch, and the <strong>Year Breaker</strong> (岁破), directly opposite it. The last two cover only 15° each. The concern is disturbing them with building work,
+          so they do not change the app&rsquo;s advice on which way to face.
+        </p>
       </LearnSection>
 
       <LearnSection id="yi-ji" title="Suitable and avoid lists" hanzi="宜忌" pinyin="Yí Jì">

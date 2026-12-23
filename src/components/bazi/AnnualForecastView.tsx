@@ -23,6 +23,7 @@ import { BaziTabs } from "./BaziTabs";
 import { PersonalStars } from "./PersonalStars";
 import { YearPillars } from "./YearPillars";
 import { TaiSuiList, YearStars } from "./YearStars";
+import { YearSectors } from "./YearSectors";
 import { YearSummary } from "./YearSummary";
 import { INTERACTION_TEXT, POSITIVE_INTERACTIONS, SLOT_LABEL } from "./BaziView";
 
@@ -288,6 +289,11 @@ export function AnnualForecastView() {
           Everyone born in the year of the {BRANCH_INFO[natal.pillars.year.branch].animal} shares these stars, and they do not change the outlook above. The animal year starts at Li Chun, so January and February birthdays may differ from Lunar New Year lists. Star positions follow classical tables, except Purple Star (<Zh>紫微</Zh>), which follows modern practice; the advice is this app&rsquo;s own.{" "}
           <Link href={`/bazi/zodiac/?year=${f.year}`} className="underline underline-offset-2">See all twelve animals</Link>
         </p>
+      </section>
+
+      <section aria-labelledby="sectors">
+        <Heading id="sectors" hanzi="流年方位">Sectors to leave undisturbed this year</Heading>
+        <YearSectors year={f.year} />
       </section>
 
       <section aria-labelledby="personal-stars">
