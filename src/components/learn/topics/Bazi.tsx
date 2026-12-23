@@ -160,6 +160,11 @@ export function Bazi() {
           one that does not transform ties things up (羁绊). Punishments (刑) and harms (害) are shown as &ldquo;schools differ&rdquo;: 《三命通会》 describes them, while 《滴天髓阐微》 rejects them.
         </p>
         <p>
+          &ldquo;The year by area of life&rdquo; sorts the same findings into money, work, relationships, and support and learning. Wealth (财) goes to money, Officer (官杀) and
+          Output (食伤) to work, and Resource (印) to support. Peers (比劫) count as support when favourable, and as competition for money when not. Clashes to the month pillar go to work,
+          and to the day pillar to relationships. Stars can only make an area &ldquo;active&rdquo;, never good or bad.
+        </p>
+        <p>
           Tai Sui (太岁, Tàisuì) compares the year&rsquo;s animal with your birth-year animal: the same (值), a clash (冲), punishment (刑),
           harm (害) or destruction (破). It is shown separately. A clash can still count under step 3, by the element it affects.
         </p>

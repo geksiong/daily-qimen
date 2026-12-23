@@ -9,6 +9,7 @@ import {
   SIX_COMBOS, SLOTS, STEM_COMBOS, type Interaction, type PillarRef, type Slot,
 } from "./baziEngine";
 import { BRANCH_INFO, PALACE_INFO, STEM_INFO, type Branch, type Element, type Stem, type TenGod } from "./glossary";
+import { lifeAreas, type AreaReading } from "./lifeAreas";
 import type { Natal } from "./natal";
 import { personalStarsAt, type PersonalStarHit } from "./personalStars";
 import { beijingWall } from "./solarTime";
@@ -261,6 +262,8 @@ export interface AnnualForecast extends TransitReading {
   stars: AnnualStars;
   /** The year branch against each natal branch (§3.8). Restates the outlook's reasons by pillar. */
   pillars: PillarReading[];
+  /** The same findings by area of life (§3.9). Judges nothing new. */
+  areas: AreaReading[];
   /** Luck pillar in effect for most of the year; null before the first one starts. */
   luck: LuckPillar | null;
   /** 同支: the year repeats the luck pillar's branch but not its stem (a full match is 岁运并临). Shown only. */
@@ -316,12 +319,15 @@ export function annualForecast(natal: Natal, year: number): AnnualForecast {
   });
 
   const reading = read("transit.year", pillar, start, end, natal, luck, null);
+  const pillars = yearAgainstPillars(natal, pillar.branch, reading.interactions, reading.reasons);
+  const stars = annualStars(natal.pillars.year.branch, pillar.branch);
   return {
     year,
     ...reading,
-    pillars: yearAgainstPillars(natal, pillar.branch, reading.interactions, reading.reasons),
+    pillars,
+    areas: lifeAreas(natal.pillars.day.stem, { stem: reading.stemTenGod, branch: reading.hidden[0]!.tenGod }, reading.reasons, pillars, stars, reading.personal),
     taiSui: taiSuiRelations(natal.pillars.year.branch, pillar.branch),
-    stars: annualStars(natal.pillars.year.branch, pillar.branch),
+    stars,
     luck,
     repeatsLuckBranch: luck !== null && luck.pillar.branch === pillar.branch && luck.pillar.index !== pillar.index,
     luckChange: changeIndex < 0 ? null : {
@@ -386,6 +392,10 @@ export function forecastExport(f: AnnualForecast) {
     tai_sui: f.taiSui,
     annual_stars: { main: f.stars.cycle, others: f.stars.extras },
     against_pillars: f.pillars.map((p) => ({ pillar: `natal.${p.slot}`, ten_god: p.tenGod, contacts: p.contacts, schools_differ: p.debated })),
+    life_areas: f.areas.map((a) => ({
+      area: a.area, status: a.status,
+      reasons: a.reasons.map((x) => ({ effect: x.effect, reason: x.type === "ten_god" ? `${x.from}: ${x.god ?? `${x.family} group`}` : x.type === "contact" ? `natal.${x.slot}: ${x.contact.type}` : `star: ${x.star}` })),
+    })),
     year_sectors: annualSectors(f.year).map((s) => ({ id: s.id, direction: s.palace === null ? "C" : PALACE_INFO[s.palace].direction, bearing: s.bearing })),
     luck_pillar: f.luck?.pillar.hanzi ?? null,
     repeats_luck_branch: f.repeatsLuckBranch,
