@@ -262,6 +262,8 @@ export interface AnnualForecast extends TransitReading {
   pillars: PillarReading[];
   /** Luck pillar in effect for most of the year; null before the first one starts. */
   luck: LuckPillar | null;
+  /** 同支: the year repeats the luck pillar's branch but not its stem (a full match is 岁运并临). Shown only. */
+  repeatsLuckBranch: boolean;
   /** Set when a new luck pillar begins within the year. */
   luckChange: { atEpochMs: number; from: LuckPillar | null; to: LuckPillar } | null;
   /** Twelve months from 寅, each starting at its jie term. */
@@ -320,6 +322,7 @@ export function annualForecast(natal: Natal, year: number): AnnualForecast {
     taiSui: taiSuiRelations(natal.pillars.year.branch, pillar.branch),
     stars: annualStars(natal.pillars.year.branch, pillar.branch),
     luck,
+    repeatsLuckBranch: luck !== null && luck.pillar.branch === pillar.branch && luck.pillar.index !== pillar.index,
     luckChange: changeIndex < 0 ? null : {
       atEpochMs: luckStartOf(natal.luck, changeIndex),
       from: natal.luck.pillars[changeIndex - 1] ?? null,
@@ -383,6 +386,7 @@ export function forecastExport(f: AnnualForecast) {
     annual_stars: { main: f.stars.cycle, others: f.stars.extras },
     against_pillars: f.pillars.map((p) => ({ pillar: `natal.${p.slot}`, ten_god: p.tenGod, contacts: p.contacts, schools_differ: p.debated })),
     luck_pillar: f.luck?.pillar.hanzi ?? null,
+    repeats_luck_branch: f.repeatsLuckBranch,
     luck_change: f.luckChange && { at_utc: iso(f.luckChange.atEpochMs), from: f.luckChange.from?.pillar.hanzi ?? null, to: f.luckChange.to.pillar.hanzi },
     months: f.months.map(reading),
   };

@@ -260,6 +260,12 @@ export function AnnualForecastView() {
           {f.luck
             ? <p><Zh serif className="mr-2 text-xl">{f.luck.pillar.hanzi}</Zh>{pillarEnglish(f.luck.pillar)} luck pillar, {f.luck.startYear}–{f.luck.endYear}</p>
             : <p>No luck pillar is in effect for most of this year.</p>}
+          {f.repeatsLuckBranch && (
+            <p>
+              <span className="st-amber mr-2 rounded-full px-2 py-0.5 text-xs"><Bilingual hanzi="同支" english="Same animal" /></span>
+              The year repeats your luck pillar&apos;s animal, the {BRANCH_INFO[f.pillar.branch].animal}, so the decade&apos;s themes stand out more. This does not change the outlook.
+            </p>
+          )}
           {f.luckChange && (
             <p>
               <span className="st-amber mr-2 rounded-full px-2 py-0.5 text-xs"><Zh>交运</Zh> Luck pillar change</span>
