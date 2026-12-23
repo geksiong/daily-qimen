@@ -4,7 +4,7 @@ The engine is only correct if it matches trusted reference software. **Expected 
 
 Status: `todo` = expected values not yet filled; `verified` = filled and cross-checked against ≥1 reference.
 
-> **Future verification note:** none of the vectors are filled yet, and the few pre-filled values were written from memory. Filling them is tracked as **V1** in `VERIFICATION.md`. This is not a blocker for starting the build, but it is a blocker for release.
+> **Future verification note:** apart from the published references in §1a, none of the vectors are filled yet, and the few pre-filled values were written from memory. Filling them is tracked as **V1** in `VERIFICATION.md`. This is not a blocker for starting the build, but it is a blocker for release.
 
 ## 0. tyme4ts assumption checks
 | id | Check | Expected | Status |
@@ -38,6 +38,16 @@ Reference used: `__________`
 | B18–B20 | Ordinary charts from your own records | | | | | | | todo |
 
 Also record for B01–B05: hidden stems per branch, Ten Gods, `strength`, favourable set. Strength/Yong Shen rows should be cross-checked with a practitioner, since §3.3 is a simplified method.
+
+### 1a. Published references
+Reference: Joey Yap, *Thriver's Guide 2026* (booklet PDF). Mirrored in `src/engine/__tests__/reference-2026.test.ts`. The booklet names no time zone, so UTC+8 is assumed.
+
+| id | PDF page | Case | Expected | Status |
+|---|---|---|---|---|
+| R01 | 4 | Chart of 2026-02-04 04:04 | 丙午 / 庚寅 / 己酉 / 丙寅 | verified |
+| R02 | 51 | Male, 1995-03-16 08:12 | 乙亥 / 己卯 / 丙午 / 壬辰; luck pillars 戊寅 丁丑 丙子 乙亥 甲戌 癸酉 壬申 辛未 庚午 from age 3; 贵人 酉亥, 驿马 申, 桃花 卯, 空亡 寅卯 | verified |
+| R03 | 92–94 | Clashing animal of 10, 13, 17, 23, 25, 26 Feb 2026 | Rooster, Rat, Dragon, Dog, Rat, Ox | verified |
+| R04 | 77 | 2026 sectors | 五黄 S, 太岁 S2 (午), 岁破 N2 (子), 三煞 N | verified |
 
 ## 2. Qimen charts (Zhuan Pan, Chai Bu, hour chart)
 Reference used: `__________`

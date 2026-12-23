@@ -4,6 +4,7 @@
  * never urge haste, risk or spending, and never let a neutral influence sound like a good or bad one. VERIFY: V6.4
  */
 import type { ClashEase, Effect, Outlook, SpecialEvent, TaiSuiRelation } from "@/engine/annualForecast";
+import type { YearSectorId } from "@/engine/annualSectors";
 import type { YearCycleStar, YearExtraStar } from "@/engine/annualStars";
 import type { PunishmentKind, Slot } from "@/engine/baziEngine";
 import type { TenGod } from "@/engine/glossary";
@@ -99,6 +100,14 @@ export const SPECIAL_COPY: Record<SpecialEvent["type"], { hanzi: string; english
   fu_yin: { hanzi: "伏吟", english: "Repeated pillar", meaning: "The same pillar returns, so its themes are amplified and old matters can resurface. Finish or update something you left open." },
   fan_yin: { hanzi: "反吟", english: "Full opposition", meaning: "Stem and branch both oppose this pillar, which points to a marked change of direction. Decide early what you want to keep and what you are ready to change." },
   sui_yun_bing_lin: { hanzi: "岁运并临", english: "Year matches luck pillar", meaning: "The decade and year share one pillar, so the influence of both is stronger than usual, for better or worse. Build on what is already going well this decade, and deal early with what is not." },
+};
+
+/** Sectors left undisturbed for the year (DOMAIN §6.5). Placement comes from the calendar; the wording is this app's own. VERIFY: V2.14 */
+export const YEAR_SECTOR_COPY: Record<YearSectorId, { hanzi: string; english: string; meaning: string }> = {
+  five_yellow: { hanzi: "五黄", english: "Five Yellow", meaning: "The flying star traditionally thought most troublesome to disturb." },
+  tai_sui: { hanzi: "太岁", english: "Tai Sui", meaning: "The direction of the year's own animal." },
+  sui_po: { hanzi: "岁破", english: "Year Breaker", meaning: "Directly opposite Tai Sui." },
+  san_sha: { hanzi: "三煞", english: "Three Killings", meaning: "The side opposite the year's three-animal group." },
 };
 
 export type StarTone = "helpful" | "mixed" | "care";

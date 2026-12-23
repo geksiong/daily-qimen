@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { createEntry, getSetting } from "@/db/repo";
+import { dateAction, MEDICAL_NOTE } from "@/content/dateActions";
 import { findDates, type DayRule, type FindDatesInput, type FindDatesResult, type ScoredDay } from "@/engine/dateFinder";
 import { PALACE_INFO } from "@/engine/glossary";
 import { INTENTS, INTENT_INFO, type Intent } from "@/engine/intents";
@@ -72,6 +73,8 @@ export function DateFinderView() {
   const { mode } = usePreferences();
   const practitioner = mode === "practitioner";
   const [intent, setIntent] = useState<Intent>("career");
+  /** Intent of the results on screen; the picker may have moved on since. */
+  const [searched, setSearched] = useState<Intent>("career");
   const [days, setDays] = useState<"30" | "60" | "90">("30");
   const [progress, setProgress] = useState<[number, number] | null>(null);
   const [result, setResult] = useState<FindDatesResult | null>(null);
@@ -88,7 +91,7 @@ export function DateFinderView() {
 
   const run = () => {
     cancelRef.current();
-    setError(null); setResult(null); setSaved(new Set()); setProgress([0, Number(days)]);
+    setError(null); setResult(null); setSaved(new Set()); setSearched(intent); setProgress([0, Number(days)]);
     const natal = computeNatal({ date: activeProfile.birthDate, time: activeProfile.birthTime, zone: activeProfile.birthTz, longitude: activeProfile.birthLng, luckDirectionBasis: activeProfile.luckDirectionBasis }, activeProfile.schoolConfig);
     const { now, today } = nowIn(zone);
     const { promise, cancel } = runFinder({
@@ -147,9 +150,11 @@ export function DateFinderView() {
           <h2 id="results" className="text-sm text-ink-soft">
             {result.top.length ? `Top ${result.top.length} of ${result.scanned} days` : "No qualifying dates. Try 90 days or another intent."} · {result.excluded.length} excluded
           </h2>
+          {searched === "medical" && result.top.length > 0 && <p className="text-sm">{MEDICAL_NOTE}</p>}
           <ol className="space-y-3">
             {result.top.map((d, rank) => {
               const key = `${d.date.year}-${d.date.month}-${d.date.day}`;
+              const action = dateAction(d.officer, searched);
               return (
                 <li key={key} className="rounded-[var(--radius-card)] border border-hairline bg-paper-raised p-5">
                   <div className="flex items-start justify-between gap-3">
@@ -162,6 +167,7 @@ export function DateFinderView() {
                     {practitioner && <span className="mt-1 shrink-0 rounded-full border border-hairline px-2 py-0.5 text-xs tabular-nums">score {d.total}</span>}
                   </div>
                   {!practitioner && <p className="mt-1 text-sm text-ink-soft first-letter:uppercase">{d.reasons.map((r) => REASON[r]).join(" · ")}</p>}
+                  {action && <p className="mt-1 text-sm"><span className="text-ink-soft">How to use it:</span> {action}</p>}
                   <ul className="mt-3 grid gap-2 sm:grid-cols-3">
                     {d.windows.map((w) => (
                       <li key={w.startEpochMs} className={`rounded-[var(--radius-card)] px-3 py-2 text-xs ${w.score >= 20 ? "st-green" : "bg-paper"}`}>
