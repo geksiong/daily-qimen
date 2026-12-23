@@ -1,8 +1,9 @@
 /** Text for the annual forecast. Tendencies and suggestions only: never predict illness, death, divorce or loss. */
-import type { Outlook, SpecialEvent, TaiSuiRelation } from "@/engine/annualForecast";
+import type { Effect, Outlook, SpecialEvent, TaiSuiRelation } from "@/engine/annualForecast";
 import type { YearCycleStar, YearExtraStar } from "@/engine/annualStars";
-import type { Slot } from "@/engine/baziEngine";
+import type { PunishmentKind, Slot } from "@/engine/baziEngine";
 import type { TenGod } from "@/engine/glossary";
+import type { PersonalStar } from "@/engine/personalStars";
 
 export const OUTLOOK_COPY: Record<Outlook, { hanzi: string; english: string; tone: string; summary: string }> = {
   supportive: { hanzi: "顺", english: "Supportive", tone: "st-green", summary: "The main influences of the year suit your chart. A good time to move plans forward." },
@@ -29,6 +30,29 @@ export const SLOT_AREA: Record<Slot, string> = {
   month: "career and working environment",
   day: "yourself and close partnership",
   hour: "children, projects and later plans",
+};
+
+/** Area of each pillar's branch (DOMAIN §3.8). The day branch is the partner's place; the day stem is the self. */
+export const PILLAR_AREA: Record<Slot, string> = {
+  year: "Ancestors, family background and wider circle",
+  month: "Parents, siblings and working life",
+  day: "Close partnership and home",
+  hour: "Children, projects and later plans",
+};
+
+export const EFFECT_MARK: Record<Effect, { mark: string; label: string; tone: string }> = {
+  1: { mark: "+", label: "Helps: ", tone: "text-[var(--ok-fg)]" },
+  0: { mark: "·", label: "Noted: ", tone: "text-ink-soft" },
+  [-1]: { mark: "−", label: "Hinders: ", tone: "text-[var(--bad-fg)]" },
+};
+
+/** 刑 and 害, which 《滴天髓阐微》 rejects. Softened from the characters given in 《三命通会》 卷二. */
+export const DEBATED_COPY: Record<PunishmentKind | "harm", { hanzi: string; english: string; meaning: string }> = {
+  ungrateful: { hanzi: "无恩之刑", english: "Ungrateful punishment", meaning: "goodwill may not be returned. Keep expectations clear." },
+  bullying: { hanzi: "恃势之刑", english: "Bullying punishment", meaning: "people may lean on their position. Avoid forcing the point." },
+  uncivil: { hanzi: "无礼之刑", english: "Uncivil punishment", meaning: "manners can slip. Keep a courteous tone." },
+  self: { hanzi: "自刑", english: "Self punishment", meaning: "you may get in your own way. Go easy on yourself." },
+  harm: { hanzi: "六害", english: "Harm", meaning: "misunderstandings come more easily. Confirm things directly." },
 };
 
 export const TAI_SUI_COPY: Record<TaiSuiRelation, { hanzi: string; english: string; meaning: string }> = {
@@ -84,4 +108,15 @@ export const STAR_COPY: Record<YearCycleStar | YearExtraStar, { hanzi: string; e
   jie_sha: { hanzi: "劫煞", english: "Robbery Sha", tone: "care", meaning: "Traditionally a star of loss and theft. Read here as a reminder to protect what you have, not a prediction.", suggestion: "Check your security and passwords, and be careful with loans and guarantees." },
   zai_sha: { hanzi: "灾煞", english: "Calamity Sha", tone: "care", meaning: "Traditionally a star of sudden trouble. Read here as a reminder to prepare, not a prediction.", suggestion: "Keep insurance and backups up to date, and leave room in your plans." },
   sui_sha: { hanzi: "岁煞", english: "Year Sha", tone: "care", meaning: "Traditionally a star of obstacles. Read here as slower progress, not a prediction.", suggestion: "Allow extra time, and avoid forcing big changes." },
+};
+
+/**
+ * Personal stars (DOMAIN §3.7), read by the year or month whose branch the natal chart gives the star. Placements and the
+ * 贵人 and 驿马 readings are sourced (VERIFICATION V2.11); the wording is this app's own. VERIFY: V6.3
+ */
+export const PERSONAL_STAR_COPY: Record<PersonalStar, { hanzi: string; english: string; tone: StarTone; meaning: string; suggestion: string }> = {
+  gui_ren: { hanzi: "贵人", english: "Nobleman", tone: "helpful", meaning: "Helpful people and timely support are easier to find.", suggestion: "Ask for advice, introductions or backing." },
+  yi_ma: { hanzi: "驿马", english: "Travelling Horse", tone: "mixed", meaning: "Movement: travel, moving home or a change of role.", suggestion: "Plan the moves you want, and leave time to settle." },
+  tao_hua: { hanzi: "桃花", english: "Peach Blossom", tone: "mixed", meaning: "Charm, attention and attraction.", suggestion: "Good for meeting people; keep boundaries clear." },
+  kong_wang: { hanzi: "空亡", english: "Void", tone: "mixed", meaning: "Traditionally an empty place, where both helpful and difficult influences carry less weight.", suggestion: "Confirm promises in writing, and use the time to plan, rest or clear up." },
 };

@@ -155,12 +155,22 @@ export function Bazi() {
           The later steps can each move it up or down. Months use the first four steps. They leave out the fifth and the two rules about the year stem, because those already count towards the year.
         </p>
         <p>
+          &ldquo;The year against your pillars&rdquo; compares the year&rsquo;s animal with all four of yours. The pillar shows the area of life: year for ancestors, month for parents
+          and siblings, day for partner and home, hour for children. Clashes and full groups use steps 2 and 3. A pairing (六合) with the year is only noted, because
+          one that does not transform ties things up (羁绊). Punishments (刑) and harms (害) are shown as &ldquo;schools differ&rdquo;: 《三命通会》 describes them, while 《滴天髓阐微》 rejects them.
+        </p>
+        <p>
           Tai Sui (太岁, Tàisuì) compares the year&rsquo;s animal with your birth-year animal: the same (值), a clash (冲), punishment (刑),
           harm (害) or destruction (破). It is shown separately. A clash can still count under step 3, by the element it affects.
         </p>
         <p>
           The stars of the year (流年神煞, Liúnián Shénshà) also depend only on your birth-year animal. Each animal gets one star from a cycle of twelve,
           and some get others, such as Red Phoenix (红鸾) or Travelling Horse (驿马). They add colour and do not change the outlook.
+        </p>
+        <p>
+          Your own stars (命中神煞, Mìngzhōng Shénshà) come from your chart instead. Nobleman (贵人) is set by your Day Master, Void (空亡) by your day pillar,
+          and Travelling Horse (驿马) and Peach Blossom (桃花) by both your year and day branches. A year or month brings one when its branch matches.
+          They do not change the outlook either.
         </p>
         <Note kind="simplified">
           The principles come from 《滴天髓阐微》 and 《三命通会》, but the texts give no scale, so how far each step moves the outlook is this app&rsquo;s choice. Schools differ, and the chart&rsquo;s structure (格局) is not judged separately. The outlook also depends on your favourable elements, which this app finds with a simplified method.
