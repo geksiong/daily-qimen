@@ -4,7 +4,7 @@ import type { HourEvaluation } from "@/engine/dateFinder";
 import { formatRange, shiChenHanzi } from "@/lib/format";
 import { Zh } from "../ui/Zh";
 
-const GLYPH = { green: "✓", amber: "~", red: "✕" } as const;
+export const GLYPH = { green: "✓", amber: "~", red: "✕" } as const;
 const WORD = { green: "favourable", amber: "mixed", red: "unfavourable" } as const;
 
 /** Tier 4: the day's Shi Chen as clickable blocks (UI_UX §3, DOMAIN §8). */

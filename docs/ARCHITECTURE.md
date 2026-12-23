@@ -78,7 +78,7 @@
   ├── lib/                         # cities.ts (search), format.ts (time ranges, tokens)
   └── components/
       ├── AppShell.tsx, DataProvider.tsx, PreferencesProvider.tsx, ServiceWorker.tsx
-      ├── TodayView.tsx + today/   # TodayBanner, Scrubber
+      ├── TodayView.tsx + today/   # TopicOverview, TodayBanner, Scrubber
       ├── qimen/                   # QimenView, AdvisorQimenPlate, QimenMingPan, CompassRing
       ├── bazi/BaziView.tsx        # Pillars with SVG interaction arcs, Da Yun, Liu Nian
       ├── dates/DateFinderView.tsx # Runs the worker

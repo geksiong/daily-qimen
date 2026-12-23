@@ -77,7 +77,7 @@ export const TOPICS: readonly LearnTopic[] = [
     slug: "daily-guide", hanzi: "今日", pinyin: "Jīnrì", english: "How the daily guide works",
     summary: "How this app turns the almanac, your BaZi and the live Qimen chart into one banner, a timeline and a direction.",
     sections: [
-      { id: "signals", title: "Three signals" }, { id: "banner", title: "The eight banner states" }, { id: "timeline", title: "The two-hour timeline" },
+      { id: "overview", title: "Today by topic" }, { id: "signals", title: "Three signals" }, { id: "banner", title: "The eight banner states" }, { id: "timeline", title: "The two-hour timeline" },
       { id: "direction", title: "Choosing a direction" }, { id: "date-finder", title: "How dates are scored" }, { id: "limits", title: "What is simplified" },
     ],
   },

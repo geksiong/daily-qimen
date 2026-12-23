@@ -132,6 +132,7 @@ Each state carries a four-character phrase on a `<Seal>` next to the title, with
 
 ## 3. Unified "Today" Screen Layout Hierarchy
 1. **Header Bar:** Gregorian Date · Solar Pillar Triplet (*Year / Month / Day*) · True Solar Time offset badge · `[Advisor / Practitioner]` Mode Switcher · `[Export AI]` button.
+   - **Topic overview (`TopicOverview.tsx`), above the banner:** every intent at a glance, and the focus picker (radio group; default `general`, remembered per profile). The almanac signal and personal clash are stated once, since they apply to the whole day. Each row shows the first green scrubber window left today, its facing direction and the day's hour strip. Intents with the same primary Qimen symbol share a row because their hours are identical. Rows keep a fixed order and carry no score. A tag appears only where a topic does better than the day: "Almanac suits this" or "Constructive release".
 2. **Conflict Resolution Banner (`TodayBanner.tsx`):** Displays resolved state + interactive `"I have a fixed deadline today"` checkbox toggle.
    - **Year card (`YearCard.tsx`), below the banner:** the year's main star and its suggestion, beside the first green scrubber window left today for the chosen focus, or "No strong window left today". The card says the two are separate, and defers to the banner when the almanac or BaZi signal is red.
 3. **Tier 1 Card (Personalized Tong Shu):** 12 Day Officer headline, Personal Clash status pill, and *Suitable / Avoid* bullets.
@@ -141,7 +142,7 @@ Each state carries a four-character phrase on a `<Seal>` next to the title, with
    - *Practitioner Mode:* Swaps Compass Ring for compact 3x3 Luo Shu Qimen grid showing Deity, Star, Door, Heaven/Earth Stems, `空` (Void), and `马` (Travelling Horse).
 6. **Tier 4 Scrubber (24-Hour Timeline):** 12 clickable 2-hour blocks (*Zi* through *Hai*) coloured per DOMAIN §8, with clock-time edges after the TST shift. Clicking a block updates Tier 3 **and the banner** for that hour. A "Now" chip returns to the current hour.
 
-An intent picker (default `general`, remembered per profile) sits above the banner, because the banner and direction depend on intent.
+The topic overview sits above the banner because the banner and direction depend on intent.
 
 ## 3a. Navigation, Onboarding & Empty States
 - **Mobile-first.** Below 1024px: bottom tab bar with four primary destinations (`今日 Today · 八字 BaZi · 奇门 Qimen · 择日 Dates`) and `更多 More`. More opens a menu for Journal, Bone Weight, Learn, Settings and future secondary destinations. At 1024px and above: left sidebar. Profile switcher and mode toggle sit in the top bar.

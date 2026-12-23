@@ -29,6 +29,7 @@ describe("Learn topics", () => {
       ...readdirSync("src/components/learn/topics").map((f) => readFileSync(join("src/components/learn/topics", f), "utf8")),
       readFileSync("src/content/learn/glossaryIndex.ts", "utf8"),
       readFileSync("src/components/today/TodayBanner.tsx", "utf8"),
+      readFileSync("src/components/today/TopicOverview.tsx", "utf8"),
       readFileSync("src/components/qimen/QimenView.tsx", "utf8"),
       readFileSync("src/components/bazi/BaziView.tsx", "utf8"),
     ];
