@@ -148,11 +148,11 @@ export function Bazi() {
           <li><strong>Branch</strong> (地支): considered second. If it completes a full three-harmony or directional group, it acts as that group&rsquo;s element.</li>
           <li><strong>Clash</strong> (冲): a strong clash removes what it hits, which helps if that was unfavourable and hurts if it was favourable. A weak clash only provokes it. Clashes between Earth branches (辰戌丑未) are lighter.</li>
           <li><strong>Day Master and year</strong> (日犯岁君, 岁伤日干, 天克地冲): direct conflict matters mostly when the Day Master is weak and nothing eases it.</li>
-          <li><strong>Luck pillar</strong> (大运): a favourable decade lifts the year and an unfavourable one weighs on it. It is judged by its branch and stem together.</li>
+          <li><strong>Luck pillar</strong> (大运): a favourable decade lifts the year and an unfavourable one weighs on it. It is judged by its branch and stem together. If the stems of the decade and the year conflict (岁运相战), that hurts when the favourable one is overpowered and nothing eases it, and helps when a favourable year overpowers an unfavourable decade.</li>
         </ol>
         <p>
           When stem and branch agree, the outlook starts as supportive or challenging. When they differ, or the stem has little effect, it starts as mixed with a lean.
-          The later steps can each move it up or down. Months use the first four steps. They leave out the fifth and the two rules about the year stem, because those already count towards the year.
+          The later steps can each move it up or down. When a clashed branch, or the year itself, also pairs with another branch, some schools say the clash is forgotten (贪合忘冲); the app notes this but does not count it. Months use the first four steps. They leave out the fifth and the two rules about the year stem, because those already count towards the year.
         </p>
         <p>
           &ldquo;The year against your pillars&rdquo; compares the year&rsquo;s animal with all four of yours. The pillar shows the area of life: year for ancestors, month for parents

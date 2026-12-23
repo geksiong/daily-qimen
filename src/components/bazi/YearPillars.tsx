@@ -1,4 +1,4 @@
-import { DEBATED_COPY, EFFECT_MARK, PILLAR_AREA, TEN_GOD_THEME } from "@/content/annualForecastCopy";
+import { DEBATED_COPY, easeNote, EFFECT_MARK, PILLAR_AREA, TEN_GOD_THEME } from "@/content/annualForecastCopy";
 import { BRANCH_INFO, ELEMENT_INFO, TEN_GOD_INFO } from "@/engine/glossary";
 import type { PillarContact, PillarReading } from "@/engine/yearPillars";
 import { Bilingual } from "../ui/Bilingual";
@@ -56,7 +56,9 @@ export function YearPillars({ readings }: { readings: PillarReading[] }) {
                   return (
                     <li key={c.type} className="flex gap-2">
                       <span aria-hidden className={`w-3 shrink-0 text-center ${e.tone}`}>{e.mark}</span>
-                      <span><span className="sr-only">{e.label}</span><Zh className="mr-1.5 text-ink-soft">{hanzi}</Zh>{text}</span>
+                      <span><span className="sr-only">{e.label}</span><Zh className="mr-1.5 text-ink-soft">{hanzi}</Zh>{text}
+                        {c.type === "clash" && c.easedBy.length > 0 && <span className="mt-1 block text-xs text-ink-soft"><Zh>贪合忘冲</Zh> {easeNote(c.easedBy, "year")}</span>}
+                      </span>
                     </li>
                   );
                 })}
