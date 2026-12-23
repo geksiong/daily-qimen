@@ -5,10 +5,19 @@ import type { PunishmentKind, Slot } from "@/engine/baziEngine";
 import type { TenGod } from "@/engine/glossary";
 import type { PersonalStar } from "@/engine/personalStars";
 
-export const OUTLOOK_COPY: Record<Outlook, { hanzi: string; english: string; tone: string; summary: string }> = {
-  supportive: { hanzi: "顺", english: "Supportive", tone: "st-green", summary: "The main influences of the year suit your chart. A good time to move plans forward." },
-  mixed: { hanzi: "平", english: "Mixed", tone: "st-amber", summary: "Helpful and difficult influences roughly balance. Choose your timing and stay flexible." },
-  challenging: { hanzi: "慎", english: "Challenging", tone: "st-red", summary: "The main influences of the year work against your chart's balance. Pace yourself and prepare before big moves." },
+export const OUTLOOK_COPY: Record<Outlook, { hanzi: string; english: string; tone: string }> = {
+  supportive: { hanzi: "顺", english: "Supportive", tone: "st-green" },
+  mixed: { hanzi: "平", english: "Mixed", tone: "st-amber" },
+  challenging: { hanzi: "慎", english: "Challenging", tone: "st-red" },
+};
+
+/** First line of the main card, by outlook or, for a mixed year, by its lean. */
+export const YEAR_OPENING: Record<Outlook | "leaning_supportive" | "leaning_challenging", string> = {
+  supportive: "A good year overall. More is working for you than against you, so it is a good time to move plans forward.",
+  leaning_supportive: "A mixed year that leans in your favour. Go ahead with what matters, but choose your timing.",
+  mixed: "An even year, with help and difficulty in roughly equal measure. Choose your timing and stay flexible.",
+  leaning_challenging: "A mixed year with a little more against you than for you. Keep plans flexible and leave some slack.",
+  challenging: "A demanding year overall. More is working against you than for you, so pace yourself and prepare before big moves.",
 };
 
 /** `help` is shown when the element is favourable, `watch` when it is not. */
@@ -38,6 +47,14 @@ export const PILLAR_AREA: Record<Slot, string> = {
   month: "Parents, siblings and working life",
   day: "Close partnership and home",
   hour: "Children, projects and later plans",
+};
+
+/** The same areas inside a plain sentence. */
+export const PLAIN_AREA: Record<Slot, string> = {
+  year: "your extended family and wider circle",
+  month: "your parents, siblings or work",
+  day: "close relationships and home life",
+  hour: "children, projects or future plans",
 };
 
 export const EFFECT_MARK: Record<Effect, { mark: string; label: string; tone: string }> = {
