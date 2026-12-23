@@ -6,7 +6,7 @@ import { Zh } from "../ui/Zh";
 import { SLOT_LABEL } from "./BaziView";
 
 /** The relationship's Chinese name, then what it means for this pillar's area. */
-function contactText(c: PillarContact): [string, string] {
+export function contactText(c: PillarContact): [string, string] {
   switch (c.type) {
     case "clash": {
       const el = ELEMENT_INFO[c.element].english;

@@ -184,7 +184,7 @@ Interactions are computed natal↔natal, and natal↔transit (Da Yun, Liu Nian, 
 
 ### 3.6 Annual stars (`src/engine/annualStars.ts`)
 Placement by year branch, compared with the birth-year branch (VERIFICATION V2.10). Shown on the annual forecast under Tai Sui and included in Copy-for-AI; the main star also appears on Today (`yearStar`, by the Li Chun year); not an input to the outlook (§3.5) or the Today signals (§5).
-- **Twelve-star cycle**, one branch each, forward from the year branch: 太岁, 太阳, 丧门, 太阴, 官符, 死符, 岁破, 龙德, 白虎, 福德, 吊客, 病符. 五鬼 is not another name for 官符: it runs backward from 辰 in a 子 year.
+- **Twelve-star cycle**, one branch each, forward from the year branch: 太岁, 太阳, 丧门, 太阴, 官符, 死符, 岁破, 龙德, 白虎, 福德, 吊客, 病符. 五鬼 is not shown, because sources differ: 《張果星宗》 gives it as another name for 官符, while 《协纪辨方书》 卷三 runs it backward from 辰 in a 子 year, so that the two meet only in 子 and 午 years.
 - **红鸾** is 卯 in a 子 year and moves backward; **天喜** is opposite it. (《三命通会》 卷三 also has a seasonal 天喜, not used.)
 - **驿马, 桃花, 将星, 华盖** come from the year branch's trio: the opposite of its first branch, its 沐浴 branch, its middle and its storage branch.
 - **孤辰 / 寡宿** are the branches just after / just before the year's seasonal group (巳午未 → 申 / 辰).
@@ -206,6 +206,20 @@ The year branch against each natal branch (VERIFICATION V2.12). Shown on the ann
 - **Clash:** result and effect come from §3.5 step 4. **Full 三合 / 三会:** the effect comes from step 2; a group that step does not use is noted only.
 - **Noted only (effect 0):** 六合 (transits never transform, so 合而不化，反为羁绊), half 三合, and a repeated branch.
 - **刑, 害:** listed separately as "schools differ", with no effect. 破 is not shown here, only under Tai Sui.
+
+### 3.9 Life areas (`src/engine/lifeAreas.ts`)
+The year by area of life (VERIFICATION V2.15). Shown on the annual forecast and in Copy-for-AI (`life_areas`). It regroups §3.5–§3.8 and adds nothing to the outlook.
+
+| Area | Ten Gods (stem and branch) | Natal pillar | Stars |
+|---|---|---|---|
+| Money | 财; 比劫 when unfavourable | — | 岁破 (大耗), 死符 (as 小耗), 劫煞 |
+| Work | 官杀, 食伤 | month | 将星, 驿马, 官符 |
+| Relationships | — | day | 红鸾, 天喜, 桃花, 孤辰, 寡宿 |
+| Support and learning | 印; 比劫 when favourable | — | 贵人, 天德, 月德, 龙德, 福德, 太阳, 太阴 |
+
+- **Effects** come only from the stem, branch and clash reasons of §3.5. A full group uses its element's relation to the Day Master. A stem with little effect counts 0.
+- **Status:** `mixed` if something helps and something hinders, else `helped` or `care`; with neither, `active` if there is a star or neutral contact, else `quiet`.
+- **Rest and pace** is general advice by outlook, not a reading. 紫微 is left out (no source as a yearly star), as is the gender-based spouse star.
 
 ## 4. Qimen Dunjia Engine (`src/engine/qimenEngine.ts`) — Shi Jia hour chart (D1)
 ### 4.1 Solar term & Dun

@@ -20,6 +20,7 @@ import { Technical } from "../ui/Technical";
 import { Bilingual } from "../ui/Bilingual";
 import { Zh } from "../ui/Zh";
 import { BaziTabs } from "./BaziTabs";
+import { LifeAreas } from "./LifeAreas";
 import { PersonalStars } from "./PersonalStars";
 import { YearPillars } from "./YearPillars";
 import { TaiSuiList, YearStars } from "./YearStars";
@@ -186,13 +187,6 @@ export function AnnualForecastView() {
   const currentMonth = f.months.findIndex((m) => nowMs >= m.startEpochMs && nowMs < m.endEpochMs);
   const monthIndex = picked ?? Math.max(currentMonth, 0);
   const month = f.months[monthIndex]!;
-  const main = f.hidden[0]!;
-  const stemGood = f.reasons.some((r) => r.rule === "stem" && r.favourable);
-  const branchGood = f.reasons.some((r) => r.rule === "branch" && r.favourable);
-  const themes = [
-    { label: "Stem: what shows on the surface", god: f.stemTenGod, good: stemGood },
-    { label: "Branch: what works underneath", god: main.tenGod, good: branchGood },
-  ];
   const yearLink = (target: number, label: string, icon: ReactNode) =>
     target >= firstYear && target <= lastYear
       ? <Link href={`/bazi/forecast/?year=${target}`} replace scroll={false} onClick={() => setPicked(null)} aria-label={label} className={`${CARD} p-2 text-ink-soft hover:text-ink`}>{icon}</Link>
@@ -241,18 +235,9 @@ export function AnnualForecastView() {
         <YearSummary forecast={f} summary={summary} nowMs={nowMs} date={date} onPick={setPicked} />
       </section>
 
-      <section aria-labelledby="themes">
-        <Heading id="themes" hanzi="主题">Themes of the year</Heading>
-        <div className="grid gap-4 md:grid-cols-2">
-          {themes.map(({ label, god, good }) => (
-            <div key={label} className={`${CARD} space-y-2 p-5 text-sm`}>
-              <p className="text-xs text-ink-soft">{label}</p>
-              <h3 className="text-base"><Bilingual serif hanzi={TEN_GOD_INFO[god].hanzi} english={TEN_GOD_INFO[god].english} /></h3>
-              <p>{TEN_GOD_THEME[god].theme}</p>
-              <p className="text-ink-soft">{good ? TEN_GOD_THEME[god].help : TEN_GOD_THEME[god].watch}</p>
-            </div>
-          ))}
-        </div>
+      <section aria-labelledby="areas">
+        <Heading id="areas" hanzi="各方面">The year by area of life</Heading>
+        <LifeAreas forecast={f} />
       </section>
 
       <section aria-labelledby="luck">
