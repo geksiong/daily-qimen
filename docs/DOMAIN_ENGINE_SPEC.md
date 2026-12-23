@@ -180,7 +180,7 @@ Interactions are computed natal↔natal, and natal↔transit (Da Yun, Liu Nian, 
      - **岁运相战** (`luck_conflict`, 何为战, T): one of the luck and year stems controls the other, and they do not combine (that is 和, step 1). If only the controlled stem is favourable, −1; if only the controller is, +1 when it is the year (岁克运…喜丙则吉) and 0 when it is the luck pillar (喜丙，则岁不降运); otherwise 0. No effect if the controller is unrooted or the year stem is limited in step 1. The −1 is dropped if the controlled stem is rooted in its own branch and the controller is not (要丙坐子辰，庚坐申辰), or if another natal stem links the two or controls the controller (局中得戊己泄丙，得壬癸克丙).
   7. **Result:** ≥ 2 `supportive`, ≤ −2 `challenging`, otherwise `mixed` with a lean by sign. Structure (格局) is not judged separately.
 - **Tai Sui** (birth-year branch against the year branch): 值 same, 冲 clash, 刑 punishment, 害 harm, 破 destruction (子酉, 丑辰, 寅亥, 卯午, 巳申, 未戌).
-- **Special events:** 伏吟 (same pillar as a natal pillar), 反吟 (branches clash and one stem's element controls the other's), 岁运并临 (year pillar = luck pillar).
+- **Special events:** 伏吟 (same pillar as a natal pillar), 反吟 (branches clash and one stem's element controls the other's), 岁运并临 (year pillar = luck pillar). When only the branch repeats the luck pillar's, the forecast notes 同支 (`repeatsLuckBranch`, app wording, V2.12); it does not move the outlook.
 
 ### 3.6 Annual stars (`src/engine/annualStars.ts`)
 Placement by year branch, compared with the birth-year branch (VERIFICATION V2.10). Shown on the annual forecast under Tai Sui and included in Copy-for-AI; the main star also appears on Today (`yearStar`, by the Li Chun year); not an input to the outlook (§3.5) or the Today signals (§5).

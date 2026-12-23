@@ -72,6 +72,22 @@ describe("annual forecast", () => {
     expect(annualForecast(natal, 2038).special).toEqual(expect.arrayContaining([{ type: "fu_yin", slot: "day" }, { type: "fu_yin", slot: "hour" }]));
   });
 
+  it("notes a year that shares only the luck pillar's animal", () => {
+    const f = annualForecast(natal, 2018); // 戊戌 under 甲戌
+    expect([f.pillar.hanzi, f.luck?.pillar.hanzi]).toEqual(["戊戌", "甲戌"]);
+    expect(f.repeatsLuckBranch).toBe(true);
+    expect(forecastExport(f).repeats_luck_branch).toBe(true);
+    expect(annualForecast(natal, 2019).repeatsLuckBranch).toBe(false);
+  });
+
+  it("leaves a full luck-pillar match to 岁运并临", () => {
+    const base = annualForecast(natal, 2018);
+    const luck = { ...natal.luck, pillars: natal.luck.pillars.map((p) => (p.pillar.index === base.luck!.pillar.index ? { ...p, pillar: base.pillar } : p)) };
+    const f = annualForecast({ ...natal, luck }, 2018);
+    expect(f.special).toContainEqual({ type: "sui_yun_bing_lin" });
+    expect(f.repeatsLuckBranch).toBe(false);
+  });
+
   it("fan yin needs both a clash and stem control", () => {
     const P = (i: number) => pillarFromIndex(i);
     expect(isFanYin(P(0), P(6))).toBe(true); // 甲子 庚午
