@@ -9,10 +9,10 @@ import type { Effect } from "@/engine/annualForecast";
 import { findInteractions, SLOTS, type PillarRef } from "@/engine/baziEngine";
 import {
   BRANCH_INFO, ELEMENT_INFO, OFFICER_INFO, PALACE_INFO, QIMEN_DEITY_INFO, QIMEN_DOOR_INFO, QIMEN_STAR_INFO, STEM_INFO, TEN_GOD_INFO, TWELVE_GOD_INFO,
-  type Element, type PalaceNumber,
+  type Element, type PalaceNumber, type Stem,
 } from "@/engine/glossary";
 import { INTENT_INFO, type Intent } from "@/engine/intents";
-import { hourFavours } from "@/engine/qimenEngine";
+import { hourFavours, type QimenIntentAnalysis, type QimenPlate } from "@/engine/qimenEngine";
 import type { Natal } from "@/engine/natal";
 import type { SchoolConfig } from "@/engine/schoolConfig";
 import type { TodayModel } from "@/engine/today";
@@ -113,25 +113,32 @@ export function todayEvidence(m: TodayModel, natal: Natal, intent: Intent, confi
     `Hour ${BRANCH_INFO[hourBranch].hanzi} ${h.clashesNatalDay ? "clashes" : "does not clash"} with your day branch ${BRANCH_INFO[natal.pillars.day.branch].hanzi}`, h.clashesNatalDay ? -1 : 1, "hour", { pillars: ["transit.hour", "natal.day"] });
   if (natal.guiRen.includes(hourBranch)) add("hour", "hour_gui_ren", "贵人", "Nobleman hour", `${BRANCH_INFO[hourBranch].hanzi} is one of your Nobleman branches.`, 1, "reference", { pillars: ["transit.hour", "natal.day"] });
 
-  // ── Qimen for the selected hour ──
-  const q = h.qimen, plate = m.chart.plate, info = INTENT_INFO[intent];
+  // Qimen always feeds the hour's mark; on a release day that is all it does.
+  rows.push(...qimenEvidence(m.chart.plate, h.qimen, h.hourPillar.stem, released ? "hour" : "reading"));
+  return rows;
+}
+
+/** Qimen evidence for one plate and matter, shared by Today and the Qimen page. */
+export function qimenEvidence(plate: QimenPlate, q: QimenIntentAnalysis, hourStem: Stem, weight: EvidenceWeight): EvidenceRow<"qimen">[] {
+  const rows: EvidenceRow<"qimen">[] = [];
+  const add = (id: string, hanzi: string, english: string, finding: string, effect: Effect, w: EvidenceWeight, on: { pillars?: string[]; palaces?: PalaceNumber[] } = {}) =>
+    rows.push({ id, group: "qimen", hanzi, english, finding, effect, weight: w, pillars: on.pillars ?? [], palaces: on.palaces ?? [] });
+  const info = INTENT_INFO[q.intent];
   const matter = plate.palaces[q.matterPalace], door = matter.door && QIMEN_DOOR_INFO[matter.door];
   const lucky = !q.reasons.includes("not_san_ji_men") && !q.reasons.includes("no_door");
-  // Qimen always feeds the hour's mark; on a release day that is all it does.
-  const qimenWeight: EvidenceWeight = released ? "hour" : "reading";
-  add("qimen", "matter_door", "用神", "Matter palace door", `${symbolText(info.qimenPrimary)} falls in ${palaceName(q.matterPalace)}, with ${door ? `${door.hanzi} ${door.english}, ${lucky ? "one of" : "not one of"} the 三吉门` : "no door"}.`,
-    lucky ? 1 : -1, qimenWeight, { palaces: [q.matterPalace] });
-  for (const f of q.formations) add("qimen", f, FORMATION_LABEL[f].hanzi, FORMATION_LABEL[f].english, f === "fan_yin" || f === "fu_yin" ? "Applies to the whole plate." : "In the matter palace.", -1, qimenWeight, { palaces: f === "fan_yin" || f === "fu_yin" ? [] : [q.matterPalace] });
-  if (!q.formations.length) add("qimen", "no_formation", "无凶格", "No adverse formation", "No void, oppression, punishment, reversal or stagnation.", 1, qimenWeight, { palaces: [q.matterPalace] });
+  add("matter_door", "用神", "Matter palace door", `${symbolText(info.qimenPrimary)} falls in ${palaceName(q.matterPalace)}, with ${door ? `${door.hanzi} ${door.english}, ${lucky ? "one of" : "not one of"} the 三吉门` : "no door"}.`,
+    lucky ? 1 : -1, weight, { palaces: [q.matterPalace] });
+  for (const f of q.formations) add(f, FORMATION_LABEL[f].hanzi, FORMATION_LABEL[f].english, f === "fan_yin" || f === "fu_yin" ? "Applies to the whole plate." : "In the matter palace.", -1, weight, { palaces: f === "fan_yin" || f === "fu_yin" ? [] : [q.matterPalace] });
+  if (!q.formations.length) add("no_formation", "无凶格", "No adverse formation", "No void, oppression, punishment, reversal or stagnation.", 1, weight, { palaces: [q.matterPalace] });
   const star9 = matter.stars.map((s) => `${QIMEN_STAR_INFO[s].hanzi} ${QIMEN_STAR_INFO[s].english}`), deity = matter.deity && QIMEN_DEITY_INFO[matter.deity];
-  if (star9.length || deity) add("qimen", "matter_star_deity", "星神", "Star and deity", `${[...star9, ...(deity ? [`${deity.hanzi} ${deity.english}`] : [])].join(" · ")} in the matter palace`, 0, "reference", { palaces: [q.matterPalace] });
+  if (star9.length || deity) add("matter_star_deity", "星神", "Star and deity", `${[...star9, ...(deity ? [`${deity.hanzi} ${deity.english}`] : [])].join(" · ")} in the matter palace`, 0, "reference", { palaces: [q.matterPalace] });
   const self = plate.palaces[q.selfPalace];
-  add("qimen", "self", "日干", "You", `${palaceName(q.selfPalace)}${self.door ? `, with ${QIMEN_DOOR_INFO[self.door].hanzi} ${QIMEN_DOOR_INFO[self.door].english}` : ""}${q.selfPalace === q.matterPalace ? ". Same palace as the matter" : ""}${self.kongWang ? ". Void" : ""}`, 0, "reference", { palaces: [q.selfPalace] });
-  const favours = HOUR_FAVOURS[hourFavours(h.hourPillar.stem)];
-  add("qimen", "hour_favours", favours.hanzi, favours.english, `Hour stem ${STEM_INFO[h.hourPillar.stem].hanzi} ${favours.text}`, 0, "reference", { pillars: ["transit.hour"] });
-  add("qimen", "zhu_ke", "主客", "Host and guest by palace stems", `${ZHU_KE[q.zhuKe]} This app's extension of the classical rule.`, 0, "reference", { palaces: [q.matterPalace] });
+  add("self", "日干", "You", `${palaceName(q.selfPalace)}${self.door ? `, with ${QIMEN_DOOR_INFO[self.door].hanzi} ${QIMEN_DOOR_INFO[self.door].english}` : ""}${q.selfPalace === q.matterPalace ? ". Same palace as the matter" : ""}${self.kongWang ? ". Void" : ""}`, 0, "reference", { palaces: [q.selfPalace] });
+  const favours = HOUR_FAVOURS[hourFavours(hourStem)];
+  add("hour_favours", favours.hanzi, favours.english, `Hour stem ${STEM_INFO[hourStem].hanzi} ${favours.text}`, 0, "reference", { pillars: ["transit.hour"] });
+  add("zhu_ke", "主客", "Host and guest by palace stems", `${ZHU_KE[q.zhuKe]} This app's extension of the classical rule.`, 0, "reference", { palaces: [q.matterPalace] });
   if (q.secondaryPalaces.length) {
-    add("qimen", "secondary", "次用神", "Secondary symbols", `${info.qimenSecondary.map(symbolText).join(", ")}: ${q.secondaryPalaces.map((p) => {
+    add("secondary", "次用神", "Secondary symbols", `${info.qimenSecondary.map(symbolText).join(", ")}: ${q.secondaryPalaces.map((p) => {
       const d = plate.palaces[p].door;
       return `${palaceName(p)}${d ? ` ${QIMEN_DOOR_INFO[d].hanzi}` : ""}${plate.palaces[p].kongWang ? " (void)" : ""}`;
     }).join("; ")}`, 0, "reference", { palaces: q.secondaryPalaces });

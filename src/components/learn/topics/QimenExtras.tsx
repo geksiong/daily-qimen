@@ -73,7 +73,7 @@ export function QimenExtras() {
   return (
     <>
       <p className="max-w-prose text-ink-soft">
-        In Practitioner mode, the Qimen chart carries more than the standard stems, stars, doors and deities. Some of the extra marks are
+        In Practitioner mode, the Qimen chart carries more than the standard stems, stars, doors and deities. Select a palace on the chart to read its marks in words. Some of the extra marks are
         shorthand for traditional ideas. Others are borrowed from neighbouring systems, or belong to one school&rsquo;s way of drawing a chart.
         If the standard parts are new to you, start with <Link href="../qimen/" className="underline">Qimen Dunjia</Link>.
       </p>
