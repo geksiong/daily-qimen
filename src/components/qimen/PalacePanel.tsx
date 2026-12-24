@@ -1,6 +1,8 @@
+import { EFFECT_MARK } from "@/content/annualForecastCopy";
 import type { PalaceNumber } from "@/engine/glossary";
 import type { QimenChart } from "@/engine/qimenEngine";
 import { palaceDetail, type PalaceFact } from "@/lib/palaceDetail";
+import type { EvidenceRow } from "@/lib/todayEvidence";
 import { Zh } from "../ui/Zh";
 
 const Facts = ({ facts }: { facts: PalaceFact[] }) => (
@@ -15,11 +17,18 @@ const Facts = ({ facts }: { facts: PalaceFact[] }) => (
 );
 
 /** The chosen palace in words. Works by tap, click or keyboard, where the plate's hover text did not. */
-export function PalacePanel({ chart, palace, source }: { chart: QimenChart; palace: PalaceNumber; source: "birth" | "moment" }) {
+export function PalacePanel({ chart, palace, source, evidence = [], bare = false }: {
+  chart: QimenChart; palace: PalaceNumber; source: "birth" | "moment";
+  /** Factors that rest on this palace. */
+  evidence?: readonly EvidenceRow[];
+  /** Without its own card, inside a sheet. */
+  bare?: boolean;
+}) {
   const d = palaceDetail(chart, palace, source);
   return (
-    <section aria-labelledby="palace-h" aria-live="polite" className="rounded-[var(--radius-card)] border border-hairline bg-paper-raised p-4 text-sm">
+    <section aria-labelledby="palace-h" aria-live="polite" className={bare ? "text-sm" : "rounded-[var(--radius-card)] border border-hairline bg-paper-raised p-4 text-sm"}>
       <h2 id="palace-h" className="mb-1 flex flex-wrap items-baseline gap-x-2"><Zh serif className="text-xl">{d.title}</Zh>{d.branches && <Zh className="text-ink-soft">{d.branches}</Zh>}</h2>
+      {evidence.length > 0 && <p className="mb-1 flex flex-wrap gap-x-3 border-b border-hairline pb-2"><span className="text-ink-soft"><Zh>参断</Zh> Evidence here</span>{evidence.map((r) => <span key={r.id}><span className={`font-semibold ${EFFECT_MARK[r.effect].tone}`}><span className="sr-only">{EFFECT_MARK[r.effect].label}</span><span aria-hidden>{EFFECT_MARK[r.effect].mark}</span></span> <Zh>{r.hanzi}</Zh></span>)}</p>}
       <Facts facts={d.core} />
       <h3 className="mt-3 text-xs text-ink-soft"><Zh>宫内标记</Zh> Conditions here</h3>
       {d.marks.length ? <Facts facts={d.marks} /> : <p className="py-1.5">None.</p>}

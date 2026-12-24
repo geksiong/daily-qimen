@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Monitor, Moon, Sun } from "lucide-react";
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { UI_LABELS } from "@/engine/glossary";
 import { useData } from "./DataProvider";
 import { usePreferences } from "./PreferencesProvider";
@@ -105,6 +105,20 @@ export function AppShell({ children }: { children: ReactNode }) {
     return () => document.removeEventListener("keydown", closeOnEscape);
   }, [moreOpen]);
 
+  // Sticky bars and sheets sit against these. The header wraps on narrow screens, so its height is measured.
+  const headerRef = useRef<HTMLElement>(null), tabsRef = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const root = document.documentElement.style;
+    const measure = () => {
+      root.setProperty("--header-h", `${headerRef.current?.offsetHeight ?? 0}px`);
+      root.setProperty("--tabbar-h", `${tabsRef.current?.offsetHeight ?? 0}px`);
+    };
+    const observer = new ResizeObserver(measure);
+    for (const el of [headerRef.current, tabsRef.current]) if (el) observer.observe(el);
+    measure();
+    return () => observer.disconnect();
+  }, []);
+
   return (
     <div className="min-h-dvh lg:grid lg:grid-cols-[13rem_minmax(0,1fr)]">
       {/* Sidebar ≥1024px */}
@@ -137,7 +151,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       </aside>
 
       <div className="flex min-h-dvh min-w-0 flex-col">
-        <header className="sticky top-0 z-20 flex flex-wrap items-center justify-between gap-2 border-b border-hairline bg-paper/95 px-4 py-3 backdrop-blur lg:px-10">
+        <header ref={headerRef} data-topbar className="sticky top-0 z-20 flex flex-wrap items-center justify-between gap-2 border-b border-hairline bg-paper/95 px-4 py-3 backdrop-blur lg:px-10">
           <Link href="/" className="flex items-center gap-2 lg:hidden" aria-label="Daily Qimen, home">
             <Seal text="奇" label="Daily Qimen" size="sm" />
             <span className="text-sm font-semibold">Daily Qimen</span>
@@ -161,6 +175,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 
       {/* Four primary destinations and a menu for the rest, below 1024px. */}
       <nav
+        ref={tabsRef}
         aria-label="Main"
         className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t border-hairline bg-paper/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden"
       >
