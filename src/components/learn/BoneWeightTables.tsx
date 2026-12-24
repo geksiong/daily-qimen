@@ -1,5 +1,5 @@
 import { Fragment } from "react";
-import { BONE_WEIGHT_BRANCHES, BONE_WEIGHT_STEMS, DAY_WEIGHTS, HOUR_WEIGHTS, MONTH_WEIGHTS, YEAR_WEIGHTS } from "@/content/boneWeightTables";
+import { BONE_WEIGHT_BRANCHES, BONE_WEIGHT_STEMS, DAY_WEIGHTS, HOUR_WEIGHTS, MONTH_WEIGHTS, YEAR_WEIGHTS } from "@/engine/boneWeightTables";
 import { RefTable } from "./primitives";
 
 const format = (weight: number) => `${(weight / 10).toFixed(1)} 两`;

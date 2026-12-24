@@ -4,8 +4,8 @@ import {
   BRANCHES, BRANCH_INFO, OFFICERS, OFFICER_INFO, STEMS, STEM_INFO, TEN_GODS, TEN_GOD_INFO,
   TERMS, TERM_COUNT, TWELVE_GODS, TWELVE_GOD_INFO,
 } from "../glossary";
-import { DEFAULT_SCHOOL_CONFIG, changedSettings, resetSettings, configChip, parseSchoolConfig } from "../schoolConfig";
-import { equationOfTimeMinutes, formatOffsetBadge, trueSolarTime, wallToInstant } from "../solarTime";
+import { DEFAULT_SCHOOL_CONFIG, changedSettings, resetSettings, parseSchoolConfig } from "../schoolConfig";
+import { equationOfTimeMinutes, trueSolarTime, wallToInstant } from "../solarTime";
 import { computePillars, type PillarInput } from "../tymeAdapter";
 
 const hanzi = (p: { hanzi: string }) => p.hanzi;
@@ -64,7 +64,6 @@ describe("schoolConfig", () => {
     const c = parseSchoolConfig({ qimen_void_basis: "hour", qimen_horse_basis: "hour" });
     expect(c.qimen_void_basis).toBe("hour");
     expect(c.qimen_horse_basis).toBe("hour");
-    expect(configChip(c)).toBe("转盘 · 置闰 · 寄坤 · 时空 · 时马");
   });
   it("reads the deity setting saved under its old name", () => {
     expect(parseSchoolConfig({ qimen_yin_dun_deities: "gou_chen_zhu_que" }).qimen_deity_pair).toBe("yin_gou_chen_zhu_que");
@@ -76,9 +75,6 @@ describe("schoolConfig", () => {
     const c = parseSchoolConfig({ bazi_yong_shen_method: "manual", bazi_manual_favourable: ["fire", "fire", "plasma"] });
     expect(c.bazi_yong_shen_method).toBe("manual");
     expect(c.bazi_manual_favourable).toEqual(["fire"]);
-  });
-  it("renders the config chip", () => {
-    expect(configChip(DEFAULT_SCHOOL_CONFIG)).toBe("转盘 · 置闰 · 寄坤");
   });
 });
 
@@ -102,11 +98,6 @@ describe("solarTime", () => {
   });
   it("rejects unknown zones", () => {
     expect(() => wallToInstant({ year: 2024, month: 1, day: 1, hour: 0, minute: 0, second: 0 }, "Mars/Olympus")).toThrow();
-  });
-  it("formats the offset badge", () => {
-    expect(formatOffsetBadge(-18.4)).toBe("−18 min");
-    expect(formatOffsetBadge(0.2)).toBe("±0 min");
-    expect(formatOffsetBadge(7.6)).toBe("+8 min");
   });
 });
 

@@ -1,17 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { BONE_WEIGHT_POEMS } from "@/content/boneWeightPoems";
-import { BONE_WEIGHT_INTERPRETATIONS } from "@/content/boneWeightInterpretations";
-import { DAY_WEIGHTS, HOUR_WEIGHTS, MONTH_WEIGHTS, YEAR_WEIGHTS } from "@/content/boneWeightTables";
-import { BONE_WEIGHT_TRANSLATIONS } from "@/content/boneWeightTranslations";
+import { DAY_WEIGHTS, HOUR_WEIGHTS, MONTH_WEIGHTS, YEAR_WEIGHTS } from "../boneWeightTables";
 import { calculateBoneWeight } from "../boneWeight";
 
 describe("bone weight", () => {
-  it("has one English rendering for every traditional verse", () => {
-    expect(BONE_WEIGHT_POEMS).toHaveLength(52);
-    expect(BONE_WEIGHT_TRANSLATIONS).toHaveLength(BONE_WEIGHT_POEMS.length);
-    expect(BONE_WEIGHT_TRANSLATIONS.every((translation) => translation.trim().length > 0)).toBe(true);
-    expect(BONE_WEIGHT_INTERPRETATIONS).toHaveLength(52);
-    expect(BONE_WEIGHT_INTERPRETATIONS.every((interpretation) => interpretation.trim().length > 0)).toBe(true);
+  it("has a complete set of weights", () => {
     expect([YEAR_WEIGHTS.length, MONTH_WEIGHTS.length, DAY_WEIGHTS.length, HOUR_WEIGHTS.length]).toEqual([60, 12, 30, 12]);
   });
 
@@ -20,9 +12,6 @@ describe("bone weight", () => {
     expect(result.lunar.yearName).toBe("庚午");
     expect([result.lunar.month, result.lunar.day]).toEqual([2, 19]);
     expect([result.yearWeight, result.monthWeight, result.dayWeight, result.hourWeight, result.total]).toEqual([9, 7, 5, 16, 37]);
-    expect(result.poem).toContain("此命般般事不成");
-    expect(result.translation).toContain("Many plans fail");
-    expect(result.interpretation).toContain("unreliable");
   });
 
   it("uses the published weights throughout the second half of the year cycle", () => {

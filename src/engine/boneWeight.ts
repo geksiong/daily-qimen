@@ -1,9 +1,5 @@
-import { BONE_WEIGHT_POEMS } from "@/content/boneWeightPoems";
-import { BONE_WEIGHT_INTERPRETATIONS } from "@/content/boneWeightInterpretations";
-import { BONE_WEIGHT_BRANCHES as BRANCHES, BONE_WEIGHT_STEMS as STEMS, DAY_WEIGHTS, HOUR_WEIGHTS, MONTH_WEIGHTS, YEAR_WEIGHTS } from "@/content/boneWeightTables";
-import { BONE_WEIGHT_TRANSLATIONS } from "@/content/boneWeightTranslations";
+import { BONE_WEIGHT_BRANCHES as BRANCHES, BONE_WEIGHT_STEMS as STEMS, DAY_WEIGHTS, HOUR_WEIGHTS, MONTH_WEIGHTS, YEAR_WEIGHTS } from "./boneWeightTables";
 import { boneWeightLunarDate } from "./tymeAdapter";
-
 
 export interface BoneWeightResult {
   lunar: ReturnType<typeof boneWeightLunarDate>;
@@ -13,9 +9,6 @@ export interface BoneWeightResult {
   dayWeight: number;
   hourWeight: number;
   total: number;
-  poem: string | null;
-  translation: string | null;
-  interpretation: string | null;
 }
 
 /** Birth date is the local civil date. Traditional Zi hour advances the day at 23:00. */
@@ -39,8 +32,5 @@ export function calculateBoneWeight(date: string, time: string): BoneWeightResul
   const hourWeight = HOUR_WEIGHTS[hourIndex];
   if ([yearWeight, monthWeight, dayWeight, hourWeight].some((value) => value === undefined)) throw new Error("The lunar date is outside the supported table.");
   const total = yearWeight + monthWeight + dayWeight + hourWeight;
-  return { lunar, hourBranch: BRANCHES[hourIndex], yearWeight, monthWeight, dayWeight, hourWeight, total,
-    poem: BONE_WEIGHT_POEMS[total - 21] ?? null,
-    translation: BONE_WEIGHT_TRANSLATIONS[total - 21] ?? null,
-    interpretation: BONE_WEIGHT_INTERPRETATIONS[total - 21] ?? null };
+  return { lunar, hourBranch: BRANCHES[hourIndex], yearWeight, monthWeight, dayWeight, hourWeight, total };
 }
