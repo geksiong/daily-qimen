@@ -5,7 +5,7 @@
  */
 import type { ClashEase, Effect, Outlook, SpecialEvent, TaiSuiRelation } from "@/engine/annualForecast";
 import type { YearSectorId } from "@/engine/annualSectors";
-import type { YearCycleStar, YearExtraStar } from "@/engine/annualStars";
+import type { YearStar } from "@/engine/annualStars";
 import type { PunishmentKind, Slot } from "@/engine/baziEngine";
 import type { TenGod } from "@/engine/glossary";
 import type { PersonalStar } from "@/engine/personalStars";
@@ -121,7 +121,7 @@ export const STAR_TONE: Record<StarTone, { label: string; tone: string }> = {
  * Annual stars. Only the placements (紫微 from modern sources only) and, for the twelve-star cycle, which four are favourable (太阳 太阴 龙德 福德)
  * come from the sources in VERIFICATION V2.10. The wording is this app's own. VERIFY: V6.3
  */
-export const STAR_COPY: Record<YearCycleStar | YearExtraStar, { hanzi: string; english: string; tone: StarTone; meaning: string; suggestion: string }> = {
+export const STAR_COPY: Record<YearStar, { hanzi: string; english: string; tone: StarTone; meaning: string; suggestion: string }> = {
   tai_sui: { hanzi: "太岁", english: "Tai Sui", tone: "care", meaning: "The year's ruling star sits on your own animal, so its themes feel closer to home.", suggestion: "Use the attention for a few priorities, pace yourself, and let small quarrels go." },
   tai_yang: { hanzi: "太阳", english: "Sun", tone: "helpful", meaning: "Warmth, visibility and support from others.", suggestion: "Let your work be seen, and ask for introductions." },
   sang_men: { hanzi: "丧门", english: "Mourning Gate", tone: "care", meaning: "Traditionally a star of sadness and farewells. Read here as a theme of care, not a prediction.", suggestion: "Visit or call the people who matter, and plan things that lift your mood." },
@@ -149,6 +149,12 @@ export const STAR_COPY: Record<YearCycleStar | YearExtraStar, { hanzi: string; e
   jie_sha: { hanzi: "劫煞", english: "Robbery Sha", tone: "care", meaning: "Traditionally a star of loss and theft. Read here as a reminder to protect what you have, not a prediction.", suggestion: "Check your security and passwords, and be careful with loans and guarantees." },
   zai_sha: { hanzi: "灾煞", english: "Calamity Sha", tone: "care", meaning: "Traditionally a star of sudden trouble. Read here as a reminder to prepare, not a prediction.", suggestion: "Keep insurance and backups up to date, and leave room in your plans." },
   sui_sha: { hanzi: "岁煞", english: "Year Sha", tone: "care", meaning: "Traditionally a star of obstacles. Read here as slower progress, not a prediction.", suggestion: "Allow extra time, and avoid forcing big changes." },
+  tian_ku: { hanzi: "天哭", english: "Heavenly Weeping", tone: "care", meaning: "Traditionally a star of tears. Read here as feelings closer to the surface, not a prediction.", suggestion: "Talk to someone you trust when you feel low, and make time for what cheers you." },
+  lu_xun: { hanzi: "禄勋", english: "Merit and Reward", tone: "helpful", meaning: "Traditionally about position and pay: effort that gets recognised.", suggestion: "Keep a record of results, and raise pay or role when you have them to show." },
+  wen_chang: { hanzi: "文昌", english: "Literary Star", tone: "helpful", meaning: "Study, writing and clear thinking.", suggestion: "Take a course or exam, or start the piece of writing you have put off." },
+  tian_chu: { hanzi: "天厨", english: "Heavenly Kitchen", tone: "helpful", meaning: "Good food, hospitality and comfort.", suggestion: "Meet people over a meal, and enjoy it in moderation." },
+  tang_fu: { hanzi: "唐符", english: "Tang Charm", tone: "helpful", meaning: "Traditionally a token of authority: people take your lead more readily.", suggestion: "Take charge where you are responsible, and be fair about it." },
+  guo_yin: { hanzi: "国印", english: "Seal of State", tone: "helpful", meaning: "Traditionally the official seal: trust, responsibility and formal approval.", suggestion: "Put yourself forward for a formal role, and handle documents with care." },
 };
 
 /**

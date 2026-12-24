@@ -124,7 +124,7 @@ export function buildToday(input: TodayInput): TodayModel {
     signals: { tongShu, bazi: bz.signal, baziReasons: bz.reasons, qimen: selected.qimen.signal },
     resolution,
     best: bestWindow(hours, currentIndex, zone),
-    yearStar: annualStars(natal.pillars.year.branch, yearPillarOf(baziYearAt(epochMs)).branch).cycle,
+    yearStar: annualStars(natal.pillars.year.branch, yearPillarOf(baziYearAt(epochMs))).cycle,
     transit: { today: almanac.dayPillar, ...rel },
   };
 }

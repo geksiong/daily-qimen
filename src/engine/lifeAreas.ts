@@ -4,7 +4,7 @@
  * VERIFY: V2.15 (which Ten Gods, pillars and stars belong to an area).
  */
 import type { Effect, OutlookReason } from "./annualForecast";
-import type { AnnualStars, YearCycleStar, YearExtraStar } from "./annualStars";
+import type { AnnualStars, YearStar } from "./annualStars";
 import { controllerOf, producerOf } from "./baziEngine";
 import { STEM_INFO, type Element, type Stem, type TenGod } from "./glossary";
 import type { PersonalStar, PersonalStarHit } from "./personalStars";
@@ -18,7 +18,7 @@ export type AreaStatus = (typeof AREA_STATUSES)[number];
 
 /** Ten Gods in pairs: 比劫, 食伤, 财, 官杀, 印. */
 export type GodFamily = "peer" | "output" | "wealth" | "officer" | "resource";
-export type AreaStar = YearCycleStar | YearExtraStar | PersonalStar;
+export type AreaStar = YearStar | PersonalStar;
 
 export type AreaReason =
   /** `god` is null when the branch acts as a full group's element, which has no single Ten God. Effect 0: the stem has little effect. */
