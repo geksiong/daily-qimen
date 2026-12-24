@@ -90,12 +90,3 @@ export function parseSchoolConfig(input: unknown): SchoolConfig {
   }
   return out;
 }
-
-/** Compact chip for chart headers, e.g. "转盘 · 拆补 · 寄坤" (UI_UX §3b). */
-export function configChip(c: SchoolConfig): string {
-  const layout = c.qimen_layout === "zhuan_pan" ? "转盘" : "飞盘";
-  const ju = c.qimen_ju_method === "chai_bu" ? "拆补" : "置闰";
-  const borrow = { kun_2: "寄坤", gen_8: "寄艮", by_dun: "阴阳寄" }[c.qimen_center_borrow];
-  return [layout, ju, borrow, { by_chart: null, always_day: "日空", hour: "时空" }[c.qimen_void_basis], { by_chart: null, always_day: "日马", hour: "时马" }[c.qimen_horse_basis]]
-    .filter(Boolean).join(" · ");
-}

@@ -2,6 +2,7 @@
 import { BRANCH_INFO, PALACE_INFO, QIMEN_DEITY_INFO, QIMEN_DOOR_INFO, QIMEN_STAR_INFO, OFFICER_INFO, STEM_INFO, type Branch, type PalaceNumber, type QimenDoor, type Officer } from "@/engine/glossary";
 import type { QimenSymbol } from "@/engine/intents";
 import type { Formation } from "@/engine/qimenEngine";
+import type { SchoolConfig } from "@/engine/schoolConfig";
 
 export function formatTime(epochMs: number, zone: string): string {
   return new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone: zone }).format(epochMs);
@@ -42,4 +43,20 @@ export function symbolText(sym: QimenSymbol): string {
     case "zhi_shi": return "Zhi Shi door's palace";
     case "hour_stem": return "Hour stem's palace";
   }
+}
+
+/** "+12 min" / "−3 min" style badge text. */
+export function formatOffsetBadge(minutes: number): string {
+  const m = Math.round(minutes);
+  if (m === 0) return "±0 min";
+  return `${m > 0 ? "+" : "−"}${Math.abs(m)} min`;
+}
+
+/** Compact chip for chart headers, e.g. "转盘 · 拆补 · 寄坤" (UI_UX §3b). */
+export function configChip(c: SchoolConfig): string {
+  const layout = c.qimen_layout === "zhuan_pan" ? "转盘" : "飞盘";
+  const ju = c.qimen_ju_method === "chai_bu" ? "拆补" : "置闰";
+  const borrow = { kun_2: "寄坤", gen_8: "寄艮", by_dun: "阴阳寄" }[c.qimen_center_borrow];
+  return [layout, ju, borrow, { by_chart: null, always_day: "日空", hour: "时空" }[c.qimen_void_basis], { by_chart: null, always_day: "日马", hour: "时马" }[c.qimen_horse_basis]]
+    .filter(Boolean).join(" · ");
 }

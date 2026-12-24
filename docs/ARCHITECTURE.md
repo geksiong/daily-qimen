@@ -41,7 +41,7 @@
   │   ├── learn/page.tsx           # Learn index
   │   ├── learn/[topic]/page.tsx   # Topic pages (generateStaticParams, dynamicParams = false)
   │   └── settings/page.tsx        # School settings per profile + display settings (UI §3b)
-  ├── engine/                      # Pure TS, no React/DOM imports
+  ├── engine/                      # Pure TS, no React/DOM imports; ESLint blocks imports from app, components, content and lib
   │   ├── version.ts               # ENGINE_VERSION (bump on any output change)
   │   ├── glossary.ts              # IDs/labels from GLOSSARY.md
   │   ├── intents.ts               # Intent table (DOMAIN §5.1)
@@ -73,9 +73,9 @@
   │   ├── sqliteClient.ts          # Browser: sql.js loader, IndexedDB sync, Web Lock, import/export
   │   ├── repo.ts                  # Queries over any sql.js Database (tested in Node)
   │   └── migrations.ts            # Ordered migrations (DATA_MODEL.md)
-  ├── content/                     # bannerCopy.ts (UI §2 copy), schoolOptions.ts (settings labels)
+  ├── content/                     # bannerCopy.ts (UI §2 copy), schoolOptions.ts (settings labels), navLabels.ts (screen names)
   │   └── learn/                   # topics.ts, glossaryIndex.ts (+ tests)
-  ├── lib/                         # cities.ts (search), format.ts (time ranges, tokens), dayAnswer.ts, todayEvidence.ts
+  ├── lib/                         # cities.ts (search), format.ts (time ranges, tokens, badges), dayAnswer.ts, todayEvidence.ts
   └── components/
       ├── AppShell.tsx, DataProvider.tsx, PreferencesProvider.tsx, ServiceWorker.tsx
       ├── TodayView.tsx + today/   # Advisor: AnswerCard, DayBasis. Practitioner: PractitionerToday, PillarMatrix, EvidenceTable, TodayBanner. Both: Scrubber, TopicOverview

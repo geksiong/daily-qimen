@@ -95,10 +95,3 @@ export function trueSolarTime(epochMs: number, zone: string, longitude: number):
 export function beijingWall(epochMs: number): WallTime {
   return instantToWall(epochMs, BEIJING_ZONE);
 }
-
-/** "+12 min" / "−3 min" style badge text. */
-export function formatOffsetBadge(minutes: number): string {
-  const m = Math.round(minutes);
-  if (m === 0) return "±0 min";
-  return `${m > 0 ? "+" : "−"}${Math.abs(m)} min`;
-}

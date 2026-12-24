@@ -4,7 +4,7 @@ import { useRef } from "react";
 import type { Profile } from "@/db/repo";
 import { ELEMENT_INFO } from "@/engine/glossary";
 import type { SchoolConfig } from "@/engine/schoolConfig";
-import { formatOffsetBadge } from "@/engine/solarTime";
+import { formatOffsetBadge } from "@/lib/format";
 import { Button } from "../ui/form";
 import { Zh } from "../ui/Zh";
 import { SchoolSettings } from "./SchoolSettings";

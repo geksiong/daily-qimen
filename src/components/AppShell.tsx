@@ -4,21 +4,21 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Monitor, Moon, Sun } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { UI_LABELS } from "@/engine/glossary";
+import { NAV_LABELS } from "@/content/navLabels";
 import { useData } from "./DataProvider";
 import { usePreferences } from "./PreferencesProvider";
 import { Seal } from "./ui/Seal";
 import { Zh } from "./ui/Zh";
 
 const NAV = [
-  { href: "/", label: UI_LABELS.nav_today },
-  { href: "/bazi/", label: UI_LABELS.nav_bazi },
-  { href: "/qimen/", label: UI_LABELS.nav_qimen },
-  { href: "/date-finder/", label: UI_LABELS.nav_dates },
-  { href: "/journal/", label: UI_LABELS.nav_journal },
+  { href: "/", label: NAV_LABELS.nav_today },
+  { href: "/bazi/", label: NAV_LABELS.nav_bazi },
+  { href: "/qimen/", label: NAV_LABELS.nav_qimen },
+  { href: "/date-finder/", label: NAV_LABELS.nav_dates },
+  { href: "/journal/", label: NAV_LABELS.nav_journal },
   { href: "/bone-weight/", label: { hanzi: "称骨", english: "Bone Weight" } },
-  { href: "/learn/", label: UI_LABELS.nav_learn },
-  { href: "/settings/", label: UI_LABELS.nav_settings },
+  { href: "/learn/", label: NAV_LABELS.nav_learn },
+  { href: "/settings/", label: NAV_LABELS.nav_settings },
 ] as const;
 const MOBILE_PRIMARY = NAV.slice(0, 4);
 const MOBILE_MORE = NAV.slice(4);

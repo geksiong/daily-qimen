@@ -3,7 +3,8 @@
 import { GROUPS, SCHOOL_SETTINGS, type OptionLabel } from "@/content/schoolOptions";
 import { updateProfile, type Profile } from "@/db/repo";
 import { ELEMENTS, ELEMENT_INFO, type Element } from "@/engine/glossary";
-import { DEFAULT_SCHOOL_CONFIG, changedSettings, configChip, parseSchoolConfig, resetSettings, type SchoolConfig } from "@/engine/schoolConfig";
+import { DEFAULT_SCHOOL_CONFIG, changedSettings, parseSchoolConfig, resetSettings, type SchoolConfig } from "@/engine/schoolConfig";
+import { configChip } from "@/lib/format";
 import { useData } from "../DataProvider";
 import { usePreferences } from "../PreferencesProvider";
 import { Button } from "../ui/form";

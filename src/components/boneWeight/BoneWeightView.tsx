@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import { calculateBoneWeight, type BoneWeightResult } from "@/engine/boneWeight";
+import { boneWeightReading } from "@/lib/boneWeightReading";
 import { useData } from "../DataProvider";
 import { PageHeader } from "../ui/PageHeader";
 import { Zh } from "../ui/Zh";
@@ -15,6 +16,7 @@ export function BoneWeightView() {
   const [time, setTime] = useState("");
   const [result, setResult] = useState<BoneWeightResult | null>(null);
   const [error, setError] = useState("");
+  const reading = result && boneWeightReading(result.total);
 
   function calculate(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -71,9 +73,9 @@ export function BoneWeightView() {
               ].map(([label, value, weight]) => <div key={String(label)} className="flex items-center justify-between gap-3 py-2.5 text-sm"><dt>{label} <Zh className="ml-1 text-ink-soft">{value}</Zh></dt><dd className="tabular-nums">{liang(Number(weight))} 两</dd></div>)}
             </dl>
             <h3 className="mt-7 text-sm font-semibold">Traditional verse</h3>
-            {result.poem ? <p lang="zh-Hans" className="zh-block mt-3 font-zh-serif text-lg">{result.poem}</p> : <p className="mt-3 text-sm text-ink-soft">This total has no verse in the 2.1–7.2 liang chart.</p>}
-            {result.translation && <div className="mt-5 border-l-2 border-cinnabar pl-4"><p className="text-xs font-semibold uppercase tracking-[0.14em] text-ink-soft">English translation</p><p className="mt-2 leading-relaxed">{result.translation}</p></div>}
-            {result.interpretation && <div className="mt-5"><p className="text-xs font-semibold uppercase tracking-[0.14em] text-ink-soft">Reading note</p><p className="mt-2 text-sm leading-relaxed text-ink-soft">{result.interpretation}</p></div>}
+            {reading?.poem ? <p lang="zh-Hans" className="zh-block mt-3 font-zh-serif text-lg">{reading?.poem}</p> : <p className="mt-3 text-sm text-ink-soft">This total has no verse in the 2.1–7.2 liang chart.</p>}
+            {reading?.translation && <div className="mt-5 border-l-2 border-cinnabar pl-4"><p className="text-xs font-semibold uppercase tracking-[0.14em] text-ink-soft">English translation</p><p className="mt-2 leading-relaxed">{reading?.translation}</p></div>}
+            {reading?.interpretation && <div className="mt-5"><p className="text-xs font-semibold uppercase tracking-[0.14em] text-ink-soft">Reading note</p><p className="mt-2 text-sm leading-relaxed text-ink-soft">{reading?.interpretation}</p></div>}
             <p className="mt-5 text-xs leading-relaxed text-ink-soft">Read this as traditional folklore for reflection, not a prediction of your life.</p>
           </> : <div className="flex h-full min-h-64 flex-col items-center justify-center text-center"><Zh serif className="text-5xl text-cinnabar">骨</Zh><h2 className="mt-4 text-lg font-medium">Your reading appears here</h2><p className="mt-2 max-w-xs text-sm text-ink-soft">Enter your birth date and time to see the four weights, total, and classical verse.</p></div>}
         </section>

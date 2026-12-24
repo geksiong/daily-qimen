@@ -4,6 +4,7 @@ import {
   TWELVE_GOD_INFO, UI_LABELS, type TermInfo,
 } from "@/engine/glossary";
 import { SOLAR_TERM_ENGLISH, SOLAR_TERM_NAMES, SOLAR_TERM_PINYIN } from "@/engine/lookupTables";
+import { NAV_LABELS } from "../navLabels";
 
 export interface GlossaryEntry extends TermInfo {
   category: string;
@@ -55,7 +56,7 @@ export const GLOSSARY: readonly GlossaryEntry[] = [
   ...group("Qimen doors", "../qimen/#components", Object.values(QIMEN_DOOR_INFO)),
   ...group("Qimen deities", "../qimen/#components", Object.values(QIMEN_DEITY_INFO)),
   ...group("Markers and methods", "../qimen/#markers", EXTRA),
-  ...group("App labels", "../daily-guide/#signals", Object.values(UI_LABELS)),
+  ...group("App labels", "../daily-guide/#signals", [...Object.values(NAV_LABELS), ...Object.values(UI_LABELS)]),
 ];
 
 /** Lower-case, strip tone marks and spaces: "Kāi Mén" → "kaimen". */
