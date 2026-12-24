@@ -2,8 +2,7 @@
 
 import { STAR_COPY, STAR_TONE, TAI_SUI_COPY } from "@/content/annualForecastCopy";
 import type { TaiSuiRelation } from "@/engine/annualForecast";
-import type { AnnualStars } from "@/engine/annualStars";
-import type { Branch } from "@/engine/glossary";
+import type { AnnualStars, StarYear } from "@/engine/annualStars";
 import { starRule } from "@/lib/starRule";
 import { usePreferences } from "../PreferencesProvider";
 import { Bilingual } from "../ui/Bilingual";
@@ -21,7 +20,7 @@ export function TaiSuiList({ relations }: { relations: TaiSuiRelation[] }) {
 }
 
 /** The year's stars on a birth-year animal: the cycle star first, then any others. Practitioner mode adds the rule that placed each one. */
-export function YearStars({ stars, year, heading: H = "h4" }: { stars: AnnualStars; year: Branch; heading?: "h3" | "h4" }) {
+export function YearStars({ stars, year, heading: H = "h4" }: { stars: AnnualStars; year: StarYear; heading?: "h3" | "h4" }) {
   const { mode } = usePreferences();
   return (
     <ul className="grid gap-3 md:grid-cols-2">

@@ -3,7 +3,7 @@
  * Placement rules only; how to read them is content, not engine. VERIFY: V2.10
  */
 import { THREE_HARMONY } from "./baziEngine";
-import { BRANCHES, type Branch } from "./glossary";
+import { BRANCHES, type Branch, type Stem } from "./glossary";
 import { branchOfIndex, horseOf, peachOf } from "./lookupTables";
 
 /** The twelve stars ahead of Tai Sui (四利三元, 驾前神煞), in order from the year branch. */
@@ -13,21 +13,29 @@ export const YEAR_CYCLE_STARS = [
 ] as const;
 export type YearCycleStar = (typeof YEAR_CYCLE_STARS)[number];
 
-/** Further stars placed by the year branch: 红鸾 天喜 驿马 桃花 将星 华盖 孤辰 寡宿, 岁合 天德 月德 紫微, and the 三煞 (劫煞 灾煞 岁煞). */
+/** Further stars placed by the year branch: 红鸾 天喜 驿马 桃花 将星 华盖 孤辰 寡宿, 岁合 天德 月德 紫微, the 三煞 (劫煞 灾煞 岁煞), and 天哭. */
 export const YEAR_EXTRA_STARS = [
   "hong_luan", "tian_xi", "yi_ma", "tao_hua", "jiang_xing", "hua_gai", "gu_chen", "gua_su",
-  "sui_he", "tian_de", "yue_de", "zi_wei", "jie_sha", "zai_sha", "sui_sha",
+  "sui_he", "tian_de", "yue_de", "zi_wei", "jie_sha", "zai_sha", "sui_sha", "tian_ku",
 ] as const;
 export type YearExtraStar = (typeof YEAR_EXTRA_STARS)[number];
+
+/** Stars placed by the year stem: 禄勋 文昌 天厨 唐符 国印. */
+export const YEAR_STEM_STARS = ["lu_xun", "wen_chang", "tian_chu", "tang_fu", "guo_yin"] as const;
+export type YearStemStar = (typeof YEAR_STEM_STARS)[number];
+export type YearStar = YearCycleStar | YearExtraStar | YearStemStar;
+
+/** The part of a year pillar that places stars. */
+export interface StarYear { stem: Stem; branch: Branch }
 
 export interface AnnualStars {
   /** The one cycle star on this animal. */
   cycle: YearCycleStar;
-  /** Any further stars on this animal, in `YEAR_EXTRA_STARS` order. */
-  extras: YearExtraStar[];
+  /** Any further stars on this animal: `YEAR_EXTRA_STARS` order, then `YEAR_STEM_STARS` order. */
+  extras: (YearExtraStar | YearStemStar)[];
 }
 
-/** The branch each further star falls on in a year. */
+/** The branch each further branch-placed star falls on in a year. */
 export function extraStarBranches(year: Branch): Record<YearExtraStar, Branch> {
   const i = BRANCHES.indexOf(year);
   const [, middle, storage] = THREE_HARMONY.find((t) => t.slice(0, 3).includes(year))!;
@@ -49,12 +57,27 @@ export function extraStarBranches(year: Branch): Record<YearExtraStar, Branch> {
     jie_sha: branchOfIndex(afterTrio),
     zai_sha: branchOfIndex(afterTrio + 1),
     sui_sha: branchOfIndex(afterTrio + 2),
+    tian_ku: branchOfIndex(6 - i), // 午 in a 子 year, then backward
   };
 }
 
-/** Stars on a birth-year branch in a year of the given branch. */
-export function annualStars(birthYear: Branch, year: Branch): AnnualStars {
-  const steps = (BRANCHES.indexOf(birthYear) - BRANCHES.indexOf(year) + 12) % 12;
-  const at = extraStarBranches(year);
-  return { cycle: YEAR_CYCLE_STARS[steps]!, extras: YEAR_EXTRA_STARS.filter((s) => at[s] === birthYear) };
+/** Stem tables of 《张果星宗》 (《古今图书集成》 艺术典 卷568): 禄勋, 文昌, 天厨. 唐符 and 国印 are counted from 禄勋. */
+const STEM_TABLE: Record<Stem, readonly [lu: Branch, wenChang: Branch, tianChu: Branch]> = {
+  jia: ["yin", "si", "si"], yi: ["mao", "wu_branch", "wu_branch"], bing: ["si", "shen", "zi"], ding: ["wu_branch", "you", "si"],
+  wu: ["si", "shen", "wu_branch"], ji: ["wu_branch", "you", "shen"], geng: ["shen", "hai", "yin"], xin: ["you", "xu", "wu_branch"],
+  ren: ["hai", "yin", "you"], gui: ["zi", "mao", "hai"],
+};
+
+/** The branch each stem-placed star falls on in a year. */
+export function stemStarBranches(stem: Stem): Record<YearStemStar, Branch> {
+  const [lu, wen_chang, tian_chu] = STEM_TABLE[stem];
+  const fromLu = BRANCHES.indexOf(lu);
+  return { lu_xun: lu, wen_chang, tian_chu, tang_fu: branchOfIndex(fromLu + 7), guo_yin: branchOfIndex(fromLu + 8) }; // 禄前八位号唐符，第九名为国印宫
+}
+
+/** Stars on a birth-year branch in a given year. */
+export function annualStars(birthYear: Branch, year: StarYear): AnnualStars {
+  const steps = (BRANCHES.indexOf(birthYear) - BRANCHES.indexOf(year.branch) + 12) % 12;
+  const byBranch = extraStarBranches(year.branch), byStem = stemStarBranches(year.stem);
+  return { cycle: YEAR_CYCLE_STARS[steps]!, extras: [...YEAR_EXTRA_STARS.filter((s) => byBranch[s] === birthYear), ...YEAR_STEM_STARS.filter((s) => byStem[s] === birthYear)] };
 }

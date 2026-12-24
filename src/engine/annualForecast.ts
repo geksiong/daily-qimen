@@ -326,7 +326,7 @@ export function annualForecast(natal: Natal, year: number): AnnualForecast {
 
   const reading = read("transit.year", pillar, start, end, natal, luck, null);
   const pillars = yearAgainstPillars(natal, pillar.branch, reading.interactions, reading.reasons);
-  const stars = annualStars(natal.pillars.year.branch, pillar.branch);
+  const stars = annualStars(natal.pillars.year.branch, pillar);
   return {
     year,
     ...reading,

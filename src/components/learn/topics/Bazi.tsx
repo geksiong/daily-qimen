@@ -170,7 +170,7 @@ export function Bazi() {
         </p>
         <p>
           The stars of the year (流年神煞, Liúnián Shénshà) also depend only on your birth-year animal. Each animal gets one star from a cycle of twelve,
-          and some get others, such as Red Phoenix (红鸾) or Travelling Horse (驿马). They add colour and do not change the outlook.
+          and some get others, such as Red Phoenix (红鸾) or Travelling Horse (驿马). Most are placed by the year&rsquo;s animal; a few, such as Literary Star (文昌), by its stem. They add colour and do not change the outlook.
         </p>
         <p>
           Your own stars (命中神煞, Mìngzhōng Shénshà) come from your chart instead. Nobleman (贵人) is set by your Day Master, Void (空亡) by your day pillar,
