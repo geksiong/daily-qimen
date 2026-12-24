@@ -70,7 +70,7 @@ export function Onboarding() {
       {step === 2 && (
         <div className="space-y-6">
           <p className="text-ink-soft">
-            Today&rsquo;s hours are worked out for where you are, using True Solar Time. You can change this any time in Settings.
+            Today&rsquo;s hours are worked out for where you are, using your local clock. You can change the place, or turn on True Solar Time, any time in Settings.
           </p>
           <LocationPicker />
           <div className="flex gap-3">

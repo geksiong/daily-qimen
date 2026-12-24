@@ -4,7 +4,7 @@ import {
   BRANCHES, BRANCH_INFO, OFFICERS, OFFICER_INFO, STEMS, STEM_INFO, TEN_GODS, TEN_GOD_INFO,
   TERMS, TERM_COUNT, TWELVE_GODS, TWELVE_GOD_INFO,
 } from "../glossary";
-import { DEFAULT_SCHOOL_CONFIG, configChip, parseSchoolConfig } from "../schoolConfig";
+import { DEFAULT_SCHOOL_CONFIG, changedSettings, resetSettings, configChip, parseSchoolConfig } from "../schoolConfig";
 import { equationOfTimeMinutes, formatOffsetBadge, trueSolarTime, wallToInstant } from "../solarTime";
 import { computePillars, type PillarInput } from "../tymeAdapter";
 
@@ -28,7 +28,7 @@ describe("schoolConfig", () => {
     expect(DEFAULT_SCHOOL_CONFIG).toMatchObject({
       bazi_zi_hour: "split", qimen_layout: "zhuan_pan", qimen_ju_method: "zhi_run",
       qimen_center_borrow: "kun_2", five_yellow_basis: "annual", san_sha_basis: "day",
-      qimen_void_basis: "day", qimen_horse_basis: "day",
+      qimen_void_basis: "by_chart", qimen_horse_basis: "by_chart",
     });
   });
   it("drops invalid values and unknown keys, keeps valid ones", () => {
@@ -40,6 +40,26 @@ describe("schoolConfig", () => {
   it("survives malformed JSON", () => {
     expect(parseSchoolConfig("{not json")).toEqual(DEFAULT_SCHOOL_CONFIG);
   });
+  it("lists and resets changed settings, for all keys or only some", () => {
+    const c = parseSchoolConfig({ use_true_solar_time: true, qimen_layout: "fei_pan", bazi_yong_shen_method: "manual", bazi_manual_favourable: ["fire"] });
+    expect(changedSettings(DEFAULT_SCHOOL_CONFIG)).toEqual([]);
+    expect(changedSettings(c).sort()).toEqual(["bazi_yong_shen_method", "qimen_layout", "use_true_solar_time"]);
+    expect(resetSettings(c)).toEqual(DEFAULT_SCHOOL_CONFIG);
+    expect(resetSettings(c, ["use_true_solar_time", "qimen_layout"])).toEqual({ ...DEFAULT_SCHOOL_CONFIG, bazi_yong_shen_method: "manual", bazi_manual_favourable: ["fire"] });
+  });
+  it("keeps True Solar Time as saved, and off when unset", () => {
+    expect(parseSchoolConfig({ use_true_solar_time: true }).use_true_solar_time).toBe(true);
+    expect(parseSchoolConfig({}).use_true_solar_time).toBe(false);
+  });
+  it("moves profiles saved with the old day default to by_chart", () => {
+    expect(parseSchoolConfig({ qimen_void_basis: "day", qimen_horse_basis: "day" })).toEqual(DEFAULT_SCHOOL_CONFIG);
+  });
+  it("moves profiles saved with the old deity default, but keeps other deity choices", () => {
+    const pair = (qimen_deity_pair: string) => parseSchoolConfig({ qimen_deity_pair }).qimen_deity_pair;
+    expect(pair("bai_hu_xuan_wu")).toBe("yang_gou_chen_zhu_que");
+    expect(pair("yin_gou_chen_zhu_que")).toBe("yin_gou_chen_zhu_que");
+    expect(pair("always_bai_hu_xuan_wu")).toBe("always_bai_hu_xuan_wu");
+  });
   it("parses independent hour-based Qimen marker overrides", () => {
     const c = parseSchoolConfig({ qimen_void_basis: "hour", qimen_horse_basis: "hour" });
     expect(c.qimen_void_basis).toBe("hour");
@@ -48,7 +68,7 @@ describe("schoolConfig", () => {
   });
   it("reads the deity setting saved under its old name", () => {
     expect(parseSchoolConfig({ qimen_yin_dun_deities: "gou_chen_zhu_que" }).qimen_deity_pair).toBe("yin_gou_chen_zhu_que");
-    expect(parseSchoolConfig({ qimen_yin_dun_deities: "bai_hu_xuan_wu" }).qimen_deity_pair).toBe("bai_hu_xuan_wu");
+    expect(parseSchoolConfig({ qimen_yin_dun_deities: "bai_hu_xuan_wu" }).qimen_deity_pair).toBe("yang_gou_chen_zhu_que");
     expect(parseSchoolConfig({ qimen_yin_dun_deities: "gou_chen_zhu_que", qimen_deity_pair: "yang_gou_chen_zhu_que" }).qimen_deity_pair).toBe("yang_gou_chen_zhu_que");
   });
   it("falls back from manual Yong Shen when no elements are chosen", () => {

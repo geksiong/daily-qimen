@@ -37,8 +37,8 @@ export function Calendar() {
 
       <LearnSection id="true-solar-time" title="True Solar Time" hanzi="真太阳时" pinyin="Zhēn Tàiyáng Shí">
         <p>
-          Clock time is shared across a whole time zone, but the sun is overhead at different moments as you move east or west. The hour pillar
-          should follow the sun. True Solar Time corrects the clock in two steps:
+          Clock time is shared across a whole time zone, but the sun is overhead at different moments as you move east or west. Some schools
+          therefore set the hour pillar by the sun. True Solar Time corrects the clock in two steps:
         </p>
         <ol className="ml-5 list-decimal space-y-1 max-w-prose">
           <li><strong>Longitude:</strong> 4 minutes for every degree you are east (+) or west (−) of your zone&rsquo;s reference meridian.</li>
@@ -49,7 +49,7 @@ export function Calendar() {
           birth at 12:30 on the clock happened in the 11:00–13:00 Wu hour by the sun, and the boundary is not where the clock suggests.
           Kashgar, on Beijing time at 76°E, is nearly three hours behind.
         </p>
-        <Note>You can turn True Solar Time off per profile in Settings. Without a birthplace or birth time it is not applied.</Note>
+        <Note>True Solar Time is off by default, because the sample charts this app was checked against use clock time. You can turn it on per profile in Settings. Without a birthplace or birth time it is not applied.</Note>
       </LearnSection>
 
       <LearnSection id="zi-hour" title="The Zi hour question" hanzi="早晚子时" pinyin="Zǎo wǎn Zǐ shí">

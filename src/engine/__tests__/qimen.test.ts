@@ -75,7 +75,7 @@ describe("Zhuan Pan", () => {
     expect(plate.palaces[2].door).toBe("xiu");
     expect(plate.palaces[7].door).toBe("sheng");
     const deities = Object.fromEntries(PALACE_RING.map((p) => [p, plate.palaces[p].deity]));
-    expect(deities).toEqual({ 9: "zhi_fu_deity", 2: "teng_she", 7: "tai_yin", 6: "liu_he", 1: "bai_hu", 8: "xuan_wu", 3: "jiu_di", 4: "jiu_tian" });
+    expect(deities).toEqual({ 9: "zhi_fu_deity", 2: "teng_she", 7: "tai_yin", 6: "liu_he", 1: "gou_chen_deity", 8: "zhu_que_deity", 3: "jiu_di", 4: "jiu_tian" });
   });
 
   it("Yin Ju 9, 甲子 hour: deities run counter-clockwise", () => {
@@ -93,7 +93,7 @@ describe("Zhuan Pan", () => {
       expect(tiger).toBe(!hook);
       return hook ? "hook" : "tiger";
     };
-    expect([pair("yang", "bai_hu_xuan_wu"), pair("yin", "bai_hu_xuan_wu")]).toEqual(["tiger", "tiger"]);
+    expect([pair("yang", "always_bai_hu_xuan_wu"), pair("yin", "always_bai_hu_xuan_wu")]).toEqual(["tiger", "tiger"]);
     expect([pair("yang", "yang_gou_chen_zhu_que"), pair("yin", "yang_gou_chen_zhu_que")]).toEqual(["hook", "tiger"]);
     expect([pair("yang", "yin_gou_chen_zhu_que"), pair("yin", "yin_gou_chen_zhu_que")]).toEqual(["tiger", "hook"]);
   });
@@ -144,7 +144,7 @@ describe("marker bases", () => {
   const dayIndex = idx("庚午");
 
   it("places day Void and day Horse independently of the hour-based plate", () => {
-    const plate = buildPlate({ dun: "yin", ju: 8, hourIndex, dayIndex, config: cfg({ qimen_void_basis: "day", qimen_horse_basis: "day" }) });
+    const plate = buildPlate({ dun: "yin", ju: 8, hourIndex, dayIndex, config: cfg({ qimen_void_basis: "always_day", qimen_horse_basis: "always_day" }) });
     expect(plate.xunShou.hanzi).toBe("甲戌");
     expect(plate.kongWang).toEqual(["xu", "hai"]);
     expect(where(plate.palaces, (p) => p.kongWang)).toEqual([6]);
@@ -154,14 +154,14 @@ describe("marker bases", () => {
   });
 
   it("can mix day Void with hour Horse", () => {
-    const plate = buildPlate({ dun: "yin", ju: 8, hourIndex, dayIndex, config: cfg({ qimen_void_basis: "day" }) });
+    const plate = buildPlate({ dun: "yin", ju: 8, hourIndex, dayIndex, config: cfg({ qimen_void_basis: "always_day" }) });
     expect(plate.kongWang).toEqual(["xu", "hai"]);
     expect(plate.horse).toBe("yin");
     expect(plate.horsePalace).toBe(8);
   });
 
   it("requires the day index for day-based markers", () => {
-    expect(() => buildPlate({ dun: "yin", ju: 8, hourIndex, config: cfg({ qimen_horse_basis: "day" }) })).toThrow("Day pillar index is required");
+    expect(() => buildPlate({ dun: "yin", ju: 8, hourIndex, config: cfg({ qimen_horse_basis: "always_day" }) })).toThrow("Day pillar index is required");
   });
 });
 

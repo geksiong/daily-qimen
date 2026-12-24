@@ -8,7 +8,7 @@ import {
 } from "./glossary";
 import { INTENT_INFO, type Intent, type QimenSymbol } from "./intents";
 import { JI_XING_PALACE, XUN_YI, branchOfIndex, horseOf, kongWangOfXun, stemOfIndex, xunOf } from "./lookupTables";
-import { PALACES, earthPlate, hourFacts, starWithHome, type LayoutConfig, type PlateParams, type Placement } from "./qimenCommon";
+import { PALACES, earthPlate, hourFacts, markerBasis, starWithHome, type ChartKind, type LayoutConfig, type MarkerBasis, type PlateParams, type Placement } from "./qimenCommon";
 import { feiPan } from "./qimenFeiPan";
 import { computeJu, type JuResult } from "./qimenJu";
 import { zhuanPan } from "./qimenZhuanPan";
@@ -39,8 +39,8 @@ export interface QimenPlate extends Omit<Placement, "stars" | "heavenStems" | "d
   layout: LayoutConfig["qimen_layout"];
   hourPillar: Pillar;
   xunShou: { hanzi: string; hiddenYi: Stem };
-  voidBasis: SchoolConfig["qimen_void_basis"];
-  horseBasis: SchoolConfig["qimen_horse_basis"];
+  voidBasis: MarkerBasis;
+  horseBasis: MarkerBasis;
   kongWang: [Branch, Branch];
   horse: Branch;
   horsePalace: PalaceNumber;
@@ -62,11 +62,14 @@ export function buildPlate(params: PlateParams): QimenPlate {
   const hourPillar = pillarFromIndex(params.hourIndex);
   const xun = xunOf(params.hourIndex);
   const dayIndex = params.dayIndex;
-  if ((params.config.qimen_void_basis === "day" || params.config.qimen_horse_basis === "day") && dayIndex === undefined) {
+  const chart = params.chart ?? "moment";
+  const voidBasis = markerBasis(params.config.qimen_void_basis, chart);
+  const horseBasis = markerBasis(params.config.qimen_horse_basis, chart);
+  if ((voidBasis === "day" || horseBasis === "day") && dayIndex === undefined) {
     throw new Error("Day pillar index is required for day-based Qimen markers");
   }
-  const voidIndex = params.config.qimen_void_basis === "day" ? dayIndex! : params.hourIndex;
-  const horseIndex = params.config.qimen_horse_basis === "day" ? dayIndex! : params.hourIndex;
+  const voidIndex = voidBasis === "day" ? dayIndex! : params.hourIndex;
+  const horseIndex = horseBasis === "day" ? dayIndex! : params.hourIndex;
   const kongWang = kongWangOfXun(xunOf(voidIndex));
   const kongPalaces = new Set(kongWang.map((b) => BRANCH_INFO[b].palace));
   const horse = horseOf(branchOfIndex(horseIndex));
@@ -106,8 +109,8 @@ export function buildPlate(params: PlateParams): QimenPlate {
     ju: params.ju,
     layout: params.config.qimen_layout,
     hourPillar,
-    voidBasis: params.config.qimen_void_basis,
-    horseBasis: params.config.qimen_horse_basis,
+    voidBasis,
+    horseBasis,
     xunShou: { hanzi: pillarFromIndex(xun * 10).hanzi, hiddenYi: XUN_YI[xun]! },
     kongWang,
     horse,
@@ -123,6 +126,8 @@ export interface QimenCastInput {
   zone: string;
   longitude: number | null;
   config: SchoolConfig;
+  /** Pass "birth" for a birth chart: it can change the Void and Horse pillar. Default: moment. */
+  chart?: ChartKind;
 }
 
 export interface QimenChart {
@@ -145,7 +150,7 @@ export function castQimen(input: QimenCastInput): QimenChart {
     { epochMs: input.epochMs, zone: input.zone, date: p.dayHourWall, dayIndex: p.day.index },
     input.config.qimen_ju_method,
   );
-  const plate = buildPlate({ dun: ju.dun, ju: ju.ju, hourIndex: p.hour.index, dayIndex: p.day.index, config: input.config });
+  const plate = buildPlate({ dun: ju.dun, ju: ju.ju, hourIndex: p.hour.index, dayIndex: p.day.index, config: input.config, chart: input.chart });
   return {
     engineVersion: ENGINE_VERSION,
     epochMs: input.epochMs,

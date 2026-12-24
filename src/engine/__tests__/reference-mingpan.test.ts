@@ -8,7 +8,7 @@ import { QIMEN_DOOR_INFO, type PalaceNumber } from "../glossary";
 it("matches the reference birth-hour chart's pillars, Ju, and doors", () => {
   const zone = "Asia/Singapore";
   const epochMs = wallToInstant({ year: 1980, month: 10, day: 24, hour: 8, minute: 25, second: 0 }, zone).epochMs;
-  const chart = castQimen({ epochMs, zone, longitude: 103.8, config: { ...DEFAULT_SCHOOL_CONFIG } });
+  const chart = castQimen({ epochMs, zone, longitude: 103.8, config: { ...DEFAULT_SCHOOL_CONFIG }, chart: "birth" });
   expect(Object.values(chart.pillars).map((p) => p.hanzi)).toEqual(["庚申", "丙戌", "庚午", "庚辰"]);
   expect([chart.ju.dun, chart.ju.ju]).toEqual(["yin", 8]);
   expect(dayStemPalace(chart.plate, chart.pillars.day.index)).toEqual({ stem: "geng", plateStem: "geng", palace: 1 });

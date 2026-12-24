@@ -3,7 +3,7 @@
 import { GROUPS, SCHOOL_SETTINGS, type OptionLabel } from "@/content/schoolOptions";
 import { updateProfile, type Profile } from "@/db/repo";
 import { ELEMENTS, ELEMENT_INFO, type Element } from "@/engine/glossary";
-import { DEFAULT_SCHOOL_CONFIG, configChip, parseSchoolConfig, type SchoolConfig } from "@/engine/schoolConfig";
+import { DEFAULT_SCHOOL_CONFIG, changedSettings, configChip, parseSchoolConfig, resetSettings, type SchoolConfig } from "@/engine/schoolConfig";
 import { useData } from "../DataProvider";
 import { usePreferences } from "../PreferencesProvider";
 import { Button } from "../ui/form";
@@ -15,8 +15,15 @@ function Tag({ status }: { status?: OptionLabel["status"] }) {
   return <span className="ml-1.5 rounded-sm border border-current px-1 text-[0.6rem] uppercase tracking-wide opacity-70">{status}</span>;
 }
 
+function DefaultTag({ children = "default" }: { children?: string }) {
+  return <span className="ml-1.5 text-[0.65rem] opacity-70">({children})</span>;
+}
+
+const settingLabel = (key: keyof SchoolConfig) =>
+  key === "use_true_solar_time" ? "True Solar Time" : SCHOOL_SETTINGS.find((s) => s.key === key)?.label ?? key;
+
 /** Per-profile school settings (UI_UX §3b). Advisor mode shows a summary first and opens the same form on request. */
-export function SchoolSettings({ profile, settingKeys, onSettingsChange }: { profile: Profile; settingKeys?: readonly string[]; onSettingsChange?: () => void }) {
+export function SchoolSettings({ profile, settingKeys, onSettingsChange }: { profile: Profile; settingKeys?: readonly (keyof SchoolConfig)[]; onSettingsChange?: () => void }) {
   const { write, profiles } = useData();
   const { mode } = usePreferences();
   const cfg = profile.schoolConfig;
@@ -25,11 +32,15 @@ export function SchoolSettings({ profile, settingKeys, onSettingsChange }: { pro
     return write((db) => updateProfile(db, profile.id, { schoolConfig: parseSchoolConfig({ ...cfg, ...next }) }));
   };
 
+  // True Solar Time is shown on every settings form, so a reset covers it too.
+  const formKeys = settingKeys && (["use_true_solar_time", ...settingKeys] as const);
+  const changed = changedSettings(cfg, formKeys);
+
   const form = (
     <div className="space-y-8">
       <div className="flex flex-wrap items-center gap-3 text-sm">
         <span className="text-ink-soft">Settings for <strong className="text-ink">{profile.name}</strong> · <Zh>{configChip(cfg)}</Zh></span>
-        {!settingKeys && <Button variant="secondary" onClick={() => void write((db) => updateProfile(db, profile.id, { schoolConfig: DEFAULT_SCHOOL_CONFIG }))}>Reset to defaults</Button>}
+        <Button variant="secondary" disabled={changed.length === 0} onClick={() => void save(resetSettings(cfg, formKeys))}>Reset to defaults</Button>
         {!settingKeys && profiles.length > 1 && (
           <Button variant="secondary" onClick={() => void write((db) => profiles.forEach((p) => updateProfile(db, p.id, { schoolConfig: cfg })))}>
             Copy to all profiles
@@ -37,10 +48,21 @@ export function SchoolSettings({ profile, settingKeys, onSettingsChange }: { pro
         )}
       </div>
 
-      <label className="flex items-center gap-2 text-sm">
-        <input type="checkbox" checked={cfg.use_true_solar_time} onChange={(e) => void save({ use_true_solar_time: e.target.checked })} />
-        Use True Solar Time <Zh className="text-ink-soft">真太阳时</Zh>
-      </label>
+      <div className="max-w-prose space-y-1 text-sm text-ink-soft">
+        <p>
+          The usual choice for each setting is marked &ldquo;default&rdquo;.
+          {(!settingKeys || settingKeys.includes("qimen_layout")) && " The Qimen defaults, with True Solar Time off, follow the sample charts this app was checked against. Other schools differ."}
+        </p>
+        <p role="status">{changed.length ? <>Changed from the default: <strong className="font-medium text-ink">{changed.map(settingLabel).join(", ")}</strong>.</> : "Everything here is at its default."}</p>
+      </div>
+
+      <div className="text-sm">
+        <label className="flex items-center gap-2">
+          <input type="checkbox" checked={cfg.use_true_solar_time} onChange={(e) => void save({ use_true_solar_time: e.target.checked })} />
+          <span>Use True Solar Time <Zh className="text-ink-soft">真太阳时</Zh><DefaultTag>default: off</DefaultTag></span>
+        </label>
+        <p className="mt-1 text-xs text-ink-soft">Off uses the local clock as it was set, including any daylight saving. On corrects it to the sun at that place. Applies to every chart for this profile, so it can change the birth hour pillar.</p>
+      </div>
 
       {GROUPS.filter((g) => !settingKeys || SCHOOL_SETTINGS.some((s) => s.group === g.id && settingKeys.includes(s.key))).map((g) => (
         <section key={g.id} className="rounded-[var(--radius-card)] border border-hairline bg-paper-raised px-5">
@@ -58,7 +80,7 @@ export function SchoolSettings({ profile, settingKeys, onSettingsChange }: { pro
                     <label key={v} className={`cursor-pointer rounded-[var(--radius-card)] border px-3 py-1.5 text-sm has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-focus ${
                       value === v ? "border-ink bg-ink text-paper" : "border-hairline text-ink-soft hover:text-ink"}`}>
                       <input type="radio" className="sr-only" name={s.key} checked={value === v} onChange={() => void save({ [s.key]: v } as Partial<SchoolConfig>)} />
-                      {o.label}{o.hanzi ? <> <Zh>{o.hanzi}</Zh></> : null}<Tag status={o.status} />
+                      {o.label}{o.hanzi ? <> <Zh>{o.hanzi}</Zh></> : null}{v === DEFAULT_SCHOOL_CONFIG[s.key] && <DefaultTag />}<Tag status={o.status} />
                     </label>
                   ))}
                 </div>
@@ -77,7 +99,7 @@ export function SchoolSettings({ profile, settingKeys, onSettingsChange }: { pro
   return (
     <div className="space-y-4 rounded-[var(--radius-card)] border border-hairline bg-paper-raised p-5 text-sm text-ink-soft">
       <p>
-        Using {JSON.stringify(cfg) === JSON.stringify(DEFAULT_SCHOOL_CONFIG) ? "standard" : "custom"} settings (<Zh>{configChip(cfg)}</Zh>).
+        Using {changed.length === 0 ? "standard" : "custom"} settings (<Zh>{configChip(cfg)}</Zh>).
         These choose between traditional methods and can change your results. If you are not sure, leave them as they are.
       </p>
       <details>

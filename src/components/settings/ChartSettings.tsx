@@ -27,10 +27,10 @@ function chartSettingsSummary(page: "bazi" | "qimen", cfg: SchoolConfig): string
     cfg.qimen_ju_method === "zhi_run" ? "置闰" : "拆补",
     { kun_2: "寄坤", gen_8: "寄艮", by_dun: "阴阳寄" }[cfg.qimen_center_borrow],
     cfg.qimen_layout === "zhuan_pan"
-      ? { bai_hu_xuan_wu: "白虎玄武", yang_gou_chen_zhu_que: "阳勾陈朱雀", yin_gou_chen_zhu_que: "阴勾陈朱雀" }[cfg.qimen_deity_pair]
+      ? { always_bai_hu_xuan_wu: "白虎玄武", yang_gou_chen_zhu_que: "阳勾陈朱雀", yin_gou_chen_zhu_que: "阴勾陈朱雀" }[cfg.qimen_deity_pair]
       : cfg.qimen_fei_pan_direction === "follow_dun" ? "阳顺阴逆" : "皆顺",
-    cfg.qimen_void_basis === "day" ? "日空" : "时空",
-    cfg.qimen_horse_basis === "day" ? "日马" : "时马",
+    { by_chart: "空亡随盘", always_day: "日空", hour: "时空" }[cfg.qimen_void_basis],
+    { by_chart: "驿马随盘", always_day: "日马", hour: "时马" }[cfg.qimen_horse_basis],
   ].join(" · ");
 }
 
@@ -43,7 +43,7 @@ export function ChartSettings({ page, profile, solarApplied, solarOffsetMinutes,
   onSettingsChange?: () => void;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
-  const keys: readonly string[] = page === "bazi" ? BAZI_KEYS : QIMEN_KEYS;
+  const keys: readonly (keyof SchoolConfig)[] = page === "bazi" ? BAZI_KEYS : QIMEN_KEYS;
   const cfg = profile.schoolConfig;
   const solarStatus = solarApplied ? `on${solarOffsetMinutes === undefined ? "" : ` · ${formatOffsetBadge(solarOffsetMinutes)}`}` : "off";
 

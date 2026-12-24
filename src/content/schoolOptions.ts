@@ -60,8 +60,8 @@ export const SCHOOL_SETTINGS = [
     key: "qimen_deity_pair", group: "qimen", label: "Fifth and sixth deities", hanzi: "八神",
     help: "Some schools change these two names with the Dun. Yang Dun starts around the winter solstice and Yin Dun around the summer solstice; the exact changeover follows the Ju method. Only the names change, not the app's signals.",
     options: {
-      bai_hu_xuan_wu: { label: "Tiger, Tortoise all year", hanzi: "白虎 玄武" },
       yang_gou_chen_zhu_que: { label: "Yang Dun: Hook, Phoenix; Yin Dun: Tiger, Tortoise", hanzi: "阳勾陈朱雀 阴白虎玄武" },
+      always_bai_hu_xuan_wu: { label: "Tiger, Tortoise all year", hanzi: "白虎 玄武" },
       yin_gou_chen_zhu_que: { label: "Yang Dun: Tiger, Tortoise; Yin Dun: Hook, Phoenix", hanzi: "阳白虎玄武 阴勾陈朱雀", status: "provisional" },
     },
     visible: (c) => c.qimen_layout === "zhuan_pan",
@@ -75,12 +75,12 @@ export const SCHOOL_SETTINGS = [
   spec({
     key: "qimen_void_basis", group: "qimen", label: "Void basis", hanzi: "空亡依据",
     help: "Use the hour or day pillar's xun to place the Void markers. This also changes Qimen signals and excluded directions.",
-    options: { day: { label: "Day pillar", hanzi: "日空" }, hour: { label: "Hour pillar", hanzi: "时空" } },
+    options: { by_chart: { label: "Birth charts: day; moment charts: hour", hanzi: "命盘日空 时盘时空" }, always_day: { label: "Day pillar", hanzi: "日空" }, hour: { label: "Hour pillar", hanzi: "时空" } },
   }),
   spec({
     key: "qimen_horse_basis", group: "qimen", label: "Travelling Horse basis", hanzi: "驿马依据",
     help: "Use the hour or day branch to place the Travelling Horse marker and any reading that follows it.",
-    options: { day: { label: "Day pillar", hanzi: "日马" }, hour: { label: "Hour pillar", hanzi: "时马" } },
+    options: { by_chart: { label: "Birth charts: day; moment charts: hour", hanzi: "命盘日马 时盘时马" }, always_day: { label: "Day pillar", hanzi: "日马" }, hour: { label: "Hour pillar", hanzi: "时马" } },
   }),
   spec({
     key: "tong_shu_day_signal", group: "almanac", label: "Day signal", hanzi: "择日依据",
