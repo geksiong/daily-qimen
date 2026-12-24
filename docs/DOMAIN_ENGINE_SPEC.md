@@ -308,7 +308,8 @@ Formations, Kong Wang, Travelling Horse, Yong Shen palaces and the Qimen signal 
 ### 4.8 Yong Shen palaces (per intent, §5.1)
 - **Self (问者):** palace of the **day stem** on the heaven plate (jia → its hidden Yi).
 - **Matter (事):** palace of the intent's primary symbol; secondaries are highlighted too.
-- **Host / Guest (主 / 客)** in the matter palace: earth stem = Host, heaven stem = Guest. Output `host_advantage` (earth controls heaven), `guest_advantage` (heaven controls earth), `host_supports_guest`, `guest_supports_host`, or `balanced` (same element).
+- **Host / Guest by hour stem** (`hourFavours`): 甲乙丙丁戊 (五阳时) → `guest`, who moves first; 己庚辛壬癸 (五阴时) → `host`, who responds. Classical (V2.16). Used by Advisor for a fixed time and shown as reference in Practitioner; never part of a signal.
+- **Host / Guest (主 / 客) by palace stems** (this app's extension, V2.16; Practitioner only) in the matter palace: earth stem = Host, heaven stem = Guest. Output `host_advantage` (earth controls heaven), `guest_advantage` (heaven controls earth), `host_supports_guest`, `guest_supports_host`, or `balanced` (same element).
 
 ### 4.9 Qimen signal (green/red)
 Evaluated for one Shi Chen and an intent. **Green** iff the matter palace's door ∈ San Ji Men (`kai`, `xiu`, `sheng`) **and** the palace is not Kong Wang **and** not Men Po **and** has no Ji Xing **and** the chart is not star Fu Yin/Fan Yin. Else red.
@@ -317,6 +318,7 @@ Evaluated for one Shi Chen and an intent. **Green** iff the matter palace's door
 ### 5.1 Intent table (single source of truth, `src/engine/intents.ts`)
 | id | label | favoured officers | release-class | Qimen primary / secondary |
 |---|---|---|---|---|
+| `general` | General Clarity | — | no | hour stem palace / Zhi Shi door palace |
 | `career` | Career / Offers | kai_officer, jian, cheng | no | `kai` / zhi_fu_deity |
 | `launch` | Launch / Opening | kai_officer, jian, man, cheng | no | `sheng` / wu (heaven stem) |
 | `contract` | Contracts / Signing | cheng, ding_officer | no | `liu_he` / jing_view |
@@ -325,7 +327,6 @@ Evaluated for one Shi Chen and an intent. **Green** iff the matter palace's door
 | `travel` | Travel / Relocation | kai_officer, cheng | no | `kai` / yi_ma palace |
 | `medical` | Medical | chu, po | **yes** | `xin_star` (doctor) / rui (illness) |
 | `release` | Release / Declutter / Terminate | chu, po | **yes** | Zhi Shi door palace |
-| `general` | General Clarity | — | no | hour stem palace / Zhi Shi door palace |
 
 Mappings are v1 defaults pending practitioner review.
 
@@ -355,7 +356,7 @@ Priority: **Personal BaZi > Tong Shu > Qimen**.
 | red | red | green | `damage_control` | — |
 | red | red | red | `hard_stop` | `hard_stop_fixed` |
 
-`await_window` additionally returns `nextGreenShiChen` (first later Shi Chen today whose Qimen signal is green, or `null`).
+The state is for one Shi Chen. The time to recommend is never derived from it: use the best window (§8).
 
 ## 6. Lookup Tables (`src/engine/lookupTables.ts`) — only where tyme4ts lacks a built-in (§0)
 ### 6.1 Shen Sha
@@ -396,6 +397,8 @@ For a Shi Chen + intent:
 
 ## 8. Scrubber Block Colour
 Per Shi Chen: `score = (hour is huang_dao) + (hour branch does not clash natal day branch) + (Qimen signal green for active intent)`. `3` → green, `2` → amber, `0–1` → red. Block edges are TST boundaries converted back to clock time (e.g. Zi `23:14–01:13`).
+
+**Best window left today** (`bestWindow`, `TodayModel.best`): from the current block on, the first green block (`strong`); else the first amber block whose Qimen signal is green (`usable`); else none. A red block is never offered. This is the only best-time rule on Today.
 
 **Day boundary (D20, app setting `scrubber_day_start`):**
 - `zi_2300` (default): 12 blocks, from Zi (starting 23:00 TST the previous evening) to Hai.

@@ -22,7 +22,7 @@ const OUTCOMES: { value: Outcome; hanzi: string; english: string }[] = [
   { value: "partial", hanzi: "半", english: "Partial" },
   { value: "inaccurate", hanzi: "误", english: "Inaccurate" },
 ];
-const KIND: Record<JournalEntry["kind"], string> = { qimen: "Qimen chart", tongshu_date: "Chosen date", today_banner: "Daily banner" };
+const KIND: Record<JournalEntry["kind"], string> = { qimen: "Qimen chart", tongshu_date: "Chosen date", today_banner: "Daily reading" };
 
 function download(bytes: Uint8Array, name: string) {
   const url = URL.createObjectURL(new Blob([bytes as BlobPart], { type: "application/x-sqlite3" }));
@@ -35,7 +35,7 @@ const stamp = () => new Date().toISOString().slice(0, 10).replaceAll("-", "");
 function groupLabel(dim: "intent" | "banner" | "kind", key: string) {
   if (dim === "intent") return isIntent(key) ? INTENT_INFO[key].label : key;
   if (dim === "kind") return KIND[key as JournalEntry["kind"]] ?? key;
-  return (BANNER_STATES as readonly string[]).includes(key) ? bannerCopy(key as (typeof BANNER_STATES)[number]).advisor.title.split(" · ")[0]! : key;
+  return (BANNER_STATES as readonly string[]).includes(key) ? bannerCopy(key as (typeof BANNER_STATES)[number]).label : key;
 }
 
 function Stat({ g, label }: { g: AccuracyGroup; label: string }) {
@@ -57,6 +57,13 @@ function Summary({ e }: { e: JournalEntry }) {
   if (e.kind === "tongshu_date" && s) {
     const d = s as { dayPillar?: { hanzi?: string }; total?: number };
     return <span><Zh>{d.dayPillar?.hanzi}</Zh> · score {d.total}</span>;
+  }
+  if (e.kind === "today_banner" && e.bannerState) {
+    // Advisor's headline as it was shown. Practitioner and older entries have only the category, which the accuracy list groups by.
+    const category = groupLabel("banner", e.bannerState);
+    return typeof s?.headline === "string"
+      ? <><span className="block text-base font-medium">{s.headline}</span><span className="text-ink-soft">{category}</span></>
+      : <span>{category}</span>;
   }
   return null;
 }

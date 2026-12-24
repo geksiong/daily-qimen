@@ -76,7 +76,7 @@ App setting `chinese_labels`: `with_pinyin` (default) or `hanzi_only`, which dro
 **Accessibility:** a `<Term>` gets `aria-label` in English with the pinyin, e.g. "Open Door, Kāi Mén". Seals get `role="img"` and an English `aria-label`.
 
 ### 0.7 What each mode shows
-Advisor answers "what should I do?"; Practitioner answers "why, and by which method?". Both use the same calculations and reach the same verdicts, and Advisor can always open the working (`<Technical>`, or a page-level toggle).
+Advisor answers "what should I do, when, and why?": one combined answer, organised by decision. Practitioner answers "what is the evidence?": every factor in the order it is weighed, with the app's verdict last. They are different layouts over the same calculations, not one page with more or less detail. Advisor can always open the basis. Today follows this fully (§3); the other screens still use `<Technical>` and move to it next, in this order: annual forecast, Qimen, BaZi chart, Date Finder.
 
 | Screen | Advisor | Practitioner |
 |---|---|---|
@@ -84,7 +84,7 @@ Advisor answers "what should I do?"; Practitioner answers "why, and by which met
 | Annual forecast | Outlook with a plain-language summary of the whole year (`yearInWords`: no Chinese or technical terms, in both modes), year at a glance, areas of life, decade, Tai Sui, animal stars, sectors to leave undisturbed, personal stars and the year against each pillar. The reasoning and the full contact list are collapsed. | Everything open, plus the placement rule (起例) of each year star and personal star. |
 | Zodiac | Stars with meaning and suggestion. | Adds the placement rule of each star. |
 | Qimen (moment chart) | Verdict, host/guest and direction first, then the plate. Pillars, Ju, lead and formations are collapsed. | Full plate first, then the verdict and all casting detail. |
-| Today | Compass, plain-English banner. | Plate (hanzi first), banner with each signal's reasons, 宜/忌, San Sha and all three Five Yellow positions, marked excluded or for reference. |
+| Today | One answer card, the hours, then the basis on request (§3.1). | Charts beside an evidence table, then the app's reading and the practitioner's own (§3.2). |
 | Date Finder | Date, officer, times, direction, a short reason and one line on how to use the day (`dateActions.ts`, in both modes). "Why this day?" opens the working. | Day pillar, score, points per rule, and each window's hour pillar, matter palace, door and Qimen reasons. |
 
 ## 1. Semantic Five-Element Palette
@@ -95,21 +95,23 @@ Apply consistently across BaZi pillars, Tong Shu badges, and Qimen palaces:
 - **Metal:** Text `#475569` / BG `#F1F5F9` (Dark: `#CBD5E1` / `#1E293B`)
 - **Water:** Text `#1D4ED8` / BG `#DBEAFE` (Dark: `#60A5FA` / `#172554`)
 
-## 2. Conflict Resolution Banner Tokens & Copy (`TodayBanner.tsx`)
+## 2. The App's Reading: Tokens & Copy (`TodayBanner.tsx`)
 
-| State ID | Color Token (Light / Dark) | Advisor Mode Title & 2-Sentence Directive | Practitioner Mode Title & Classical Directive |
+Shown in Practitioner mode for the selected hour. Advisor words its own answer (§3.1) and never shows this copy.
+
+| State ID | Color Token (Light / Dark) | Plain label (journal, Learn) | Title & Classical Directive |
 | :--- | :--- | :--- | :--- |
-| `peak_alignment` | `#0F766E` / `#F0FDFA` (`#2DD4BF` / `#134E4A`) | **Peak Alignment · High Momentum** — Personal timing, public momentum, and real-time tactical energy are all working in your favor today. Step forward on high-stakes launches, pitches, or contract signings during your highlighted Qimen window while facing your optimal compass direction. | **Triple Support · Almanac, Chart and San Ji Men** — Almanac: {almanac}. Chart: {natal}. Hour: {hour}. All three signals are favourable, so carry out primary initiatives within {shiChen}. |
-| `await_window` | `#0369A1` / `#F0F9FF` (`#38BDF8` / `#082F49`) | **Good Day · Wait for Your Window** — Your personal timing and the general calendar both support action today, but this particular 2-hour window is not. Hold important moves until {nextWindow}, and use the time now for preparation. | **Day Supported · Hour Unfavourable** — Almanac: {almanac}. Chart: {natal}. The day is supported, but {shiChen} is not ({hour}). Defer execution until {nextWindow}. |
-| `tactical_window_only` | `#B45309` / `#FFFBEB` (`#FBBF24` / `#451A03`) | **Tactical Window Only · Keep It Transactional** — General conditions look supportive, but a personal clash in your chart creates internal friction or miscommunication today. Handle routine external business strictly inside your green Qimen window, and postpone binding personal commitments or emotional discussions. | **Natal Affliction · External Support, Internal Friction** — The almanac is favourable ({almanac}) and the hour is open ({hour}), but your chart is afflicted: {natal}. Limit engagement to external transactions within {shiChen}, and avoid binding personal contracts. |
-| `personal_veto` | `#C2410C` / `#FFF7ED` (`#FB923C` / `#431407`) | **Personal Veto · Deceptive Green Light** — Although the general almanac looks favorable, today's energy clashes directly with your personal chart and lacks tactical support. Reschedule major negotiations or irreversible decisions for another day, and stick to low-stakes administrative tasks. | **Personal Veto · Natal Affliction, Closed Hour** — The almanac is favourable ({almanac}), but your chart is afflicted: {natal}. The hour gives no help ({hour}). Defer irreversible commitments; if a deadline is fixed, adopt a passive Host (主 Zhǔ) posture. |
-| `stealth_progress` | `#4338CA` / `#EEF2FF` (`#818CF8` / `#1E1B4B`) | **Stealth Mode · Best for Private Strategy** — Broad market and public conditions are turbulent today, making it a poor day for public launches or big announcements. However, your personal chart and Qimen window are sharp—use this time behind the scenes for deep planning, research, and 1-on-1 alignment. | **Yin Consolidation · Rough Almanac, Clear Chart** — The almanac is unfavourable for public launches ({almanac}). Chart: {natal}. Hour: {hour}. Put the open hour into private strategy, internal restructuring and 1-on-1 alignment. |
-| `quiet_personal` | `#6D28D9` / `#F5F3FF` (`#A78BFA` / `#2E1065`) | **Quiet Day · Personal Work Only** — Public conditions are rough and this hour gives no tactical edge, though nothing in your own chart is working against you. Keep a low profile: focus on personal tasks, learning, and maintenance rather than outreach. | **Personal Stability · Rough Almanac, Closed Hour** — The almanac is unfavourable ({almanac}) and so is {shiChen} ({hour}). Your chart is not afflicted: {natal}. Consolidate privately and wait for a better day. |
-| `damage_control` | `#A16207` / `#FEFCE8` (`#FACC15` / `#422006`) | **Damage Control · Act Only If Required** — Both the general calendar and your personal transit signal heavy resistance today, so avoid initiating anything optional. If you have a fixed deadline you cannot move, confine your action strictly to the 2-hour Qimen window and adopt a defensive, listening posture. | **Tactical Lifeboat · Two Afflictions, One Open Hour** — The almanac is unfavourable ({almanac}) and your chart is afflicted: {natal}. Only the hour is open ({hour}). Use {shiChen} for mandatory deadlines alone, hold a defensive Host (主 Zhǔ) stance and keep stakes minimal. |
-| `hard_stop` | `#B91C1C` / `#FEF2F2` (`#F87171` / `#450A0A`) | **Hard Stop · Rest, Audit & Declutter** — Personal timing, collective terrain, and immediate tactical indicators all advise against pushing forward today. Cancel non-essential meetings, hold off on financial commitments, and channel the energy into clearing backlogs, resting, or wrapping up loose ends. | **Triple Affliction · Full Structural Resistance** — Almanac: {almanac}. Chart: {natal}. Hour: {hour}. All three signals are unfavourable. Halt external expansion and capital deployment; use the day for auditing and internal consolidation. |
-| `constructive_release` | `#0F766E` / `#F0FDFA` (`#2DD4BF` / `#134E4A`) | **Constructive Release · Ideal for Clearing Out** — While today's almanac warns against starting new ventures, its clearing energy is tailor-made for ending commitments, medical treatments, or decluttering. Proceed confidently with cutting dead weight during your highlighted Qimen window. | **Constructive Chu/Po Alignment · Release Execution** — The {officer} officer clears stagnant Qi, which suits ending, removing or decluttering. Chart: {natal}. Hour: {hour}. Choose an hour that does not clash with your day branch, and avoid the San Sha and Five Yellow sectors. |
+| `peak_alignment` | `#0F766E` / `#F0FDFA` (`#2DD4BF` / `#134E4A`) | Good day, good hour | **Triple Support · Almanac, Chart and San Ji Men** — Almanac: {almanac}. Chart: {natal}. Hour: {hour}. All three signals are favourable, so carry out primary initiatives within {shiChen}. |
+| `await_window` | `#0369A1` / `#F0F9FF` (`#38BDF8` / `#082F49`) | Good day, weak hour | **Day Supported · Hour Unfavourable** — Almanac: {almanac}. Chart: {natal}. The day is supported, but {shiChen} is not ({hour}). Best window left today: {bestWindow}. |
+| `tactical_window_only` | `#B45309` / `#FFFBEB` (`#FBBF24` / `#451A03`) | Personal clash, good hour | **Natal Affliction · External Support, Internal Friction** — The almanac is favourable ({almanac}) and the hour is open ({hour}), but your chart is afflicted: {natal}. Limit engagement to external transactions within {shiChen}, and avoid binding personal contracts. |
+| `personal_veto` | `#C2410C` / `#FFF7ED` (`#FB923C` / `#431407`) | Personal clash, weak hour | **Personal Veto · Natal Affliction, Closed Hour** — The almanac is favourable ({almanac}), but your chart is afflicted: {natal}. The hour gives no help ({hour}). Defer irreversible commitments; if a deadline is fixed, adopt a passive Host (主 Zhǔ) posture. |
+| `stealth_progress` | `#4338CA` / `#EEF2FF` (`#818CF8` / `#1E1B4B`) | Quiet day, good hour | **Yin Consolidation · Rough Almanac, Clear Chart** — The almanac is unfavourable for public launches ({almanac}). Chart: {natal}. Hour: {hour}. Put the open hour into private strategy, internal restructuring and 1-on-1 alignment. |
+| `quiet_personal` | `#6D28D9` / `#F5F3FF` (`#A78BFA` / `#2E1065`) | Quiet day, weak hour | **Personal Stability · Rough Almanac, Closed Hour** — The almanac is unfavourable ({almanac}) and so is {shiChen} ({hour}). Your chart is not afflicted: {natal}. Consolidate privately and wait for a better day. |
+| `damage_control` | `#A16207` / `#FEFCE8` (`#FACC15` / `#422006`) | Difficult day, good hour | **Tactical Lifeboat · Two Afflictions, One Open Hour** — The almanac is unfavourable ({almanac}) and your chart is afflicted: {natal}. Only the hour is open ({hour}). Use {shiChen} for mandatory deadlines alone, hold a defensive Host (主 Zhǔ) stance and keep stakes minimal. |
+| `hard_stop` | `#B91C1C` / `#FEF2F2` (`#F87171` / `#450A0A`) | Difficult day, weak hour | **Triple Affliction · Full Structural Resistance** — Almanac: {almanac}. Chart: {natal}. Hour: {hour}. All three signals are unfavourable. Halt external expansion and capital deployment; use the day for auditing and internal consolidation. |
+| `constructive_release` | `#0F766E` / `#F0FDFA` (`#2DD4BF` / `#134E4A`) | Clearing-out day | **Constructive Chu/Po Alignment · Release Execution** — The {officer} officer clears stagnant Qi, which suits ending, removing or decluttering. Chart: {natal}. Hour: {hour}. Choose an hour that does not clash with your day branch, and avoid the San Sha and Five Yellow sectors. |
 
-*(Note: When `isFixedDeadline === true` on `personal_veto` or `hard_stop`, the state becomes `personal_veto_fixed` / `hard_stop_fixed`: same title and colour, with this appended: `"Fixed Deadline Override: Treat unavoidable meetings as fact-gathering sessions, keep commitments non-binding, and stick to prepared notes."`)*
+*(The `personal_veto_fixed` / `hard_stop_fixed` variants use the same title and colour. The fixed-deadline question is about the person's circumstances, not the chart, so only Advisor asks it (§3.1); it never affects this reading.)*
 
 ### 2.1 Banner seals (四字印)
 Each state carries a four-character phrase on a `<Seal>` next to the title, with its English gloss on hover.
@@ -126,23 +128,32 @@ Each state carries a four-character phrase on a `<Seal>` next to the title, with
 | `hard_stop` / `_fixed` | 休养生息 | Rest and recover |
 | `constructive_release` | 除旧布新 | Clear the old, make way for the new |
 
-**Token rules** (`src/lib/bannerTokens.ts`): `{almanac}`, `{natal}` and `{hour}` state the reasons the engine actually found for each signal, so the copy never names a clash or officer that did not decide it. `{almanac}` follows the `tong_shu_day_signal` setting. `{officer}` and `{shiChen}` name the day officer and the selected hour. Chinese terms are hanzi + pinyin. `{nextWindow}` = "Wǔ hour 午时 (11:14–13:13)" style, or "tomorrow" if `null`.
+**Token rules** (`src/lib/bannerTokens.ts`): `{almanac}`, `{natal}` and `{hour}` state the reasons the engine actually found for each signal, so the copy never names a clash or officer that did not decide it. `{almanac}` follows the `tong_shu_day_signal` setting. `{officer}` and `{shiChen}` name the day officer and the selected hour. Chinese terms are hanzi + pinyin. `{bestWindow}` = "午时 11:14–13:13", with "(usable, not strong)" when it is, or "none".
 
 **Accessibility:** colour is never the only signal. Every banner shows an icon (Lucide: `sparkles` peak, `clock` await, `briefcase` tactical, `shield-alert` veto, `eye-off` stealth, `home` quiet, `life-buoy` damage, `octagon` hard stop, `scissors` release) and its title text. Scrubber blocks show a ✓ / ~ / ✕ glyph along with their colour. Text/background pairs must meet WCAG AA contrast.
 
-## 3. Unified "Today" Screen Layout Hierarchy
-1. **Header Bar:** Gregorian Date · Solar Pillar Triplet (*Year / Month / Day*) · True Solar Time offset badge · `[Advisor / Practitioner]` Mode Switcher · `[Export AI]` button.
-   - **Topic overview (`TopicOverview.tsx`), above the banner:** every intent at a glance, and the focus picker (radio group; default `general`, remembered per profile). The almanac signal and personal clash are stated once, since they apply to the whole day. Each row shows the first green scrubber window left today, its facing direction and the day's hour strip. Intents with the same primary Qimen symbol share a row because their hours are identical. Rows keep a fixed order and carry no score. A tag appears only where a topic does better than the day: "Almanac suits this" or "Constructive release".
-2. **Conflict Resolution Banner (`TodayBanner.tsx`):** Displays resolved state + interactive `"I have a fixed deadline today"` checkbox toggle.
-   - **Year card (`YearCard.tsx`), below the banner:** the year's main star and its suggestion, beside the first green scrubber window left today for the chosen focus, or "No strong window left today". The card says the two are separate, and defers to the banner when the almanac or BaZi signal is red.
-3. **Tier 1 Card (Personalized Tong Shu):** 12 Day Officer headline, Personal Clash status pill, and *Suitable / Avoid* bullets.
-4. **Tier 2 Card (BaZi Transit Weather):** Visual elemental badge connecting Today's Day Pillar to User's Natal Day Master (`[Today: Wood Rat] -> Nourishes -> [You: Fire]`) + `"Inspect Full Chart"` drawer trigger.
-5. **Tier 3 Card (Live Qimen & Shi Chen Window):**
-   - *Advisor Mode:* 8-direction interactive Compass Ring highlighting optimal facing direction and marking daily *Sha* / *5 Yellow* red zones, paired with current *Shi Chen* Door takeaway.
-   - *Practitioner Mode:* Swaps Compass Ring for compact 3x3 Luo Shu Qimen grid showing Deity, Star, Door, Heaven/Earth Stems, `空` (Void), and `马` (Travelling Horse).
-6. **Tier 4 Scrubber (24-Hour Timeline):** 12 clickable 2-hour blocks (*Zi* through *Hai*) coloured per DOMAIN §8, with clock-time edges after the TST shift. Clicking a block updates Tier 3 **and the banner** for that hour. A "Now" chip returns to the current hour.
+## 3. "Today" Screen
+Both modes start with the header and a topic picker (`TopicSelect.tsx`; default `general`, remembered per profile), because every result depends on the topic. Both name the same best window (DOMAIN §8). `TopicOverview.tsx` (every intent at a glance; fixed row order, no score) opens on request at the end.
 
-The topic overview sits above the banner because the banner and direction depend on intent.
+### 3.1 Advisor
+1. **Answer card** (`AnswerCard.tsx`, text from `dayAnswer.ts` and `dayAnswerCopy.ts`): headline; best time left with direction; **What the charts say**, three reasons in the order the day, you, the time; then **Practical suggestions** (Do, Avoid), labelled as the app's own words. No Chinese or technical terms.
+   - The almanac and BaZi signals decide the kind of day (good, gentle, quiet, rest, or clearing out), so it never changes with the hour. Only the time and the wording around it do.
+   - On a day that is not good, the time is offered as "If it cannot wait".
+   - **Is your time already fixed?** lists today's windows that have not ended. Choosing one makes the card answer for that time: strong, usable, mixed (amber without favourable Qimen) or weak, and whether it favours moving first or responding (DOMAIN §4.8). The kind of day does not change. It is kept in `localStorage` per profile, lapses when the window ends, and is not asked for medical.
+   - Medical never advises waiting for care.
+2. **Today's hours** (`Scrubber` with `plain`): clock times, ✓ ~ ✕, and "Best" on the best window. Choosing an hour describes it below, and in the basis. It does not change the answer.
+3. **Save and Copy-for-AI.** The journal stores the hour the answer is about (the fixed time, if set) and the headline as shown, which titles the entry. The 8-state category sits below it and groups the accuracy list. Practitioner and older entries show the category alone.
+4. **See the full basis** (`DayBasis.tsx`, collapsed): the day (officer, Twelve God), you (transit), the time (door, Yellow Path, compass, plate).
+
+### 3.2 Practitioner
+Two columns from 1280px, one below that.
+1. **Hours** (`Scrubber`): sets the hour for everything below, including the app's reading.
+2. **Pillars** (`PillarMatrix.tsx`): natal 时日月年 beside 大运 流年 流月 流日 流时, with Ten Gods and hidden stems.
+3. **Plate** (`AdvisorQimenPlate`): marks 用神, 次用神 and 日干. Direction and afflicted sectors sit below it.
+4. **Evidence** (`EvidenceTable.tsx`, rows from `todayEvidence.ts`): almanac, the day against the chart, the hour, Qimen. Each row has a finding, an effect (+ − ·) and a weight: **Counted** (decides the app's reading), **Hour mark only**, **Reference**, or **Schools differ**. The counted rows reproduce every signal exactly (tested).
+   - Selecting a row outlines its pillars and palaces. Selecting a pillar or palace filters the rows.
+5. **The app's reading** (`TodayBanner.tsx`, §2), after the evidence so that it does not anchor the reader.
+6. **Own reading** 自断: a text field saved as the journal entry's notes.
 
 ## 3a. Navigation, Onboarding & Empty States
 - **Mobile-first.** Below 1024px: bottom tab bar with four primary destinations (`今日 Today · 八字 BaZi · 奇门 Qimen · 择日 Dates`) and `更多 More`. More opens a menu for Journal, Bone Weight, Learn, Settings and future secondary destinations. At 1024px and above: left sidebar. Profile switcher and mode toggle sit in the top bar.

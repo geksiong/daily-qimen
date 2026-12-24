@@ -3,8 +3,8 @@ import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { DEFAULT_SCHOOL_CONFIG } from "@/engine/schoolConfig";
 import { LATEST_VERSION } from "../migrations";
 import {
-  accuracyStats, createEntry, createProfile, deleteProfile, dueForReview, getFixedDeadline, getSetting, listEntries,
-  listProfiles, migrate, setFixedDeadline, setOutcome, setSetting, updateProfile, userVersion, uuid, validateBackup,
+  accuracyStats, createEntry, createProfile, deleteProfile, dueForReview, getSetting, listEntries,
+  listProfiles, migrate, setOutcome, setSetting, updateProfile, userVersion, uuid, validateBackup,
   type JournalInput, type ProfileInput,
 } from "../repo";
 
@@ -82,14 +82,6 @@ describe("journal", () => {
 });
 
 describe("flags and settings", () => {
-  it("fixed deadline is per profile per day", () => {
-    const p = createProfile(db, PROFILE);
-    setFixedDeadline(db, p.id, "2026-11-29", true);
-    expect(getFixedDeadline(db, p.id, "2026-11-29")).toBe(true);
-    expect(getFixedDeadline(db, p.id, "2026-11-30")).toBe(false);
-    setFixedDeadline(db, p.id, "2026-11-29", false);
-    expect(getFixedDeadline(db, p.id, "2026-11-29")).toBe(false);
-  });
   it("settings store JSON values", () => {
     setSetting(db, "current_location", { city: "Singapore", lat: 1.29, lng: 103.85, tz: "Asia/Singapore" });
     expect(getSetting(db, "current_location")).toEqual({ city: "Singapore", lat: 1.29, lng: 103.85, tz: "Asia/Singapore" });

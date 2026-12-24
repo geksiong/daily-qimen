@@ -44,7 +44,7 @@ CREATE TABLE journal_entries (
 CREATE INDEX idx_journal_profile_created ON journal_entries(profile_id, created_at DESC);
 CREATE INDEX idx_journal_review ON journal_entries(review_date) WHERE outcome IS NULL;
 
-CREATE TABLE daily_flags (
+CREATE TABLE daily_flags (                             -- no longer read or written; kept for older backups
   profile_id            TEXT NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,
   local_date            TEXT NOT NULL,                 -- 'YYYY-MM-DD' at current_location
   is_fixed_deadline     INTEGER NOT NULL DEFAULT 0,

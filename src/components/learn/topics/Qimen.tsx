@@ -2,30 +2,19 @@ import {
   PALACE_INFO, PALACE_RING, QIMEN_DEITY_INFO, QIMEN_DOORS, QIMEN_DOOR_INFO, QIMEN_STARS, QIMEN_STAR_INFO, STEM_INFO,
   type PalaceNumber, type QimenDeity,
 } from "@/engine/glossary";
-import { INTENTS, INTENT_INFO, type QimenSymbol } from "@/engine/intents";
+import { INTENTS, INTENT_INFO } from "@/engine/intents";
 import { JI_XING_PALACE, XUN_YI } from "@/engine/lookupTables";
 import { earthPlate } from "@/engine/qimenCommon";
 import { buildPlate } from "@/engine/qimenEngine";
 import { DEFAULT_SCHOOL_CONFIG } from "@/engine/schoolConfig";
 import { FORMATION_LABEL } from "@/lib/format";
+import { symbolText } from "@/lib/format";
 import { AdvisorQimenPlate } from "../../qimen/AdvisorQimenPlate";
 import { Zh } from "../../ui/Zh";
 import { ElementTag, HanziPinyin, LearnSection, Note, RefTable } from "../primitives";
 
 const LUO_SHU: PalaceNumber[] = [4, 9, 2, 3, 5, 7, 8, 1, 6];
 const DEITY_ORDER: QimenDeity[] = ["zhi_fu_deity", "teng_she", "tai_yin", "liu_he", "bai_hu", "xuan_wu", "jiu_di", "jiu_tian"];
-
-function symbolText(sym: QimenSymbol): string {
-  switch (sym.kind) {
-    case "door": return `${QIMEN_DOOR_INFO[sym.id].hanzi} ${QIMEN_DOOR_INFO[sym.id].english}`;
-    case "deity": return `${QIMEN_DEITY_INFO[sym.id].hanzi} ${QIMEN_DEITY_INFO[sym.id].english}`;
-    case "star": return `${QIMEN_STAR_INFO[sym.id].hanzi} ${QIMEN_STAR_INFO[sym.id].english}`;
-    case "heaven_stem": return `${STEM_INFO[sym.id].hanzi} on the heaven plate`;
-    case "yi_ma": return "马 Travelling Horse palace";
-    case "zhi_shi": return "Zhi Shi door's palace";
-    case "hour_stem": return "Hour stem's palace";
-  }
-}
 
 /** Small 3×3 Luo Shu table of one value per palace. */
 function MiniGrid({ cell, label }: { cell: (p: PalaceNumber) => React.ReactNode; label: string }) {
@@ -203,9 +192,13 @@ export function Qimen() {
           Punishment Strike, and the chart as a whole is not in Stagnation or Reversal.
         </p>
         <p>
-          <strong>Host and guest (主客):</strong> in the matter palace, the earth-plate stem is the host (the side that waits) and the heaven-plate
-          stem is the guest (the side that acts). Whichever controls the other has the advantage. If the guest controls the host, take the
-          initiative; if the host controls the guest, let the other side move first.
+          <strong>Host and guest (主客):</strong> the guest is the side that moves first, and the host is the side that responds. Classical texts
+          read this from the hour stem: 甲乙丙丁戊 hours (五阳时) favour the guest, and 己庚辛壬癸 hours (五阴时) favour the host.
+        </p>
+        <p>
+          The app also compares two stems in the matter palace, with the earth-plate stem as host and the heaven-plate stem as guest: whichever
+          controls the other has the advantage. The texts read so far support this only for a few named pairs, so using it for every pair is this
+          app&rsquo;s own extension. The two methods can disagree.
         </p>
         <Note kind="simplified">These intent mappings and the favourable rule are this app&rsquo;s defaults and are awaiting practitioner review. Real readings weigh many more factors.</Note>
       </LearnSection>

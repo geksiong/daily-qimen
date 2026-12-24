@@ -6,8 +6,8 @@ A privacy-first, 100% static browser application (`output: 'export'`) that unifi
 
 ## 2. Target Personas & Dual Modes
 
-- **Advisor Mode (Default / Beginners):** Plain-English strategic directives, semantic Five-Element color coding, dimmed non-relevant Qimen palaces, and conflict-resolved daily briefings.
-- **Practitioner Mode (Students & Masters):** Full Chinese glyphs, interactive 3x3 Luo Shu Qimen plate, 10-Year Luck Pillars (*Da Yun*), Hidden Stems (*Cang Gan*), Void Emptiness (*Kong Wang*), Travelling Horse (*Yi Ma*), Nobleman (*Gui Ren*), and school/method toggles.
+- **Advisor Mode (Default / Beginners):** "What should I do, when, and why?" The app combines everything into one plain-English answer, organised by decision and area of life. Success: someone can act without knowing a single term, and can open the basis if curious.
+- **Practitioner Mode (Students & Masters):** "Lay out the evidence so I can judge." Charts sit beside the evidence in the order it is weighed, and every factor says whether the app counted it. The app's verdict is a second opinion, shown last. Success: a practitioner can see what counted, disagree, and record their own reading. Includes full Chinese glyphs, interactive 3x3 Luo Shu Qimen plate, 10-Year Luck Pillars (*Da Yun*), Hidden Stems (*Cang Gan*), Void Emptiness (*Kong Wang*), Travelling Horse (*Yi Ma*), Nobleman (*Gui Ren*), and school/method toggles.
 
 ## 3. Core MVP Feature Scope
 
@@ -16,12 +16,11 @@ A privacy-first, 100% static browser application (`output: 'export'`) that unifi
    - Automatic True Solar Time (Longitude + Equation of Time) adjustment with visible offset badge.
    - Graceful handling of unknown birth times (3-pillar BaZi fallback mode).
 2. **Unified "Today" Hub:**
-   - **Topic Overview:** Every intent at a glance, with its best window left today, facing direction and hour strip. Choosing a topic sets the focus for the rest of the page.
-   - **Conflict Resolution Banner:** Synthesizes disagreements across Tong Shu, personal BaZi transits, and Qimen Dunjia into 8 deterministic alert states (one per signal combination) + a Constructive Release intent override + a per-day Fixed Deadline toggle. See `DOMAIN_ENGINE_SPEC.md` §5.
-   - **Tier 1 (Tong Shu Card):** 12 Day Officer (*Jian Chu*) headline + Personal Clash filter against user's natal Day and Year branches.
-   - **Tier 2 (BaZi Transit Weather):** Elemental interaction between Today's Day Pillar and User's Natal Day Master.
-   - **Tier 3 (Live Qimen & Hour Card):** Active 2-hour *Shi Chen* (*Yellow/Black Path*), optimal facing/backing compass direction (excluding daily *San Sha*, annual *Five Yellow* and *Kong Wang* palaces), and 3x3 grid toggle in Practitioner Mode.
-   - **Tier 4 (24-Hour Scrubber):** Interactive 12-block timeline to preview future 2-hour windows today.
+   - **One best time:** every part of the app names the same best window left today (`DOMAIN_ENGINE_SPEC.md` §8).
+   - **Topic Overview (both modes, on request):** Every intent at a glance, with its best window left today, facing direction and hour strip. Choosing a topic sets the focus for the page.
+   - **Advisor:** one answer card (do, avoid, best time, three reasons), the hours, and the full basis on request.
+   - **Practitioner:** hours, natal pillars beside those in effect, the marked plate, an evidence table, the app's reading, and a field for the practitioner's own.
+   - **Conflict Resolution (the app's reading):** Synthesizes disagreements across Tong Shu, personal BaZi transits, and Qimen Dunjia into 8 deterministic alert states (one per signal combination) + a Constructive Release intent override + a fixed time (Advisor only). See `DOMAIN_ENGINE_SPEC.md` §5.
 3. **Interactive BaZi Explorer:**
    - 4-Pillar display (Year, Month, Day, Hour) + 10-Year Luck Pillars (*Da Yun*) and Annual Flow (*Liu Nian*).
    - Annual forecast (`/bazi/forecast/`): year picker, outlook with reasons, year at a glance, areas of life, luck pillar context, Tai Sui, annual stars, sectors to leave undisturbed, personal stars, the year against each natal pillar, interactions and twelve solar months.

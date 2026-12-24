@@ -2,7 +2,7 @@
 import { resolveBanner, type Signal } from "./conflictResolver";
 import { evaluateHours, type HourEvaluation } from "./dateFinder";
 import { INTENTS, INTENT_INFO, type Intent } from "./intents";
-import { evaluateDay, firstGreenIndex, type DayInput } from "./today";
+import { bestWindow, evaluateDay, type BestWindow, type DayInput } from "./today";
 import { tongShuSignal, type DayAlmanac } from "./tongShuEngine";
 
 /**
@@ -15,8 +15,7 @@ export interface TopicGroup {
   /** Topics that share a primary Qimen symbol, and therefore the same hours and directions. */
   topics: { intent: Intent; note: TopicNote | null }[];
   hours: HourEvaluation[];
-  /** First window from now on that is green on the scrubber; null if none is left. */
-  bestIndex: number | null;
+  best: BestWindow | null;
 }
 
 export interface TopicOverviewModel {
@@ -26,7 +25,7 @@ export interface TopicOverviewModel {
   currentIndex: number;
   /** In INTENTS order of each group's first topic; never sorted by result, so rows stay put from day to day. */
   groups: TopicGroup[];
-  /** Earliest `bestIndex` across the groups. */
+  /** Earliest strong window across the groups. */
   earliestIndex: number | null;
 }
 
@@ -56,8 +55,8 @@ export function buildTopicOverview(input: DayInput): TopicOverviewModel {
     const hours = intents.includes("general")
       ? generalHours
       : evaluateHours(date, intents[0]!, { dayBranch: natal.pillars.day.branch }, { zone, longitude, config, dayStart }, almanac);
-    return { topics: intents.map((intent) => ({ intent, note: noteFor(intent) })), hours, bestIndex: firstGreenIndex(hours, currentIndex) };
+    return { topics: intents.map((intent) => ({ intent, note: noteFor(intent) })), hours, best: bestWindow(hours, currentIndex) };
   });
-  const best = groups.flatMap((g) => (g.bestIndex === null ? [] : [g.bestIndex]));
-  return { almanac, daySignal, currentIndex, groups, earliestIndex: best.length ? Math.min(...best) : null };
+  const strong = groups.flatMap((g) => (g.best?.strength === "strong" ? [g.best.index] : []));
+  return { almanac, daySignal, currentIndex, groups, earliestIndex: strong.length ? Math.min(...strong) : null };
 }

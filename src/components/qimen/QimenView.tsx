@@ -2,11 +2,12 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
+import { HOUR_FAVOURS, ZHU_KE } from "@/content/zhuKeCopy";
 import { createEntry } from "@/db/repo";
 import { optimalDirection } from "@/engine/direction";
 import { PALACE_INFO, QIMEN_DOOR_INFO, QIMEN_STAR_INFO, STEM_INFO } from "@/engine/glossary";
 import { INTENTS, INTENT_INFO, type Intent } from "@/engine/intents";
-import { analyseIntent, castQimen, dayStemPalace, type ZhuKe } from "@/engine/qimenEngine";
+import { analyseIntent, castQimen, dayStemPalace, hourFavours } from "@/engine/qimenEngine";
 import { formatOffsetBadge, instantToWall, wallToInstant } from "@/engine/solarTime";
 import { dayAlmanac } from "@/engine/tongShuEngine";
 import { ENGINE_VERSION } from "@/engine/version";
@@ -25,14 +26,6 @@ import { AdvisorQimenPlate } from "./AdvisorQimenPlate";
 import { BirthChartAnalysis } from "./BirthChartAnalysis";
 import { BirthChartInterpretation } from "./BirthChartInterpretation";
 import { QimenMingPan } from "./QimenMingPan";
-
-const ZHU_KE: Record<ZhuKe, string> = {
-  host_advantage: "Host advantage: the waiting side (主) controls the acting side. Let others move first.",
-  guest_advantage: "Guest advantage: the acting side (客) controls the waiting side. Take the initiative.",
-  host_supports_guest: "The host feeds the guest: conditions favour whoever acts, at some cost to the side that waits.",
-  guest_supports_host: "The guest feeds the host: approaches made to you are likely to bring benefit.",
-  balanced: "Host and guest are evenly matched (same element).",
-};
 
 const toLocalInput = (epochMs: number, zone: string) => {
   const w = instantToWall(epochMs, zone);
@@ -129,7 +122,10 @@ export function QimenView() {
         <dt className="text-ink-soft">You <Zh>日干</Zh></dt>
         <dd>{PALACE_INFO[r.analysis.selfPalace].direction} · <Zh>{PALACE_INFO[r.analysis.selfPalace].hanzi}</Zh>{r.analysis.selfPalace} · day stem <Zh>{STEM_INFO[r.chart.pillars.day.stem].hanzi}</Zh></dd>
         <dt className="text-ink-soft">Host / guest <Zh>主客</Zh></dt>
-        <dd>{ZHU_KE[r.analysis.zhuKe]}</dd>
+        <dd>
+          <Zh>{HOUR_FAVOURS[hourFavours(r.chart.pillars.hour.stem)].hanzi}</Zh>: hour stem <Zh>{STEM_INFO[r.chart.pillars.hour.stem].hanzi}</Zh> {HOUR_FAVOURS[hourFavours(r.chart.pillars.hour.stem)].text}
+          <span className="mt-1 block text-ink-soft">By palace stems (this app&rsquo;s extension): {ZHU_KE[r.analysis.zhuKe]}</span>
+        </dd>
         <dt className="text-ink-soft">Direction <Zh>方位</Zh></dt>
         <dd>{r.direction ? <>Face {DIRECTION_NAME[PALACE_INFO[r.direction.facing].direction]} <Zh>{PALACE_INFO[r.direction.facing].directionHanzi}</Zh></> : "None favourable"}</dd>
       </dl>

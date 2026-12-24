@@ -3,35 +3,30 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
-import { createEntry, getFixedDeadline, getSetting, setFixedDeadline } from "@/db/repo";
-import { ENGINE_VERSION } from "@/engine/version";
-import { CopyForAI } from "./CopyForAI";
-import { Button } from "./ui/form";
-import { BRANCH_INFO, ELEMENT_INFO, OFFICER_INFO, QIMEN_DOOR_INFO, STEM_INFO, TEN_GOD_INFO, TWELVE_GOD_INFO, type PalaceNumber } from "@/engine/glossary";
-import { INTENT_INFO, isIntent, type Intent } from "@/engine/intents";
+import { createEntry, getSetting, updateEntryNotes } from "@/db/repo";
+import { isIntent, type Intent } from "@/engine/intents";
 import { computeNatal } from "@/engine/natal";
 import { formatOffsetBadge } from "@/engine/solarTime";
 import { buildToday } from "@/engine/today";
 import { buildTopicOverview } from "@/engine/topicOverview";
 import { dayTaboos } from "@/engine/tymeAdapter";
-import { DIRECTION_NAME, formatRange, shiChenHanzi, tok } from "@/lib/format";
+import { ENGINE_VERSION } from "@/engine/version";
 import { bannerTokens } from "@/lib/bannerTokens";
-import { PALACE_INFO } from "@/engine/glossary";
+import { answeredHour, dayAnswer } from "@/lib/dayAnswer";
+import { formatRange } from "@/lib/format";
+import { CopyForAI } from "./CopyForAI";
 import { useData } from "./DataProvider";
-import { PillarCard } from "./PillarCard";
 import { usePreferences } from "./PreferencesProvider";
-import { CompassRing } from "./qimen/CompassRing";
-import { AdvisorQimenPlate } from "./qimen/AdvisorQimenPlate";
+import { AnswerCard } from "./today/AnswerCard";
+import { DayBasis } from "./today/DayBasis";
+import { PractitionerToday } from "./today/PractitionerToday";
 import { Scrubber } from "./today/Scrubber";
-import { SectorsToAvoid } from "./today/SectorsToAvoid";
 import { TodayBanner } from "./today/TodayBanner";
 import { TopicOverview } from "./today/TopicOverview";
-import { YearCard } from "./today/YearCard";
+import { TopicSelect } from "./today/TopicSelect";
+import { Button, inputClass } from "./ui/form";
 import { PageHeader } from "./ui/PageHeader";
-import { Term } from "./ui/Term";
 import { Zh } from "./ui/Zh";
-
-const RELATION_WORD = { supports: "Supports", nourishes: "Nourishes", drains: "Draws on", pressures: "Pressures", rewards: "Rewards" } as const;
 
 function useStoredIntent(profileId: string | undefined): [Intent, (i: Intent) => void] {
   const key = profileId ? `intent:${profileId}` : null;
@@ -47,6 +42,23 @@ function useStoredIntent(profileId: string | undefined): [Intent, (i: Intent) =>
   return [intent, (i) => { setIntent(i); try { if (key) localStorage.setItem(key, i); } catch { /* ignore */ } }];
 }
 
+/** A time the person cannot move, kept per profile as an instant so that it lapses by itself once its window ends. */
+function useFixedTime(profileId: string | undefined): [number | null, (epochMs: number | null) => void] {
+  const key = profileId ? `fixed-time:${profileId}` : null;
+  const [at, setAt] = useState<number | null>(null);
+  useEffect(() => {
+    if (!key) return;
+    try {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- client-only storage read
+      setAt(Number(localStorage.getItem(key)) || null);
+    } catch { /* storage unavailable */ }
+  }, [key]);
+  return [at, (v) => {
+    setAt(v);
+    try { if (key) { if (v === null) localStorage.removeItem(key); else localStorage.setItem(key, String(v)); } } catch { /* ignore */ }
+  }];
+}
+
 /** Today hub (UI_UX §3). Client-only: the static export must never bake in the build date. */
 export function TodayView() {
   const router = useRouter();
@@ -54,9 +66,11 @@ export function TodayView() {
   const { mode } = usePreferences();
   const [now, setNow] = useState<number | null>(null);
   const [selected, setSelected] = useState<number | undefined>(undefined);
-  const [showPlate, setShowPlate] = useState<boolean | null>(null);
   const [intent, setIntent] = useStoredIntent(activeProfile?.id);
-  const [savedKey, setSavedKey] = useState<string | null>(null);
+  const [fixedAt, setFixedAt] = useFixedTime(activeProfile?.id);
+  const [saved, setSaved] = useState<{ key: string; id: string; notes: string | null } | null>(null);
+  /** The practitioner's own reading. Kept here so that switching hour, topic or mode does not lose it. */
+  const [draft, setDraft] = useState<{ profileId: string; text: string } | null>(null);
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- the clock is read only on the client
@@ -98,38 +112,80 @@ export function TodayView() {
   }, [natal, activeProfile, now, location.tz, location.lng, dayStart]);
 
   const dateKey = model ? `${model.date.year}-${String(model.date.month).padStart(2, "0")}-${String(model.date.day).padStart(2, "0")}` : null;
-  const isFixed = useMemo(() => (client && activeProfile && dateKey ? client.read((db) => getFixedDeadline(db, activeProfile.id, dateKey)) : false),
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- re-read when the database changes
-    [client, activeProfile, dateKey, version]);
 
   if (status === "error") return <p className="mx-auto max-w-4xl text-sm text-ink-soft">Storage could not be opened: {error}</p>;
   if (!model || !overview || !natal || !activeProfile) return <TodaySkeleton />;
 
-  // Re-resolve with the stored fixed-deadline flag (cheap: no recomputation of hours).
-  const resolution = isFixed && (model.resolution.state === "personal_veto" || model.resolution.state === "hard_stop")
-    ? { ...model.resolution, state: `${model.resolution.state}_fixed` as const }
-    : model.resolution;
-
   const zone = location.tz;
-  const sel = model.selected;
-  const plate = model.chart.plate;
-  const matter = sel.qimen.matterPalace;
-  const matterCell = plate.palaces[matter];
-  const tokens = bannerTokens(model, natal, intent, activeProfile.schoolConfig, zone);
-
-  const officer = OFFICER_INFO[model.almanac.officer];
-  const god = TWELVE_GOD_INFO[model.almanac.twelveGod];
+  const practitioner = mode === "practitioner";
   const gregorian = new Intl.DateTimeFormat("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" })
     .format(Date.UTC(model.date.year, model.date.month - 1, model.date.day));
-  const dm = STEM_INFO[natal.pillars.day.stem];
-  const today = model.transit.today;
-  const taboos = mode === "practitioner" ? dayTaboos(model.date.year, model.date.month, model.date.day) : null;
-  const plateView = showPlate ?? mode === "practitioner";
-  const excludedLabels: Partial<Record<PalaceNumber, string>> = {};
-  for (const p of model.almanac.excludedPalaces) excludedLabels[p] = model.almanac.sanSha.includes(p) ? "煞" : "五黄";
+
+  // What is saved must match what was shown: Advisor's answer is about the fixed or best window, Practitioner's about the selected hour.
+  const times = model.hours.map((h, index) => ({ index, range: formatRange(h.window.startEpochMs, h.window.endEpochMs, zone) })).slice(model.currentIndex);
+  // Timing advice never applies to medical care that is already arranged.
+  const fixedIndex = fixedAt === null || intent === "medical" ? null
+    : times.find(({ index }) => fixedAt >= model.hours[index]!.window.startEpochMs && fixedAt < model.hours[index]!.window.endEpochMs)?.index ?? null;
+  const fix = (index: number | null) => { setFixedAt(index === null ? null : model.hours[index]!.window.midEpochMs); setSelected(index ?? undefined); };
+  const answer = dayAnswer(model, natal, intent, zone, fixedIndex);
+  const answered = answeredHour(model, intent, fixedIndex);
+  const shown = practitioner ? { index: model.selectedIndex, state: model.resolution.state } : answered;
+  const hour = model.hours[shown.index]!;
+  const saveKey = `${activeProfile.id}-${mode}-${dateKey}-${hour.window.startEpochMs}-${intent}${!practitioner && fixedIndex !== null ? "-fixed" : ""}`;
+  const savedEntry = saved?.key === saveKey ? saved : null;
+  const reading = draft?.profileId === activeProfile.id ? draft.text : "";
+  const notes = practitioner ? reading.trim() || null : null;
+  const save = async () => {
+    if (savedEntry) {
+      await write((db) => updateEntryNotes(db, savedEntry.id, notes, dateKey));
+      setSaved({ ...savedEntry, notes });
+      return;
+    }
+    const e = await write((db) => createEntry(db, {
+      profileId: activeProfile.id, kind: "today_banner", intent, question: null,
+      eventAtUtc: new Date(hour.window.midEpochMs).toISOString(),
+      location: { city: location.label ?? undefined, lat: location.lat ?? undefined, lng: location.lng ?? undefined, tz: zone },
+      chartInputs: { date: model.date, selectedIndex: shown.index, intent, isFixedDeadline: !practitioner && fixedIndex !== null, zone, longitude: location.lng, config: activeProfile.schoolConfig, dayStart },
+      chartSnapshot: { banner: { state: shown.state }, ...(!practitioner && { headline: answer.headline }), signals: { ...model.signals, qimen: hour.qimen.signal }, officer: model.almanac.officer, hour: hour.window, matterPalace: hour.qimen.matterPalace, direction: hour.direction },
+      bannerState: shown.state, engineVersion: ENGINE_VERSION, notes, reviewDate: dateKey,
+    }));
+    setSaved({ key: saveKey, id: e.id, notes });
+  };
+  const upToDate = savedEntry !== null && savedEntry.notes === notes;
+
+  const actions = (
+    <div className="flex flex-wrap items-center gap-3">
+      <Button variant="secondary" disabled={upToDate} onClick={() => void save()}>
+        {upToDate ? "Saved to journal" : savedEntry ? "Update journal entry" : "Save to journal"}
+      </Button>
+      <CopyForAI
+        screen="today"
+        intent={intent}
+        tstOffsetMinutes={model.chart.tstOffsetMinutes}
+        payload={{
+          today: {
+            date: model.date, lunar: model.almanac.lunarLabel, solar_term: model.almanac.solarTerm,
+            officer: model.almanac.officer, twelve_god: model.almanac.twelveGod, huang_dao: model.almanac.huangDao,
+            si_jue: model.almanac.siJue, si_li: model.almanac.siLi, sui_po: model.almanac.suiPo,
+            excluded_palaces: model.almanac.excludedPalaces, signals: model.signals, banner_state: model.resolution.state,
+            transit: model.transit,
+            best_window: model.best && { strength: model.best.strength, start_utc: new Date(model.hours[model.best.index]!.window.startEpochMs).toISOString(), end_utc: new Date(model.hours[model.best.index]!.window.endEpochMs).toISOString() },
+            selected_hour: { branch: model.selected.window.branch, start_utc: new Date(model.selected.window.startEpochMs).toISOString(), end_utc: new Date(model.selected.window.endEpochMs).toISOString(), huang_dao: model.selected.huangDao, qimen: model.selected.qimen, direction: model.selected.direction },
+          },
+          qimen: { ju: model.chart.ju, plate: model.chart.plate },
+        }}
+      />
+    </div>
+  );
+  const topics = (
+    <details>
+      <summary className="cursor-pointer text-sm font-medium">Compare all topics today</summary>
+      <div className="mt-4"><TopicOverview overview={overview} bazi={model.signals.bazi} intent={intent} onSelect={setIntent} profileName={activeProfile.name} zone={zone} /></div>
+    </details>
+  );
 
   return (
-    <div className="mx-auto max-w-4xl space-y-10">
+    <div className={`mx-auto space-y-8 ${practitioner ? "max-w-6xl" : "max-w-3xl"}`}>
       <PageHeader
         hanzi="今日"
         english="Today"
@@ -137,179 +193,52 @@ export function TodayView() {
           <span className="flex flex-wrap items-baseline gap-x-4 gap-y-1.5">
             <span className="whitespace-nowrap">{gregorian}</span>
             <Zh className="text-ink">{model.almanac.lunarLabel}</Zh>
-            <Zh className="text-ink">{model.almanac.solarTerm}</Zh>
-            <span title="True Solar Time offset from the clock at your current location" className="whitespace-nowrap rounded-full border border-hairline px-2 py-0.5 text-xs">
-              <Zh>真太阳时</Zh> {model.chart.tstOffsetMinutes !== 0 ? formatOffsetBadge(model.chart.tstOffsetMinutes) : "off"}
-            </span>
+            {practitioner && <>
+              <Zh className="text-ink">{model.almanac.solarTerm}</Zh>
+              <span title="True Solar Time offset from the clock at your current location" className="whitespace-nowrap rounded-full border border-hairline px-2 py-0.5 text-xs">
+                <Zh>真太阳时</Zh> {model.chart.tstOffsetMinutes !== 0 ? formatOffsetBadge(model.chart.tstOffsetMinutes) : "off"}
+              </span>
+            </>}
             {!locationIsSet && <Link href="/settings/" className="text-xs underline underline-offset-2">Set your location</Link>}
           </span>
         }
       />
 
-      <TopicOverview overview={overview} bazi={model.signals.bazi} intent={intent} onSelect={setIntent} profileName={activeProfile.name} zone={zone} />
+      <TopicSelect intent={intent} onSelect={setIntent} label={practitioner ? "Matter" : "What is today for?"} />
 
-      <div id="guidance" className="scroll-mt-20 space-y-1 text-sm">
-        <p><span className="text-ink-soft">Focus:</span> <span className="font-medium">{INTENT_INFO[intent].label}</span> <Zh>{INTENT_INFO[intent].hanzi}</Zh></p>
-        {intent === "medical" && (
-          <p className="text-xs text-ink-soft">Consult a qualified medical professional; use timing only for scheduling you would do anyway.</p>
-        )}
-      </div>
-
-      <TodayBanner
-        state={resolution.state}
-        tokens={tokens}
-        isFixedDeadline={isFixed}
-        onToggleFixed={(v) => dateKey && void write((db) => setFixedDeadline(db, activeProfile.id, dateKey, v))}
-      />
-
-      <div className="flex flex-wrap items-center gap-3">
-        <Button
-          variant="secondary"
-          disabled={savedKey === `${dateKey}-${sel.window.branch}-${intent}`}
-          onClick={() => void write((db) => createEntry(db, {
-            profileId: activeProfile.id, kind: "today_banner", intent, question: null,
-            eventAtUtc: new Date(sel.window.midEpochMs).toISOString(),
-            location: { city: location.label ?? undefined, lat: location.lat ?? undefined, lng: location.lng ?? undefined, tz: zone },
-            chartInputs: { date: model.date, selectedIndex: model.selectedIndex, intent, isFixedDeadline: isFixed, zone, longitude: location.lng, config: activeProfile.schoolConfig, dayStart },
-            chartSnapshot: { banner: resolution, signals: model.signals, officer: model.almanac.officer, hour: sel.window, matterPalace: matter, direction: sel.direction },
-            bannerState: resolution.state, engineVersion: ENGINE_VERSION, notes: null, reviewDate: dateKey,
-          })).then(() => setSavedKey(`${dateKey}-${sel.window.branch}-${intent}`))}
-        >
-          {savedKey === `${dateKey}-${sel.window.branch}-${intent}` ? "Saved to journal" : "Save to journal"}
-        </Button>
-        <CopyForAI
-          screen="today"
-          intent={intent}
-          tstOffsetMinutes={model.chart.tstOffsetMinutes}
-          payload={{
-            today: {
-              date: model.date, lunar: model.almanac.lunarLabel, solar_term: model.almanac.solarTerm,
-              officer: model.almanac.officer, twelve_god: model.almanac.twelveGod, huang_dao: model.almanac.huangDao,
-              si_jue: model.almanac.siJue, si_li: model.almanac.siLi, sui_po: model.almanac.suiPo,
-              excluded_palaces: model.almanac.excludedPalaces, signals: model.signals, banner_state: resolution.state,
-              transit: model.transit,
-              selected_hour: { branch: sel.window.branch, start_utc: new Date(sel.window.startEpochMs).toISOString(), end_utc: new Date(sel.window.endEpochMs).toISOString(), huang_dao: sel.huangDao, qimen: sel.qimen, direction: sel.direction },
-            },
-            qimen: { ju: model.chart.ju, plate: model.chart.plate },
-          }}
-        />
-      </div>
-
-      <YearCard model={model} intent={intent} birthBranch={natal.pillars.year.branch} zone={zone} />
-
-      <div className="grid gap-6 lg:grid-cols-2">
-        {/* Tier 1: Tong Shu */}
-        <section aria-labelledby="t1" className="rounded-[var(--radius-card)] border border-hairline bg-paper-raised p-6">
-          <p className="text-xs uppercase tracking-[0.2em] text-ink-faint">Almanac <Zh>通书</Zh></p>
-          <div className="mt-3 flex items-center gap-5">
-            <Zh serif aria-hidden className="text-6xl font-semibold leading-none">{officer.hanzi}</Zh>
-            <div>
-              <h2 id="t1" className="text-xl font-medium"><Term id={officer.id} /></h2>
-              <p className="mt-1 text-sm text-ink-soft">{officer.meaning}</p>
-            </div>
-          </div>
-          <p className="mt-4 flex flex-wrap gap-2 text-xs">
-            <span className="rounded-full border border-hairline px-2.5 py-0.5"><Term id={god.id} /> · <Zh>{god.path === "huang_dao" ? "黄道" : "黑道"}</Zh></span>
-            <span className={`rounded-full px-2.5 py-0.5 ${model.signals.bazi === "red" ? "st-red" : "st-green"}`}>
-              {model.signals.bazi === "red"
-                ? <>Personal clash <Zh>冲</Zh>: {model.signals.baziReasons.map((r) => ({ clash_day_branch: "day branch", clash_year_branch: "year branch", punish_or_harm_with_unfavourable_stem: "punishment/harm" })[r]).join(", ")}</>
-                : <>No personal clash</>}
-            </span>
-            {model.almanac.siJue && <span className="st-red rounded-full px-2.5 py-0.5">Four Extinctions <Zh>四绝</Zh></span>}
-            {model.almanac.siLi && <span className="st-red rounded-full px-2.5 py-0.5">Four Separations <Zh>四离</Zh></span>}
-            {model.almanac.suiPo && <span className="st-amber rounded-full px-2.5 py-0.5">Year Breaker <Zh>岁破</Zh></span>}
+      {practitioner ? <>
+        <Scrubber hours={model.hours} zone={zone} currentIndex={model.currentIndex} selectedIndex={model.selectedIndex} best={model.best} onSelect={setSelected} />
+        <PractitionerToday key={activeProfile.id} model={model} natal={natal} intent={intent} config={activeProfile.schoolConfig} zone={zone} epochMs={now!}
+          taboos={dayTaboos(model.date.year, model.date.month, model.date.day)}>
+          <section id="answer" aria-labelledby="app-reading" className="scroll-mt-20">
+            <h2 id="app-reading" className="mb-3 flex items-baseline gap-2"><Zh serif className="text-xl">参考断语</Zh><span className="text-sm text-ink-soft">The app&rsquo;s reading, from the counted factors</span></h2>
+            <TodayBanner state={model.resolution.state} tokens={bannerTokens(model, natal, intent, activeProfile.schoolConfig, zone)} />
+            {intent === "medical" && <p className="mt-2 text-xs text-ink-soft">Consult a qualified medical professional; use timing only for scheduling you would do anyway.</p>}
+          </section>
+          <section aria-labelledby="own-reading" className="space-y-3">
+            <h2 id="own-reading"><label htmlFor="own-reading-text" className="flex items-baseline gap-2"><Zh serif className="text-xl">自断</Zh><span className="text-sm text-ink-soft">Your reading, saved as the entry&rsquo;s notes</span></label></h2>
+            <textarea id="own-reading-text" rows={4} className={inputClass} value={reading} onChange={(e) => setDraft({ profileId: activeProfile.id, text: e.target.value })}
+              placeholder="What you weigh differently, and what you expect to happen" />
+            {actions}
+          </section>
+        </PractitionerToday>
+        {topics}
+      </> : <>
+        <AnswerCard answer={answer} intent={intent} direction={answer.time ? hour.direction : null} times={times} onFix={fix} />
+        <Scrubber plain hours={model.hours} zone={zone} currentIndex={model.currentIndex} selectedIndex={model.selectedIndex} best={model.best} onSelect={setSelected} />
+        {actions}
+        <div className="space-y-5 border-t border-hairline pt-6">
+          <details>
+            <summary className="cursor-pointer text-sm font-medium">See the full basis</summary>
+            <div className="mt-4"><DayBasis model={model} natal={natal} intent={intent} zone={zone} /></div>
+          </details>
+          {topics}
+          <p className="flex flex-wrap gap-x-5 gap-y-1 text-sm">
+            <Link href="/bazi/forecast/" className="underline underline-offset-2">See your year</Link>
+            <Link href="/learn/daily-guide/#answer" className="underline underline-offset-2">How is this decided?</Link>
           </p>
-          {taboos && (
-            <dl className="mt-4 space-y-2 text-sm">
-              <div className="flex gap-2"><dt><Zh className="font-medium text-[var(--ok-fg)]">宜</Zh></dt><dd><Zh className="text-ink-soft">{taboos.recommends.slice(0, 12).join(" ") || "—"}</Zh></dd></div>
-              <div className="flex gap-2"><dt><Zh className="font-medium text-[var(--bad-fg)]">忌</Zh></dt><dd><Zh className="text-ink-soft">{taboos.avoids.slice(0, 12).join(" ") || "—"}</Zh></dd></div>
-            </dl>
-          )}
-        </section>
-
-        {/* Tier 2: transit weather */}
-        <section aria-labelledby="t2" className="rounded-[var(--radius-card)] border border-hairline bg-paper-raised p-6">
-          <p className="text-xs uppercase tracking-[0.2em] text-ink-faint">Your day <Zh>流日</Zh></p>
-          <h2 id="t2" className="sr-only">BaZi transit</h2>
-          <div className="mt-4 grid grid-cols-[1fr_auto_1fr] items-center gap-3 text-center">
-            <div>
-              <Zh serif className={`el-${STEM_INFO[today.stem].element} block text-4xl font-semibold`}>{today.hanzi}</Zh>
-              <span className="text-xs text-ink-soft">Today: {ELEMENT_INFO[STEM_INFO[today.stem].element].english} {BRANCH_INFO[today.branch].animal}</span>
-            </div>
-            <div className="text-sm">
-              <span className="block font-medium">{RELATION_WORD[model.transit.relation]}</span>
-              <span aria-hidden className="text-ink-faint">→</span>
-            </div>
-            <div>
-              <Zh serif className={`el-${dm.element} block text-4xl font-semibold`}>{dm.hanzi}</Zh>
-              <span className="text-xs text-ink-soft">You: {dm.english} <Zh>日主</Zh></span>
-            </div>
-          </div>
-          <p className="mt-4 text-sm text-ink-soft">
-            Today&rsquo;s stem is your <Term id={model.transit.tenGod} className="text-ink" />: {TEN_GOD_INFO[model.transit.tenGod].meaning?.toLowerCase()}
-          </p>
-          <Link href="/bazi/" className="mt-3 inline-block text-sm underline underline-offset-2">Inspect full chart</Link>
-        </section>
-      </div>
-
-      {/* Tier 3: the selected hour */}
-      <section aria-labelledby="t3" className="rounded-[var(--radius-card)] border border-hairline bg-paper-raised p-6">
-        <div className="flex flex-wrap items-baseline justify-between gap-3">
-          <h2 id="t3" className="flex items-baseline gap-3">
-            <Zh serif className="text-2xl">{shiChenHanzi(sel.window.branch, sel.window.part)}</Zh>
-            <span className="text-sm tabular-nums text-ink-soft">{formatRange(sel.window.startEpochMs, sel.window.endEpochMs, zone)}</span>
-            {model.selectedIndex === model.currentIndex && <span className="text-xs text-cinnabar">now</span>}
-          </h2>
-          <button type="button" onClick={() => setShowPlate(!plateView)} className="text-sm underline underline-offset-2">
-            {plateView ? "Show compass" : "Show Qimen plate"}
-          </button>
         </div>
-        <div className="mt-5 grid gap-5">
-          <div className="space-y-3 text-sm">
-            <p className={`inline-block rounded-full px-2.5 py-0.5 text-xs ${sel.qimen.signal === "green" ? "st-green" : "st-red"}`}>
-              Qimen {sel.qimen.signal === "green" ? "favourable" : "unfavourable"} for {INTENT_INFO[intent].label.toLowerCase()}
-            </p>
-            <p>
-              {matterCell.door ? (
-                <><Term id={matterCell.door} className="font-medium" /> in your matter palace: {QIMEN_DOOR_INFO[matterCell.door].meaning}</>
-              ) : "No door in your matter palace this hour."}
-            </p>
-            {sel.direction ? (
-              <p>
-                Face <strong>{DIRECTION_NAME[PALACE_INFO[sel.direction.facing].direction]}</strong> <Zh>{PALACE_INFO[sel.direction.facing].directionHanzi}</Zh>,
-                back to the {DIRECTION_NAME[PALACE_INFO[sel.direction.backing].direction]?.toLowerCase()}.
-              </p>
-            ) : <p>No favourable direction this hour.</p>}
-            <p className="text-ink-soft">
-              {sel.huangDao ? "Yellow Path hour" : "Black Path hour"} <Zh>{sel.huangDao ? "黄道" : "黑道"}</Zh>
-              {sel.clashesNatalDay ? " · clashes your day branch" : ""}
-              {sel.qimen.formations.length ? ` · ${sel.qimen.formations.map((f) => tok.formation(f)).join(", ")}` : ""}
-            </p>
-          </div>
-          {plateView ? (
-            <AdvisorQimenPlate plate={plate} selfPalace={sel.qimen.selfPalace} matterPalace={matter} />
-          ) : (
-            <CompassRing plate={plate} facing={sel.direction?.facing ?? null} excluded={model.almanac.excludedPalaces} excludedLabels={excludedLabels} />
-          )}
-        </div>
-        <p className="mt-4 text-xs text-ink-soft">The compass shows real-world bearings with north at the top. The Qimen plate follows the traditional Luo Shu layout with south at the top. Both show the same palace directions.</p>
-        {mode === "practitioner" && <SectorsToAvoid almanac={model.almanac} basis={activeProfile.schoolConfig.five_yellow_basis} />}
-      </section>
-
-      <Scrubber hours={model.hours} zone={zone} currentIndex={model.currentIndex} selectedIndex={model.selectedIndex} onSelect={setSelected} />
-
-      <section aria-labelledby="pillars-h">
-        <h2 id="pillars-h" className="mb-4 flex items-baseline gap-2">
-          <Zh serif className="text-xl">四柱</Zh>
-          <span className="text-sm text-ink-soft">Pillars of this moment</span>
-        </h2>
-        <div className="grid grid-cols-4 gap-2 sm:gap-4">
-          <PillarCard hanziLabel="时" englishLabel="Hour" pillar={model.chart.pillars.hour} />
-          <PillarCard hanziLabel="日" englishLabel="Day" pillar={model.chart.pillars.day} emphasis />
-          <PillarCard hanziLabel="月" englishLabel="Month" pillar={model.chart.pillars.month} />
-          <PillarCard hanziLabel="年" englishLabel="Year" pillar={model.chart.pillars.year} />
-        </div>
-      </section>
+      </>}
     </div>
   );
 }

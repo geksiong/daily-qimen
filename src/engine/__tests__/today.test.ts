@@ -28,29 +28,24 @@ describe("buildToday", () => {
     expect(late.date.day).toBe(30);
     expect(late.selected.window.branch).toBe("zi");
   });
-  it("honours a scrubber selection and reports the next green window after it", () => {
-    const m = buildToday({ ...base, epochMs: at(29, 9), selectedIndex: 2 });
-    expect(m.selectedIndex).toBe(2);
-    if (m.resolution.state === "await_window" && m.nextGreenIndex !== null) {
-      expect(m.nextGreenIndex).toBeGreaterThan(2);
-      expect(m.hours[m.nextGreenIndex]!.qimen.signal).toBe("green");
-    }
+  it("honours a scrubber selection", () => {
+    expect(buildToday({ ...base, epochMs: at(29, 9), selectedIndex: 2 }).selectedIndex).toBe(2);
   });
   it("describes the transit: 丁 day vs 戊 Day Master is a Direct Resource (nourishes)", () => {
     const m = buildToday({ ...base, epochMs: at(29, 14) });
     expect(m.transit).toMatchObject({ relation: "nourishes", tenGod: "zheng_yin" });
   });
-  it("offers the first green window from now on, whatever the scrubber shows", () => {
-    let found = 0, none = 0;
-    for (const intent of INTENTS) for (const hour of [1, 9, 15, 22]) {
-      const m = buildToday({ ...base, intent, epochMs: at(29, hour) });
-      expect(buildToday({ ...base, intent, epochMs: at(29, hour), selectedIndex: 0 }).bestIndex).toBe(m.bestIndex);
-      const green = m.hours.flatMap((h, i) => (i >= m.currentIndex && h.colour === "green" ? [i] : []));
-      expect(m.bestIndex).toBe(green[0] ?? null);
-      if (m.bestIndex === null) none++; else found++;
+  it("offers one best window from now on, whatever the scrubber shows, and never a red one", () => {
+    const seen = new Set<string>();
+    for (const intent of INTENTS) for (let day = 20; day <= 29; day++) for (const hour of [1, 9, 15, 22]) {
+      const m = buildToday({ ...base, intent, epochMs: at(day, hour) });
+      const ahead = m.hours.flatMap((h, i) => (i >= m.currentIndex ? [{ h, i }] : []));
+      const strong = ahead.find(({ h }) => h.colour === "green"), usable = ahead.find(({ h }) => h.colour === "amber" && h.qimen.signal === "green");
+      expect(m.best).toEqual(strong ? { index: strong.i, strength: "strong" } : usable ? { index: usable.i, strength: "usable" } : null);
+      seen.add(m.best?.strength ?? "none");
+      if (day === 29) expect(buildToday({ ...base, intent, epochMs: at(day, hour), selectedIndex: 0 }).best).toEqual(m.best);
     }
-    expect(found).toBeGreaterThan(0);
-    expect(none).toBeGreaterThan(0);
+    expect([...seen].sort()).toEqual(["none", "strong", "usable"]);
   });
   it("changes the year star at Li Chun, not on 1 January or at Lunar New Year", () => {
     const ox = computeNatal({ date: "1997-06-15", time: "12:00", zone: "Asia/Shanghai", longitude: null, luckDirectionBasis: "M" }, DEFAULT_SCHOOL_CONFIG);

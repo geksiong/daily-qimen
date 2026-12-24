@@ -44,10 +44,8 @@ export interface TodayModel {
   chart: QimenChart;
   signals: { tongShu: Signal; bazi: Signal; baziReasons: BaziReason[]; qimen: Signal };
   resolution: Resolution;
-  /** Index into `hours` of `resolution.nextGreenShiChen`, if any. */
-  nextGreenIndex: number | null;
-  /** First window from now on whose scrubber colour is green (DOMAIN §8), whatever is selected; null if none is left. */
-  bestIndex: number | null;
+  /** The one best time left today (DOMAIN §8), whatever is selected. Every part of the app must use this. */
+  best: BestWindow | null;
   /** The year's main star on the birth-year animal (DOMAIN §3.6). Shown only; not a signal. */
   yearStar: YearCycleStar;
   transit: { today: Pillar; relation: TransitRelation; tenGod: TenGod };
@@ -79,10 +77,19 @@ export function evaluateDay(input: DayInput, intent: Intent): Pick<TodayModel, "
   return { date, almanac, hours, currentIndex: found >= 0 ? found : 0 };
 }
 
-/** First window from now on whose scrubber colour is green (DOMAIN §8); null if none is left. */
-export function firstGreenIndex(hours: readonly HourEvaluation[], currentIndex: number): number | null {
-  const best = hours.findIndex((h, i) => i >= currentIndex && h.colour === "green");
-  return best >= 0 ? best : null;
+/** `usable`: favourable Qimen, but only one of the other two hour checks holds. */
+export interface BestWindow { index: number; strength: "strong" | "usable" }
+
+/**
+ * The best window from now on (DOMAIN §8): the first green one, else the first amber one with favourable Qimen.
+ * A red window is never offered, even with favourable Qimen, so the advice cannot contradict the timeline.
+ */
+export function bestWindow(hours: readonly HourEvaluation[], currentIndex: number): BestWindow | null {
+  const first = (ok: (h: HourEvaluation) => boolean) => hours.findIndex((h, i) => i >= currentIndex && ok(h));
+  const strong = first((h) => h.colour === "green");
+  if (strong >= 0) return { index: strong, strength: "strong" };
+  const usable = first((h) => h.colour === "amber" && h.qimen.signal === "green");
+  return usable >= 0 ? { index: usable, strength: "usable" } : null;
 }
 
 export function buildToday(input: TodayInput): TodayModel {
@@ -98,22 +105,17 @@ export function buildToday(input: TodayInput): TodayModel {
     almanac.dayPillar,
     natal.analysis.yongShen.favourable,
   );
-  const later = hours.slice(selectedIndex + 1).map((h) => ({ branch: h.window.branch, signal: h.qimen.signal }));
   const resolution = resolveBanner({
     tongShu, bazi: bz.signal, qimen: selected.qimen.signal, intent, officer: almanac.officer,
-    isFixedDeadline: input.isFixedDeadline, laterQimen: later,
+    isFixedDeadline: input.isFixedDeadline,
   });
-  const nextGreenIndex = resolution.nextGreenShiChen
-    ? hours.findIndex((h, i) => i > selectedIndex && h.qimen.signal === "green")
-    : null;
 
   const rel = transitRelation(natal.pillars.day.stem, almanac.dayPillar.stem);
   return {
     date, almanac, hours, currentIndex, selectedIndex, selected, chart,
     signals: { tongShu, bazi: bz.signal, baziReasons: bz.reasons, qimen: selected.qimen.signal },
     resolution,
-    nextGreenIndex: nextGreenIndex !== null && nextGreenIndex >= 0 ? nextGreenIndex : null,
-    bestIndex: firstGreenIndex(hours, currentIndex),
+    best: bestWindow(hours, currentIndex),
     yearStar: annualStars(natal.pillars.year.branch, yearPillarOf(baziYearAt(epochMs)).branch).cycle,
     transit: { today: almanac.dayPillar, ...rel },
   };

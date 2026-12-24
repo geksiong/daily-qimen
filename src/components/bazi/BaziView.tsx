@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { baziYearAt, luckIndexAt, yearPillarOf } from "@/engine/annualForecast";
 import { findInteractions, type Interaction, type PillarRef, type Slot, type Strength } from "@/engine/baziEngine";
+import { INTERACTION_TEXT, POSITIVE_INTERACTIONS, SLOT_LABEL } from "@/content/interactionCopy";
 import { BRANCH_INFO, ELEMENT_INFO, STEM_INFO, TEN_GOD_INFO } from "@/engine/glossary";
 import { computeNatal } from "@/engine/natal";
 import { CopyForAI } from "../CopyForAI";
@@ -19,19 +20,6 @@ import { BaziTabs } from "./BaziTabs";
 import { YearStrip } from "./YearStrip";
 
 const ORDER: Slot[] = ["hour", "day", "month", "year"]; // traditional right-to-left reading, rendered left-to-right
-export const SLOT_LABEL: Record<Slot, [string, string]> = { hour: ["时柱", "Hour"], day: ["日柱", "Day"], month: ["月柱", "Month"], year: ["年柱", "Year"] };
-
-export const INTERACTION_TEXT: Record<Interaction["type"], { hanzi: string; english: string; meaning: string }> = {
-  stem_combo: { hanzi: "合", english: "Stem combination", meaning: "The two stems bond; their energies cooperate and may blend." },
-  stem_clash: { hanzi: "冲", english: "Stem clash", meaning: "Opposing stems pull against each other; tension in outward plans." },
-  six_combo: { hanzi: "六合", english: "Six combination", meaning: "A close pairing of branches; support, alliances and attachment." },
-  three_harmony: { hanzi: "三合", english: "Three harmony", meaning: "Branches gather into one element; a strong shared current." },
-  directional: { hanzi: "三会", english: "Directional", meaning: "A full season assembles; that element dominates." },
-  six_clash: { hanzi: "六冲", english: "Clash", meaning: "Branches in direct opposition; movement, change or friction." },
-  six_harm: { hanzi: "六害", english: "Harm", meaning: "Hidden friction; misunderstandings undermine a relationship." },
-  punishment: { hanzi: "刑", english: "Punishment", meaning: "Pressure that turns against itself; strain, rules or self-sabotage." },
-};
-export const POSITIVE_INTERACTIONS = new Set<Interaction["type"]>(["stem_combo", "six_combo", "three_harmony", "directional"]);
 
 function Arcs({ interactions, active, part }: { interactions: Interaction[]; active: number | null; part: "stem" | "branch" }) {
   // Columns at 12.5/37.5/62.5/87.5% of a 400-wide viewBox. Stem arcs sit above the pillars, branch arcs below.

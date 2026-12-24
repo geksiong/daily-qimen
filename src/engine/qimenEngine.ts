@@ -4,7 +4,7 @@
  */
 import {
   BRANCH_INFO, ELEMENT_INFO, PALACE_INFO, QIMEN_DOOR_INFO, SAN_JI_MEN, STEM_INFO,
-  type Branch, type Element, type PalaceNumber, type QimenDeity, type QimenDoor, type QimenStar, type Stem,
+  type Branch, type Element, type PalaceNumber, type QimenDeity, type QimenDoor, type QimenStar, type Stem, STEMS,
 } from "./glossary";
 import { INTENT_INFO, type Intent, type QimenSymbol } from "./intents";
 import { JI_XING_PALACE, XUN_YI, branchOfIndex, horseOf, kongWangOfXun, stemOfIndex, xunOf } from "./lookupTables";
@@ -203,6 +203,12 @@ function locate(plate: QimenPlate, sym: QimenSymbol): PalaceNumber | null {
     }
   }
 }
+
+/**
+ * Which side an hour favours by its stem (五阳时利为客, 五阴时利为主): 甲乙丙丁戊 the guest, who moves first; 己庚辛壬癸 the host, who responds.
+ * The "five yang" are the first five stems, not the yang-polarity ones. VERIFY: V2.16
+ */
+export const hourFavours = (hourStem: Stem): "guest" | "host" => (STEMS.indexOf(hourStem) < 5 ? "guest" : "host");
 
 function zhuKeOf(host: Element, guest: Element): ZhuKe {
   if (host === guest) return "balanced";

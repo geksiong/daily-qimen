@@ -1,0 +1,147 @@
+/**
+ * Advisor's one answer for the day (UI_UX §3.1): what to do, what to avoid, the best time left, and three plain reasons.
+ * It restates the engine's signals and judges nothing new. The day decides the advice, so it does not flip with the hour.
+ */
+import { DAY_KIND_COPY, HAS_OTHER_SIDE, INTENT_PLAN, LEAD_COPY, type DayKind } from "@/content/dayAnswerCopy";
+import { resolveBanner, type BannerState, type Signal } from "@/engine/conflictResolver";
+import { BRANCH_INFO } from "@/engine/glossary";
+import { INTENT_INFO, type Intent } from "@/engine/intents";
+import type { Natal } from "@/engine/natal";
+import { hourFavours } from "@/engine/qimenEngine";
+import type { BestWindow, TodayModel } from "@/engine/today";
+import { formatRange, formatTime } from "./format";
+
+export type ReasonMark = "yes" | "partly" | "no";
+/** Any hour can be a fixed one, so unlike the best window it may also be `mixed` (amber without favourable Qimen) or `weak`. */
+export type TimeStrength = BestWindow["strength"] | "mixed" | "weak";
+export interface AnswerTime { index: number; strength: TimeStrength; now: boolean; range: string }
+export interface DayAnswer {
+  kind: DayKind;
+  tone: "green" | "amber" | "red";
+  headline: string;
+  do: string;
+  avoid: string;
+  /** The time the answer is about: the person's fixed time, else the best one left. */
+  time: AnswerTime | null;
+  isFixed: boolean;
+  why: { source: "almanac" | "chart" | "time"; mark: ReasonMark; text: string }[];
+}
+
+const cap = (s: string) => s[0]!.toUpperCase() + s.slice(1);
+
+const KIND: Record<`${Signal}-${Signal}`, DayKind> = { "green-green": "good", "green-red": "gentle", "red-green": "quiet", "red-red": "rest" };
+
+export function dayAnswer(m: TodayModel, natal: Natal, intent: Intent, zone: string, fixedIndex: number | null = null): DayAnswer {
+  const kind = m.resolution.state === "constructive_release" ? "release" : KIND[`${m.signals.tongShu}-${m.signals.bazi}`];
+  const plan = INTENT_PLAN[intent];
+  const isFixed = fixedIndex !== null;
+  const picked = isFixed ? { index: fixedIndex, strength: strengthOf(m, fixedIndex) } : m.best;
+  const w = picked && m.hours[picked.index]!.window;
+  const start = w && formatTime(w.startEpochMs, zone), end = w && formatTime(w.endEpochMs, zone);
+  const best: AnswerTime | null = picked && w ? { ...picked, now: picked.index === m.currentIndex, range: formatRange(w.startEpochMs, w.endEpochMs, zone) } : null;
+  const strong = best?.strength === "strong";
+  const open = kind === "good" || kind === "release";
+
+  if (best && isFixed) return fixedAnswer(m, natal, intent, kind, best, start!);
+
+  const headline = kind !== "good" ? DAY_KIND_COPY[kind].headline
+    : !best ? "Good day, but no good time left"
+    : best.now ? (strong ? "Good time to act now" : "Good day, and a fair time now")
+    : `Good day, ${strong ? "best" : "with a fair time"} from ${start}`;
+
+  let todo: string;
+  if (open) {
+    todo = !best ? `${cap(plan.prepare)}, and act on another day.`
+      : best.now ? `${cap(plan.act)} now, before ${end}.`
+      : `First, ${plan.prepare}. Then, from ${start}, ${plan.act}.`;
+  } else {
+    todo = kind === "gentle" ? `Keep to routine matters, and use the day to ${plan.prepare}.`
+      : kind === "quiet" ? `Work in the background: ${plan.prepare}.`
+      : `Keep the day light: ${plan.prepare}.`;
+  }
+  // Never suggest that medical care should wait for a time.
+  const avoid = intent === "medical" ? `${cap(plan.hold)}.`
+    : open && best?.now ? `Leaving it until after ${end}.`
+    : open && best ? `Until ${start}, ${plan.hold}.`
+    : `${cap(plan.hold)} today.`;
+
+  return {
+    kind, headline, do: todo, avoid, time: best, isFixed,
+    tone: kind === "rest" ? "red" : kind === "gentle" || kind === "quiet" || !strong ? "amber" : "green",
+    why: [almanacReason(m, intent, kind), chartReason(m, natal), timeReason(best)],
+  };
+}
+
+function strengthOf(m: TodayModel, index: number): TimeStrength {
+  const h = m.hours[index]!;
+  return h.colour === "green" ? "strong" : h.colour === "red" ? "weak" : h.qimen.signal === "green" ? "usable" : "mixed";
+}
+
+const FIXED_HEADLINE: Record<TimeStrength, string> = {
+  strong: "Good day, and your time is strong", usable: "Good day, and your time is fair",
+  mixed: "Good day, but your time is mixed", weak: "Good day, but your time is weak",
+};
+const FIXED_REASON: Record<TimeStrength, { mark: ReasonMark; text: string }> = {
+  strong: { mark: "yes", text: "Your time is strong for this." },
+  usable: { mark: "partly", text: "Your time is usable, not strong." },
+  mixed: { mark: "partly", text: "Your time is mixed: some signs help, but not the one for this topic." },
+  weak: { mark: "no", text: "Your time is weak for this." },
+};
+
+/** The same day, answered for a time the person cannot change: how to handle it instead of when to act. */
+function fixedAnswer(m: TodayModel, natal: Natal, intent: Intent, kind: DayKind, time: AnswerTime, start: string): DayAnswer {
+  const plan = INTENT_PLAN[intent];
+  const lead = LEAD_COPY[hourFavours(m.hours[time.index]!.hourPillar.stem)];
+  const how = HAS_OTHER_SIDE.includes(intent) ? lead.with : lead.alone;
+  const clear = (kind === "good" || kind === "release") && (time.strength === "strong" || time.strength === "usable");
+  const reason = FIXED_REASON[time.strength];
+  return {
+    kind, time, isFixed: true,
+    headline: kind === "good" ? FIXED_HEADLINE[time.strength] : DAY_KIND_COPY[kind].headline,
+    tone: kind === "rest" ? "red" : clear && time.strength === "strong" ? "green" : "amber",
+    do: clear
+      ? `${time.now ? `${cap(plan.act)} now` : `First, ${plan.prepare}. Then, from ${start}, ${plan.act}`}. ${cap(how)}.`
+      : `${time.now ? cap(how) : `Before your time, ${plan.prepare}. When it comes, ${how}`}. Keep commitments open.`,
+    avoid: clear ? (time.now ? "Drifting into other matters." : `Until ${start}, ${plan.hold}.`) : `${cap(plan.hold)}, unless that is what you cannot move.`,
+    why: [almanacReason(m, intent, kind), chartReason(m, natal), { source: "time", mark: reason.mark, text: `${reason.text} ${lead.sign}` }],
+  };
+}
+
+function almanacReason({ almanac: a, signals }: TodayModel, intent: Intent, kind: DayKind): DayAnswer["why"][number] {
+  const topic = intent === "general" ? "" : ` for ${INTENT_INFO[intent].label.toLowerCase()}`;
+  if (kind === "release") return { source: "almanac", mark: "yes", text: "The traditional calendar marks today for clearing out and ending things." };
+  if (signals.tongShu === "green") return { source: "almanac", mark: "yes", text: `The traditional calendar supports today${topic}.` };
+  if (a.siJue || a.siLi) return { source: "almanac", mark: "no", text: "Today is the eve of a seasonal turning point, traditionally a day to hold still." };
+  return { source: "almanac", mark: "no", text: `The traditional calendar does not favour today${topic}.` };
+}
+
+function chartReason({ almanac, signals }: TodayModel, natal: Natal): DayAnswer["why"][number] {
+  if (signals.bazi === "green") return { source: "chart", mark: "yes", text: "Nothing in your birth chart pulls strongly against today." };
+  const today = BRANCH_INFO[almanac.dayPillar.branch].animal;
+  const against = [
+    ...(signals.baziReasons.includes("clash_year_branch") ? [`the ${BRANCH_INFO[natal.pillars.year.branch].animal} of your birth year`] : []),
+    ...(signals.baziReasons.includes("clash_day_branch") ? [`the ${BRANCH_INFO[natal.pillars.day.branch].animal} of your birth day`] : []),
+  ];
+  return {
+    source: "chart", mark: "no",
+    text: against.length ? `Today is a ${today} day, the opposite of ${against.join(" and ")}.`
+      : `Today is a ${today} day, which sits uneasily with the ${BRANCH_INFO[natal.pillars.day.branch].animal} of your birth day.`,
+  };
+}
+
+function timeReason(best: AnswerTime | null): DayAnswer["why"][number] {
+  if (!best) return { source: "time", mark: "no", text: "No good time is left today for this." };
+  if (best.now) return best.strength === "strong"
+    ? { source: "time", mark: "yes", text: "This is a strong time for it." }
+    : { source: "time", mark: "partly", text: "This time is usable, not strong, and nothing stronger is left today." };
+  return { source: "time", mark: "partly", text: `Now is not the best time. ${best.range} is ${best.strength === "strong" ? "strong" : "usable, though not strong"}.` };
+}
+
+/** The hour Advisor's answer is about, and the journal state for it, so what is saved matches what was shown. */
+export function answeredHour(m: TodayModel, intent: Intent, fixedIndex: number | null): { index: number; state: BannerState } {
+  const index = fixedIndex ?? m.best?.index ?? m.currentIndex;
+  const { state } = resolveBanner({
+    tongShu: m.signals.tongShu, bazi: m.signals.bazi, qimen: m.hours[index]!.qimen.signal, intent, officer: m.almanac.officer, isFixedDeadline: fixedIndex !== null,
+  });
+  return { index, state };
+}

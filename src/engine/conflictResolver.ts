@@ -40,14 +40,10 @@ export interface ResolveInput {
   intent: Intent;
   officer: Officer;
   isFixedDeadline: boolean;
-  /** Later Shi Chen today with their Qimen signals, in time order (for `await_window`). */
-  laterQimen?: readonly { branch: Branch; signal: Signal }[];
 }
 
 export interface Resolution {
   state: BannerState;
-  /** For `await_window`: first later Shi Chen with a green Qimen signal, or null. */
-  nextGreenShiChen: Branch | null;
 }
 
 const MATRIX: Record<`${Signal}-${Signal}-${Signal}`, BannerState> = {
@@ -64,11 +60,10 @@ const MATRIX: Record<`${Signal}-${Signal}-${Signal}`, BannerState> = {
 /** Priority Personal BaZi > Tong Shu > Qimen is encoded in the matrix copy; the release override comes first. */
 export function resolveBanner(input: ResolveInput): Resolution {
   if (INTENT_INFO[input.intent].releaseClass && (input.officer === "chu" || input.officer === "po")) {
-    return { state: "constructive_release", nextGreenShiChen: null };
+    return { state: "constructive_release" };
   }
   let state = MATRIX[`${input.tongShu}-${input.bazi}-${input.qimen}`];
   if (input.isFixedDeadline && state === "personal_veto") state = "personal_veto_fixed";
   if (input.isFixedDeadline && state === "hard_stop") state = "hard_stop_fixed";
-  const nextGreenShiChen = state === "await_window" ? input.laterQimen?.find((h) => h.signal === "green")?.branch ?? null : null;
-  return { state, nextGreenShiChen };
+  return { state };
 }
