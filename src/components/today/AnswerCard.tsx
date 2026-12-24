@@ -7,13 +7,13 @@ import type { DayAnswer, ReasonMark, TimeStrength } from "@/lib/dayAnswer";
 import { DIRECTION_NAME } from "@/lib/format";
 import { inputClass } from "../ui/form";
 
-const MARK: Record<ReasonMark, { glyph: string; label: string; tone: string }> = {
+export const MARK: Record<ReasonMark, { glyph: string; label: string; tone: string }> = {
   yes: { glyph: "✓", label: "In favour: ", tone: "text-[var(--ok-fg)]" },
   partly: { glyph: "~", label: "Partly: ", tone: "text-[var(--warn-fg)]" },
   no: { glyph: "✕", label: "Against: ", tone: "text-[var(--bad-fg)]" },
 };
 const SOURCE = { almanac: "The day", chart: "You", time: "The time" } as const;
-const EDGE = { green: "border-l-[var(--ok-fg)]", amber: "border-l-[var(--warn-fg)]", red: "border-l-[var(--bad-fg)]" } as const;
+export const EDGE = { green: "border-l-[var(--ok-fg)]", amber: "border-l-[var(--warn-fg)]", red: "border-l-[var(--bad-fg)]" } as const;
 
 const STRENGTH: Record<TimeStrength, { label: string; tone: string }> = {
   strong: { label: "Strong", tone: "st-green" }, usable: { label: "Usable, not strong", tone: "st-amber" },

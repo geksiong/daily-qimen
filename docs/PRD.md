@@ -23,7 +23,7 @@ A privacy-first, 100% static browser application (`output: 'export'`) that unifi
    - **Conflict Resolution (the app's reading):** Synthesizes disagreements across Tong Shu, personal BaZi transits, and Qimen Dunjia into 8 deterministic alert states (one per signal combination) + a Constructive Release intent override + a fixed time (Advisor only). See `DOMAIN_ENGINE_SPEC.md` §5.
 3. **Interactive BaZi Explorer:**
    - 4-Pillar display (Year, Month, Day, Hour) + 10-Year Luck Pillars (*Da Yun*) and Annual Flow (*Liu Nian*).
-   - Annual forecast (`/bazi/forecast/`): year picker, outlook with reasons, year at a glance, areas of life, luck pillar context, Tai Sui, annual stars, sectors to leave undisturbed, personal stars, the year against each natal pillar, interactions and twelve solar months.
+   - Annual forecast (`/bazi/forecast/`): year picker, then a layout per mode. **Advisor:** one answer for the year, areas of life, twelve months in plain words, what else is worth knowing, and the full basis on request. **Practitioner:** pillars beside an evidence table for the year or any month, the months compared, the app's reading, and a saved reading of their own.
    - Zodiac (`/bazi/zodiac/`): the year's Tai Sui relations and stars for all twelve animals, without needing a profile.
    - Interactive element/pillar tapping that draws SVG relationship lines (Clashes, Combinations, Harms, Punishments) with plain-English tooltips.
 4. **Intent-Driven Qimen Dunjia Caster:**

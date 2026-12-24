@@ -52,7 +52,7 @@ CREATE TABLE daily_flags (                             -- no longer read or writ
 );
 
 CREATE TABLE settings (
-  key                   TEXT PRIMARY KEY,              -- 'current_location' | 'scrubber_day_start' | 'chinese_labels' | 'default_school_config'
+  key                   TEXT PRIMARY KEY,              -- 'current_location' | 'scrubber_day_start' | 'chinese_labels' | 'default_school_config' | 'year_reading:<profile_id>:<year>' (own forecast reading; deleted with the profile)
   value_json            TEXT NOT NULL
 );
 

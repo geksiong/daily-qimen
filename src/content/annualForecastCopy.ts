@@ -161,3 +161,17 @@ export const PERSONAL_STAR_COPY: Record<PersonalStar, { hanzi: string; english: 
   tao_hua: { hanzi: "桃花", english: "Peach Blossom", tone: "mixed", meaning: "Charm, attention and attraction.", suggestion: "Good for meeting people; keep boundaries clear." },
   kong_wang: { hanzi: "空亡", english: "Void", tone: "mixed", meaning: "Traditionally an empty place, where both helpful and difficult influences carry less weight.", suggestion: "Confirm promises in writing, and use the time to plan, rest or clear up." },
 };
+
+/** A month in one plain word for Advisor's timeline, by outlook or lean. */
+export const MONTH_PLAIN: Record<Outlook | "leaning_supportive" | "leaning_challenging", { label: string; tone: string }> = {
+  supportive: { label: "Easier", tone: "st-green" },
+  leaning_supportive: { label: "Leans easier", tone: "st-amber" },
+  mixed: { label: "Even", tone: "st-amber" },
+  leaning_challenging: { label: "Leans slower", tone: "st-amber" },
+  challenging: { label: "Slower", tone: "st-red" },
+};
+
+/** Personal stars by what they mean, for readers who do not know their names. */
+export const PERSONAL_STAR_PLAIN: Record<PersonalStar, string> = {
+  gui_ren: "Helpful people", yi_ma: "Movement", tao_hua: "Charm and attention", kong_wang: "Influences carry less weight",
+};

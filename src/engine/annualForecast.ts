@@ -352,15 +352,20 @@ export interface YearSummary {
   careful: { months: number[]; leaning: boolean };
 }
 
+/** The leading Ten God of a year or month: the stem's, or the branch's when the stem has little effect. */
+export function leadingTheme(r: TransitReading): YearSummary["theme"] {
+  const stem = r.reasons.find((x) => x.rule === "stem")!, branch = r.reasons.find((x) => x.rule === "branch")!;
+  return stem.limit ? { god: r.hidden[0]!.tenGod, favourable: branch.favourable } : { god: r.stemTenGod, favourable: stem.favourable };
+}
+
 export function yearSummary(f: AnnualForecast): YearSummary {
   const pick = (outlook: "supportive" | "challenging") => {
     const where = (test: (m: TransitReading) => boolean) => f.months.flatMap((m, i) => (test(m) ? [i] : []));
     const full = where((m) => m.outlook === outlook);
     return full.length ? { months: full, leaning: false } : { months: where((m) => m.lean === outlook), leaning: true };
   };
-  const stem = f.reasons.find((r) => r.rule === "stem")!, branch = f.reasons.find((r) => r.rule === "branch")!;
   return {
-    theme: stem.limit ? { god: f.hidden[0]!.tenGod, favourable: branch.favourable } : { god: f.stemTenGod, favourable: stem.favourable },
+    theme: leadingTheme(f),
     strong: pick("supportive"),
     careful: pick("challenging"),
   };

@@ -1,38 +1,28 @@
 import { SLOT_LABEL } from "@/content/interactionCopy";
 import { tenGodOf, type Slot } from "@/engine/baziEngine";
 import { BRANCH_INFO, STEM_INFO, TEN_GOD_INFO } from "@/engine/glossary";
-import { luckIndexAt } from "@/engine/annualForecast";
 import type { Natal } from "@/engine/natal";
-import type { TodayModel } from "@/engine/today";
 import { hiddenStemsOf, type Pillar } from "@/engine/tymeAdapter";
 import { Zh } from "../ui/Zh";
 
 const NATAL: Slot[] = ["hour", "day", "month", "year"];
-interface Column { key: string; hanzi: string; english: string; pillar: Pillar | null }
+export interface PillarColumn { key: string; hanzi: string; english: string; pillar: Pillar | null }
 
-/** Natal pillars beside the luck, year, month, day and hour in effect, aligned so stems and branches read across. */
-export function PillarMatrix({ model: m, natal, epochMs, highlighted, picked, onPick }: {
-  model: TodayModel; natal: Natal; epochMs: number; highlighted: ReadonlySet<string>; picked: string | null; onPick(key: string): void;
+/** Natal pillars beside those in effect (luck, year and shorter), aligned so stems and branches read across. */
+export function PillarMatrix({ natal, inEffect, highlighted, picked, onPick }: {
+  natal: Natal; inEffect: readonly PillarColumn[]; highlighted: ReadonlySet<string>; picked: string | null; onPick(key: string): void;
 }) {
-  const luck = luckIndexAt(natal.luck, epochMs);
-  const p = m.chart.pillars;
-  const groups: { title: string; hanzi: string; columns: Column[] }[] = [
+  const groups: { title: string; hanzi: string; columns: readonly PillarColumn[] }[] = [
     { title: "Natal", hanzi: "命局", columns: NATAL.map((s) => ({ key: `natal.${s}`, hanzi: SLOT_LABEL[s][0].slice(0, 1), english: SLOT_LABEL[s][1], pillar: natal.pillars[s] })) },
-    { title: "In effect", hanzi: "岁运", columns: [
-      { key: "transit.luck", hanzi: "大运", english: "Luck", pillar: luck >= 0 ? natal.luck.pillars[luck]!.pillar : null },
-      { key: "transit.year", hanzi: "流年", english: "Year", pillar: p.year },
-      { key: "transit.month", hanzi: "流月", english: "Month", pillar: p.month },
-      { key: "transit.day", hanzi: "流日", english: "Day", pillar: m.almanac.dayPillar },
-      { key: "transit.hour", hanzi: "流时", english: "Hour", pillar: p.hour },
-    ] },
+    { title: "In effect", hanzi: "岁运", columns: inEffect },
   ];
   const dm = natal.pillars.day.stem;
   return (
-    <div className="grid gap-4 md:grid-cols-[4fr_5fr]">
+    <div className={`grid gap-4 ${inEffect.length === 5 ? "md:grid-cols-[4fr_5fr]" : "sm:grid-cols-[4fr_3fr]"}`}>
       {groups.map((g) => (
         <div key={g.title} role="group" aria-label={`${g.title} pillars`}>
           <p className="mb-1.5 text-xs text-ink-soft"><Zh className="text-ink">{g.hanzi}</Zh> {g.title}</p>
-          <div className={`grid gap-1 sm:gap-1.5 ${g.columns.length === 5 ? "grid-cols-5" : "grid-cols-4"}`}>
+          <div className={`grid gap-1 sm:gap-1.5 ${{ 5: "grid-cols-5", 4: "grid-cols-4" }[g.columns.length] ?? "grid-cols-3"}`}>
             {g.columns.map((c) => c.pillar ? (
               <button key={c.key} type="button" onClick={() => onPick(c.key)} aria-pressed={picked === c.key}
                 aria-label={`${g.title} ${c.english.toLowerCase()} pillar ${c.pillar.hanzi}: ${STEM_INFO[c.pillar.stem].english}, ${BRANCH_INFO[c.pillar.branch].animal}. Show its evidence`}

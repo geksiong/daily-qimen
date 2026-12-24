@@ -33,7 +33,7 @@ function ReasonText({ r }: { r: AreaReason }) {
   }
 }
 
-/** The year by area of life: a word, what to do, and every reason behind it. */
+/** The year by area of life (Advisor): a word, what to do, and the reasons on request. */
 export function LifeAreas({ forecast: f }: { forecast: AnnualForecast }) {
   return (
     <>
@@ -43,12 +43,14 @@ export function LifeAreas({ forecast: f }: { forecast: AnnualForecast }) {
           return (
             <li key={area} className="space-y-3 rounded-[var(--radius-card)] border border-hairline bg-paper-raised p-5 text-sm">
               <div className="flex flex-wrap items-baseline justify-between gap-2">
-                <h3 className="text-base"><Bilingual serif hanzi={AREA_INFO[area].hanzi} english={AREA_INFO[area].english} /></h3>
+                <h3 className="text-base font-medium">{AREA_INFO[area].english}</h3>
                 <span className={`rounded-full px-2 py-0.5 text-xs ${s.tone}`}>{s.label}</span>
               </div>
               <p>{AREA_ADVICE[area][status]}</p>
               {reasons.length > 0 && (
-                <ul className="space-y-1.5 border-t border-hairline pt-3">
+                <details className="border-t border-hairline pt-3">
+                <summary className="cursor-pointer text-ink-soft hover:text-ink">Why?</summary>
+                <ul className="mt-2 space-y-1.5">
                   {reasons.map((r, i) => {
                     const e = EFFECT_MARK[r.effect];
                     return (
@@ -59,18 +61,19 @@ export function LifeAreas({ forecast: f }: { forecast: AnnualForecast }) {
                     );
                   })}
                 </ul>
+                </details>
               )}
             </li>
           );
         })}
         <li className="space-y-2 rounded-[var(--radius-card)] border border-hairline bg-paper-raised p-5 text-sm md:col-span-2">
-          <h3 className="text-base"><Bilingual serif hanzi="作息" english="Rest and pace" /></h3>
+          <h3 className="text-base font-medium">Rest and pace</h3>
           <p>{PACE_ADVICE[f.outlook]}</p>
           <p className="text-xs text-ink-soft">General advice for a year like this, not a health reading.</p>
         </li>
       </ul>
       <p className="mt-3 text-xs text-ink-soft">
-        Items marked + or − already count towards the outlook above. Stars and neutral contacts only make an area active, which is neither good nor bad.
+        &ldquo;Active&rdquo; means more is happening, which is neither good nor bad.
       </p>
     </>
   );

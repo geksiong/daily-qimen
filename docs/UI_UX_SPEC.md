@@ -76,12 +76,12 @@ App setting `chinese_labels`: `with_pinyin` (default) or `hanzi_only`, which dro
 **Accessibility:** a `<Term>` gets `aria-label` in English with the pinyin, e.g. "Open Door, Kāi Mén". Seals get `role="img"` and an English `aria-label`.
 
 ### 0.7 What each mode shows
-Advisor answers "what should I do, when, and why?": one combined answer, organised by decision. Practitioner answers "what is the evidence?": every factor in the order it is weighed, with the app's verdict last. They are different layouts over the same calculations, not one page with more or less detail. Advisor can always open the basis. Today follows this fully (§3); the other screens still use `<Technical>` and move to it next, in this order: annual forecast, Qimen, BaZi chart, Date Finder.
+Advisor answers "what should I do, when, and why?": one combined answer, organised by decision. Practitioner answers "what is the evidence?": every factor in the order it is weighed, with the app's verdict last. They are different layouts over the same calculations, not one page with more or less detail. Advisor can always open the basis. Today (§3.1, §3.2) and the annual forecast (§3.3, §3.4) follow this fully; the other screens still use `<Technical>` and move to it next, in this order: Qimen, BaZi chart, Date Finder.
 
 | Screen | Advisor | Practitioner |
 |---|---|---|
 | BaZi chart | Pillars, Day Master, helpful elements and the current decade in plain English. One toggle opens the technical detail. | Ten Gods, hidden stems, support ratio, element weights, method, transformations (合化) and Nobleman (贵人) always shown. |
-| Annual forecast | Outlook with a plain-language summary of the whole year (`yearInWords`: no Chinese or technical terms, in both modes), year at a glance, areas of life, decade, Tai Sui, animal stars, sectors to leave undisturbed, personal stars and the year against each pillar. The reasoning and the full contact list are collapsed. | Everything open, plus the placement rule (起例) of each year star and personal star. |
+| Annual forecast | One answer for the year, areas of life, months, what else is worth knowing, then the basis on request (§3.3). | Pillars beside an evidence table, the months compared, then the app's reading and the practitioner's own (§3.4). |
 | Zodiac | Stars with meaning and suggestion. | Adds the placement rule of each star. |
 | Qimen (moment chart) | Verdict, host/guest and direction first, then the plate. Pillars, Ju, lead and formations are collapsed. | Full plate first, then the verdict and all casting detail. |
 | Today | One answer card, the hours, then the basis on request (§3.1). | Charts beside an evidence table, then the app's reading and the practitioner's own (§3.2). |
@@ -154,6 +154,21 @@ Two columns from 1280px, one below that.
    - Selecting a row outlines its pillars and palaces. Selecting a pillar or palace filters the rows.
 5. **The app's reading** (`TodayBanner.tsx`, §2), after the evidence so that it does not anchor the reader.
 6. **Own reading** 自断: a text field saved as the journal entry's notes.
+
+### 3.3 Annual forecast, Advisor
+`AdvisorForecast.tsx`, text from `yearAnswer.ts`. No Chinese or technical terms until the basis or a "Why?" is opened.
+1. **Answer card:** headline; calendar months for bigger steps and for pacing (only those not over); **What the charts say** (the year, you, the decade); **Practical suggestions**, labelled as the app's own words.
+2. **Areas of life:** status and advice, with the reasons under "Why?".
+3. **Month by month:** easier, even or slower. Choosing a month describes it.
+4. **Worth knowing:** new decade, birth animal, personal stars on the year, parts of the home not to dig up. None changes the answer.
+5. **See the full basis** (`ForecastBasis.tsx`): outlook reasons, decade, Tai Sui and stars, sectors, personal stars, the year against each pillar.
+
+### 3.4 Annual forecast, Practitioner
+`PractitionerForecast.tsx`, rows from `forecastEvidence.ts`.
+1. **Pillars** beside 大运 流年 (and 流月 when a month is chosen), with favourable and unfavourable elements.
+2. **Evidence:** what decides the outlook, other contacts, stars with their placement rule. The **Counted** rows are exactly the outlook's own reasons (tested). It filters by pillar, or by area of life for the year.
+3. **Months compared:** one row per month by factor. Choosing one switches the pillars and evidence to it.
+4. **The app's reading,** then **own reading** 自断, saved per profile and year.
 
 ## 3a. Navigation, Onboarding & Empty States
 - **Mobile-first.** Below 1024px: bottom tab bar with four primary destinations (`今日 Today · 八字 BaZi · 奇门 Qimen · 择日 Dates`) and `更多 More`. More opens a menu for Journal, Bone Weight, Learn, Settings and future secondary destinations. At 1024px and above: left sidebar. Profile switcher and mode toggle sit in the top bar.
