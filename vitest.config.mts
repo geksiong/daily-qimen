@@ -6,6 +6,8 @@ export default defineConfig({
     alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) },
   },
   test: {
+    // Some tests sweep weeks of charts, which takes over 5 seconds on CI machines.
+    testTimeout: 30_000,
     include: ["src/**/*.test.ts"],
     environment: "node",
   },
