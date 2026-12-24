@@ -169,7 +169,7 @@ export function TodayView() {
             si_jue: model.almanac.siJue, si_li: model.almanac.siLi, sui_po: model.almanac.suiPo,
             excluded_palaces: model.almanac.excludedPalaces, signals: model.signals, banner_state: model.resolution.state,
             transit: model.transit,
-            best_window: model.best && { strength: model.best.strength, start_utc: new Date(model.hours[model.best.index]!.window.startEpochMs).toISOString(), end_utc: new Date(model.hours[model.best.index]!.window.endEpochMs).toISOString() },
+            best_window: model.best && { strength: model.best.strength, outside_daytime: model.best.outside, start_utc: new Date(model.hours[model.best.index]!.window.startEpochMs).toISOString(), end_utc: new Date(model.hours[model.best.index]!.window.endEpochMs).toISOString() },
             selected_hour: { branch: model.selected.window.branch, start_utc: new Date(model.selected.window.startEpochMs).toISOString(), end_utc: new Date(model.selected.window.endEpochMs).toISOString(), huang_dao: model.selected.huangDao, qimen: model.selected.qimen, direction: model.selected.direction },
           },
           qimen: { ju: model.chart.ju, plate: model.chart.plate },

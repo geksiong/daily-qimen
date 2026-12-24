@@ -77,19 +77,27 @@ export function evaluateDay(input: DayInput, intent: Intent): Pick<TodayModel, "
   return { date, almanac, hours, currentIndex: found >= 0 ? found : 0 };
 }
 
-/** `usable`: favourable Qimen, but only one of the other two hour checks holds. */
-export interface BestWindow { index: number; strength: "strong" | "usable" }
+/**
+ * `usable`: favourable Qimen, but only one of the other two hour checks holds.
+ * `outside`: set when no good daytime window is left, so the time offered is early or late.
+ */
+export interface BestWindow { index: number; strength: "strong" | "usable"; outside: "early" | "late" | null }
 
 /**
- * The best window from now on (DOMAIN §8): the first green one, else the first amber one with favourable Qimen.
+ * The best window from now on (DOMAIN §8). Daytime first: the first green one, else the first amber one with favourable Qimen.
+ * Only when the daytime has neither, the same again among the early and late windows.
  * A red window is never offered, even with favourable Qimen, so the advice cannot contradict the timeline.
  */
-export function bestWindow(hours: readonly HourEvaluation[], currentIndex: number): BestWindow | null {
-  const first = (ok: (h: HourEvaluation) => boolean) => hours.findIndex((h, i) => i >= currentIndex && ok(h));
-  const strong = first((h) => h.colour === "green");
-  if (strong >= 0) return { index: strong, strength: "strong" };
-  const usable = first((h) => h.colour === "amber" && h.qimen.signal === "green");
-  return usable >= 0 ? { index: usable, strength: "usable" } : null;
+export function bestWindow(hours: readonly HourEvaluation[], currentIndex: number, zone: string): BestWindow | null {
+  for (const daytime of [true, false]) {
+    const first = (ok: (h: HourEvaluation) => boolean) => hours.findIndex((h, i) => i >= currentIndex && h.daytime === daytime && ok(h));
+    const strong = first((h) => h.colour === "green");
+    const index = strong >= 0 ? strong : first((h) => h.colour === "amber" && h.qimen.signal === "green");
+    if (index < 0) continue;
+    const { hour } = instantToWall(hours[index]!.window.midEpochMs, zone);
+    return { index, strength: strong >= 0 ? "strong" : "usable", outside: daytime ? null : hour >= 5 && hour < 12 ? "early" : "late" };
+  }
+  return null;
 }
 
 export function buildToday(input: TodayInput): TodayModel {
@@ -115,7 +123,7 @@ export function buildToday(input: TodayInput): TodayModel {
     date, almanac, hours, currentIndex, selectedIndex, selected, chart,
     signals: { tongShu, bazi: bz.signal, baziReasons: bz.reasons, qimen: selected.qimen.signal },
     resolution,
-    best: bestWindow(hours, currentIndex),
+    best: bestWindow(hours, currentIndex, zone),
     yearStar: annualStars(natal.pillars.year.branch, yearPillarOf(baziYearAt(epochMs)).branch).cycle,
     transit: { today: almanac.dayPillar, ...rel },
   };

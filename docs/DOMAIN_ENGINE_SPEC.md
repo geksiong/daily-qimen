@@ -398,7 +398,7 @@ For a Shi Chen + intent:
 ## 8. Scrubber Block Colour
 Per Shi Chen: `score = (hour is huang_dao) + (hour branch does not clash natal day branch) + (Qimen signal green for active intent)`. `3` → green, `2` → amber, `0–1` → red. Block edges are TST boundaries converted back to clock time (e.g. Zi `23:14–01:13`).
 
-**Best window left today** (`bestWindow`, `TodayModel.best`): from the current block on, the first green block (`strong`); else the first amber block whose Qimen signal is green (`usable`); else none. A red block is never offered. This is the only best-time rule on Today.
+**Best window left today** (`bestWindow`, `TodayModel.best`): from the current block on, among daytime blocks (middle from 07:00 to 21:00 local time, as in §9), the first green block (`strong`); else the first amber block whose Qimen signal is green (`usable`). If the daytime has neither, the same rule runs on the early and late blocks, and the result is marked `outside: early | late` so that every screen says so. Else none. A red block is never offered. This is the only best-time rule on Today.
 
 **Day boundary (D20, app setting `scrubber_day_start`):**
 - `zi_2300` (default): 12 blocks, from Zi (starting 23:00 TST the previous evening) to Hai.

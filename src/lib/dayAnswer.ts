@@ -14,7 +14,8 @@ import { formatRange, formatTime } from "./format";
 export type ReasonMark = "yes" | "partly" | "no";
 /** Any hour can be a fixed one, so unlike the best window it may also be `mixed` (amber without favourable Qimen) or `weak`. */
 export type TimeStrength = BestWindow["strength"] | "mixed" | "weak";
-export interface AnswerTime { index: number; strength: TimeStrength; now: boolean; range: string }
+/** `outside`: the best time left is early or late, because no good daytime window is left. Never set for a fixed time. */
+export interface AnswerTime { index: number; strength: TimeStrength; outside: BestWindow["outside"]; now: boolean; range: string }
 export interface DayAnswer {
   kind: DayKind;
   tone: "green" | "amber" | "red";
@@ -35,7 +36,7 @@ export function dayAnswer(m: TodayModel, natal: Natal, intent: Intent, zone: str
   const kind = m.resolution.state === "constructive_release" ? "release" : KIND[`${m.signals.tongShu}-${m.signals.bazi}`];
   const plan = INTENT_PLAN[intent];
   const isFixed = fixedIndex !== null;
-  const picked = isFixed ? { index: fixedIndex, strength: strengthOf(m, fixedIndex) } : m.best;
+  const picked = isFixed ? { index: fixedIndex, strength: strengthOf(m, fixedIndex), outside: null } : m.best;
   const w = picked && m.hours[picked.index]!.window;
   const start = w && formatTime(w.startEpochMs, zone), end = w && formatTime(w.endEpochMs, zone);
   const best: AnswerTime | null = picked && w ? { ...picked, now: picked.index === m.currentIndex, range: formatRange(w.startEpochMs, w.endEpochMs, zone) } : null;
@@ -46,12 +47,15 @@ export function dayAnswer(m: TodayModel, natal: Natal, intent: Intent, zone: str
 
   const headline = kind !== "good" ? DAY_KIND_COPY[kind].headline
     : !best ? "Good day, but no good time left"
+    : best.outside ? (best.now ? `Good day, but it is ${best.outside} now` : `Good day, but only ${best.outside === "early" ? "an early" : "a late"} time is left`)
     : best.now ? (strong ? "Good time to act now" : "Good day, and a fair time now")
     : `Good day, ${strong ? "best" : "with a fair time"} from ${start}`;
 
   let todo: string;
   if (open) {
-    todo = !best ? `${cap(plan.prepare)}, and act on another day.`
+    todo = intent === "medical" && (!best || best.outside) ? `${cap(plan.prepare)}. Keep any appointment you already have.`
+      : !best ? `${cap(plan.prepare)}, and act on another day.`
+      : best.outside ? `${cap(plan.prepare)}, and act on another day if you can. If not, ${plan.act} ${best.now ? `before ${end}` : `from ${start}`}.`
       : best.now ? `${cap(plan.act)} now, before ${end}.`
       : `First, ${plan.prepare}. Then, from ${start}, ${plan.act}.`;
   } else {
@@ -61,13 +65,14 @@ export function dayAnswer(m: TodayModel, natal: Natal, intent: Intent, zone: str
   }
   // Never suggest that medical care should wait for a time.
   const avoid = intent === "medical" ? `${cap(plan.hold)}.`
+    : open && best?.outside ? `${cap(plan.hold)} just to use this time.`
     : open && best?.now ? `Leaving it until after ${end}.`
     : open && best ? `Until ${start}, ${plan.hold}.`
     : `${cap(plan.hold)} today.`;
 
   return {
     kind, headline, do: todo, avoid, time: best, isFixed,
-    tone: kind === "rest" ? "red" : kind === "gentle" || kind === "quiet" || !strong ? "amber" : "green",
+    tone: kind === "rest" ? "red" : kind === "gentle" || kind === "quiet" || !strong || best?.outside ? "amber" : "green",
     why: [almanacReason(m, intent, kind), chartReason(m, natal), timeReason(best)],
   };
 }
@@ -131,6 +136,11 @@ function chartReason({ almanac, signals }: TodayModel, natal: Natal): DayAnswer[
 
 function timeReason(best: AnswerTime | null): DayAnswer["why"][number] {
   if (!best) return { source: "time", mark: "no", text: "No good time is left today for this." };
+  if (best.outside) return {
+    source: "time", mark: "partly",
+    text: best.now ? `This time is ${best.strength === "strong" ? "strong" : "usable"} but ${best.outside}, and no good daytime is left today.`
+      : `Only ${best.outside === "early" ? "an early" : "a late"} time is left today: ${best.range}.${best.strength === "usable" ? " It is usable, not strong." : ""}`,
+  };
   if (best.now) return best.strength === "strong"
     ? { source: "time", mark: "yes", text: "This is a strong time for it." }
     : { source: "time", mark: "partly", text: "This time is usable, not strong, and nothing stronger is left today." };

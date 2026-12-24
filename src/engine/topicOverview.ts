@@ -25,7 +25,7 @@ export interface TopicOverviewModel {
   currentIndex: number;
   /** In INTENTS order of each group's first topic; never sorted by result, so rows stay put from day to day. */
   groups: TopicGroup[];
-  /** Earliest strong window across the groups. */
+  /** Earliest strong daytime window across the groups. */
   earliestIndex: number | null;
 }
 
@@ -55,8 +55,8 @@ export function buildTopicOverview(input: DayInput): TopicOverviewModel {
     const hours = intents.includes("general")
       ? generalHours
       : evaluateHours(date, intents[0]!, { dayBranch: natal.pillars.day.branch }, { zone, longitude, config, dayStart }, almanac);
-    return { topics: intents.map((intent) => ({ intent, note: noteFor(intent) })), hours, best: bestWindow(hours, currentIndex) };
+    return { topics: intents.map((intent) => ({ intent, note: noteFor(intent) })), hours, best: bestWindow(hours, currentIndex, zone) };
   });
-  const strong = groups.flatMap((g) => (g.best?.strength === "strong" ? [g.best.index] : []));
+  const strong = groups.flatMap((g) => (g.best?.strength === "strong" && !g.best.outside ? [g.best.index] : []));
   return { almanac, daySignal, currentIndex, groups, earliestIndex: strong.length ? Math.min(...strong) : null };
 }

@@ -52,6 +52,8 @@ export interface HourEvaluation {
   direction: DirectionAdvice | null;
   /** Scrubber colour: count of (huang dao, no clash, Qimen green). */
   colour: "green" | "amber" | "red";
+  /** The middle of the window falls from 07:00 to 21:00 local time. Not a judgement: it only decides which times are practical to offer. */
+  daytime: boolean;
 }
 
 export function evaluateHours(date: CivilDate, intent: Intent, natal: Pick<NatalFacts, "dayBranch">, place: PlaceOptions, almanac?: DayAlmanac): HourEvaluation[] {
@@ -68,7 +70,7 @@ export function evaluateHours(date: CivilDate, intent: Intent, natal: Pick<Natal
     const clashesNatalDay = clashes(hourPillar.branch, natal.dayBranch);
     const score = Number(huangDao) + Number(!clashesNatalDay) + Number(qimen.signal === "green");
     return {
-      window, hourPillar, dayPillar, huangDao, clashesNatalDay, qimen, matterDoor: chart.plate.palaces[qimen.matterPalace].door,
+      window, hourPillar, dayPillar, daytime: isDaytime(window, place.zone), huangDao, clashesNatalDay, qimen, matterDoor: chart.plate.palaces[qimen.matterPalace].door,
       direction: optimalDirection(chart.plate, qimen, a.excludedPalaces),
       colour: score === 3 ? "green" : score === 2 ? "amber" : "red",
     };
@@ -194,7 +196,7 @@ export function findDates(input: FindDatesInput): FindDatesResult {
     } else {
       const ds = dayScore(a, intent, natal);
       const windows: ScoredWindow[] = evaluateHours(date, intent, natal, place, a)
-        .filter((h) => !h.clashesNatalDay && (!input.daytimeOnly || isDaytime(h.window, place.zone)) && (input.notBeforeEpochMs === undefined || h.window.endEpochMs > input.notBeforeEpochMs))
+        .filter((h) => !h.clashesNatalDay && (!input.daytimeOnly || h.daytime) && (input.notBeforeEpochMs === undefined || h.window.endEpochMs > input.notBeforeEpochMs))
         .map((h) => ({
           branch: h.window.branch,
           ...(h.window.part ? { part: h.window.part } : {}),
