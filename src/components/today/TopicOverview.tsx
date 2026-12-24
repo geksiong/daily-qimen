@@ -10,7 +10,7 @@ import { Term } from "../ui/Term";
 import { Zh } from "../ui/Zh";
 import { GLYPH } from "./Scrubber";
 
-const NOTE: Record<TopicNote, string> = { constructive_release: "Constructive release", almanac_suits: "Almanac suits this" };
+const NOTE: Record<TopicNote, string> = { constructive_release: "Good for clearing out", almanac_suits: "Almanac suits this" };
 
 /** All focus topics at a glance (UI_UX §3). Choosing one sets the focus for the rest of the page. */
 export function TopicOverview({ overview, bazi, intent, onSelect, profileName, zone }: {
@@ -49,7 +49,7 @@ export function TopicOverview({ overview, bazi, intent, onSelect, profileName, z
 
       <p className="mt-3 text-xs text-ink-soft">✓ strong · ~ mixed · ✕ weak · faded hours have passed. Topics on one row share the same hours.</p>
       <p className="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-sm">
-        <a href="#guidance" className="underline underline-offset-2">See guidance for {INTENT_INFO[intent].label}</a>
+        <a href="#answer" className="underline underline-offset-2">Back to the reading for {INTENT_INFO[intent].label}</a>
         <Link href="/learn/daily-guide/#overview" className="underline underline-offset-2">How does this work?</Link>
       </p>
     </section>
@@ -59,7 +59,8 @@ export function TopicOverview({ overview, bazi, intent, onSelect, profileName, z
 function TopicRow({ group, overview, intent, onSelect, zone }: {
   group: TopicGroup; overview: TopicOverviewModel; intent: Intent; onSelect(i: Intent): void; zone: string;
 }) {
-  const { hours, topics, bestIndex } = group;
+  const { hours, topics } = group;
+  const bestIndex = group.best?.index ?? null;
   const active = topics.some((t) => t.intent === intent);
   const best = bestIndex === null ? null : hours[bestIndex]!;
   const range = (i: number) => formatRange(hours[i]!.window.startEpochMs, hours[i]!.window.endEpochMs, zone);
@@ -87,13 +88,13 @@ function TopicRow({ group, overview, intent, onSelect, zone }: {
               <span className="font-medium tabular-nums">{range(bestIndex)}</span>
               {bestIndex === overview.currentIndex
                 ? <span className="text-xs text-cinnabar">now</span>
-                : bestIndex === overview.earliestIndex && <span className="st-green rounded-full px-2 text-xs">soonest</span>}
+                : group.best?.strength === "strong" && bestIndex === overview.earliestIndex && <span className="st-green rounded-full px-2 text-xs">soonest</span>}
             </p>
             <p className="text-xs text-ink-soft">
-              {best.direction ? `Face ${DIRECTION_NAME[PALACE_INFO[best.direction.facing].direction]!.toLowerCase()}` : "No favourable direction"}
+              {best.direction ? `Face ${DIRECTION_NAME[PALACE_INFO[best.direction.facing].direction]!.toLowerCase()}` : "No favourable direction"}{group.best?.strength === "usable" && " · usable, not strong"}
             </p>
           </>
-        ) : <p className="text-ink-soft">No strong window left</p>}
+        ) : <p className="text-ink-soft">No good time left</p>}
       </div>
 
       <div role="img" aria-label={strong.length ? `Strong windows left: ${strong.join(", ")}` : "No strong windows left"} className="flex gap-0.5">

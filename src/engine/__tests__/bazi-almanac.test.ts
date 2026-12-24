@@ -171,13 +171,6 @@ describe("conflict resolver", () => {
     expect(r({ intent: "release", officer: "po" })).toBe("constructive_release");
     expect(r({ intent: "career", officer: "po" })).toBe("hard_stop");
   });
-  it("await_window reports the next green Shi Chen", () => {
-    const res = resolveBanner({
-      tongShu: "green", bazi: "green", qimen: "red", intent: "general", officer: "cheng", isFixedDeadline: false,
-      laterQimen: [{ branch: "shen", signal: "red" }, { branch: "you", signal: "green" }],
-    });
-    expect(res).toEqual({ state: "await_window", nextGreenShiChen: "you" });
-  });
   it("BaZi signal: clash with natal day branch is red; favourable stem softens punishment/harm", () => {
     expect(baziSignal({ dayBranch: "wu_branch", yearBranch: "mao" }, P("甲子"), []).reasons).toEqual(["clash_day_branch"]);
     expect(baziSignal({ dayBranch: "wu_branch", yearBranch: "mao" }, P("丙午"), []).reasons).toEqual(["punish_or_harm_with_unfavourable_stem"]);

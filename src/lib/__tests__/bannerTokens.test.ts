@@ -29,7 +29,7 @@ describe("bannerTokens", () => {
       expect(t.natal!.includes("your year branch")).toBe(r.includes("clash_year_branch"));
       expect(/刑|害/.test(t.natal!)).toBe(r.includes("punish_or_harm_with_unfavourable_stem"));
       expect(t.hour!.includes("one of the 三吉门, in")).toBe(m.signals.qimen === "green");
-      for (const mode of ["advisor", "practitioner"] as const) expect(fillTokens(bannerCopy(m.resolution.state)[mode].body, t)).not.toMatch(/[{}]/);
+      expect(fillTokens(bannerCopy(m.resolution.state).practitioner.body, t)).not.toMatch(/[{}]/);
     }
     expect(seen.size).toBe(3);
   });

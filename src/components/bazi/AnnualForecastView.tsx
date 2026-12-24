@@ -7,6 +7,7 @@ import { useEffect, useMemo, useState, type ReactNode } from "react";
 import {
   easeNote, EFFECT_MARK, OUTLOOK_COPY, PERSONAL_STAR_COPY, SLOT_AREA, SPECIAL_COPY, TEN_GOD_THEME,
 } from "@/content/annualForecastCopy";
+import { INTERACTION_TEXT, POSITIVE_INTERACTIONS, SLOT_LABEL } from "@/content/interactionCopy";
 import { annualForecast, baziYearAt, forecastExport, pillarEnglish, yearSummary, type Outlook, type OutlookReason, type TransitReading } from "@/engine/annualForecast";
 import { SLOTS, type Interaction, type Slot } from "@/engine/baziEngine";
 import { BRANCH_INFO, ELEMENT_INFO, STEM_INFO, TEN_GOD_INFO } from "@/engine/glossary";
@@ -26,7 +27,6 @@ import { YearPillars } from "./YearPillars";
 import { TaiSuiList, YearStars } from "./YearStars";
 import { YearSectors } from "./YearSectors";
 import { YearSummary } from "./YearSummary";
-import { INTERACTION_TEXT, POSITIVE_INTERACTIONS, SLOT_LABEL } from "./BaziView";
 
 const CARD = "rounded-[var(--radius-card)] border border-hairline bg-paper-raised";
 const REF_NAME: Record<string, string> = { "transit.luck": "the luck pillar", "transit.year": "the year", "transit.month": "this month" };

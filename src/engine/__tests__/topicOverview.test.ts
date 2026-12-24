@@ -13,7 +13,7 @@ const base = { natal, config: DEFAULT_SCHOOL_CONFIG, zone: "Asia/Singapore", lon
 describe("buildTopicOverview", () => {
   it("lists every topic once and groups those that share a primary symbol", () => {
     expect(TOPIC_GROUPS.flat().sort()).toEqual([...INTENTS].sort());
-    expect(TOPIC_GROUPS).toEqual([["career", "travel"], ["launch"], ["contract", "negotiation", "relationship"], ["medical"], ["release"], ["general"]]);
+    expect(TOPIC_GROUPS).toEqual([["general"], ["career", "travel"], ["launch"], ["contract", "negotiation", "relationship"], ["medical"], ["release"]]);
   });
   it("agrees with the Today model for every topic, including after the late-evening rollover", () => {
     for (const epochMs of [at(29, 9), at(29, 15), at(29, 23, 59)]) {
@@ -21,7 +21,7 @@ describe("buildTopicOverview", () => {
       for (const g of o.groups) for (const { intent, note } of g.topics) {
         const m = buildToday({ ...base, epochMs, intent, isFixedDeadline: false });
         expect(o.currentIndex).toBe(m.currentIndex);
-        expect(g.bestIndex).toBe(m.bestIndex);
+        expect(g.best).toEqual(m.best);
         expect(g.hours.map((h) => [h.window.startEpochMs, h.colour, h.direction])).toEqual(m.hours.map((h) => [h.window.startEpochMs, h.colour, h.direction]));
         expect(note === "constructive_release").toBe(m.resolution.state === "constructive_release");
       }
@@ -43,7 +43,7 @@ describe("buildTopicOverview", () => {
   it("reports the earliest strong window, or null when no topic has one", () => {
     for (const h of [1, 9, 15, 22]) {
       const o = buildTopicOverview({ ...base, epochMs: at(29, h) });
-      const best = o.groups.map((g) => g.bestIndex).filter((i) => i !== null);
+      const best = o.groups.flatMap((g) => (g.best?.strength === "strong" ? [g.best.index] : []));
       expect(o.earliestIndex).toBe(best.length ? Math.min(...best) : null);
     }
   });

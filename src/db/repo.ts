@@ -290,19 +290,7 @@ export function accuracyStats(db: Database, profileId: string): AccuracyStats {
   return { overall: group("overall", rows), byIntent: by("intent"), byBannerState: by("banner_state"), byKind: by("kind") };
 }
 
-// ── Daily flags & settings ──────────────────────────────────────────────────
-
-export function getFixedDeadline(db: Database, profileId: string, localDate: string): boolean {
-  return Number(one(db, "SELECT is_fixed_deadline FROM daily_flags WHERE profile_id = ? AND local_date = ?", [profileId, localDate])?.is_fixed_deadline ?? 0) === 1;
-}
-
-export function setFixedDeadline(db: Database, profileId: string, localDate: string, value: boolean): void {
-  db.run(
-    `INSERT INTO daily_flags (profile_id, local_date, is_fixed_deadline) VALUES (?,?,?)
-     ON CONFLICT(profile_id, local_date) DO UPDATE SET is_fixed_deadline = excluded.is_fixed_deadline`,
-    [profileId, localDate, value ? 1 : 0],
-  );
-}
+// ── Settings ──────────────────────────────────────────────────
 
 export function getSetting<T>(db: Database, key: string): T | null {
   const r = one(db, "SELECT value_json FROM settings WHERE key = ?", [key]);

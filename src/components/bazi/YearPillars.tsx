@@ -1,9 +1,9 @@
 import { DEBATED_COPY, easeNote, EFFECT_MARK, PILLAR_AREA, TEN_GOD_THEME } from "@/content/annualForecastCopy";
+import { SLOT_LABEL } from "@/content/interactionCopy";
 import { BRANCH_INFO, ELEMENT_INFO, TEN_GOD_INFO } from "@/engine/glossary";
 import type { PillarContact, PillarReading } from "@/engine/yearPillars";
 import { Bilingual } from "../ui/Bilingual";
 import { Zh } from "../ui/Zh";
-import { SLOT_LABEL } from "./BaziView";
 
 /** The relationship's Chinese name, then what it means for this pillar's area. */
 export function contactText(c: PillarContact): [string, string] {

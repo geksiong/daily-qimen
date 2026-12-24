@@ -12,16 +12,29 @@ export function DailyGuide() {
   const rows = SIGNALS.flatMap((t) => SIGNALS.flatMap((b) => SIGNALS.map((q) => ({ t, b, q }))));
   return (
     <>
+      <LearnSection id="answer" title="How today is read" hanzi="今日" pinyin="Jīnrì">
+        <p>
+          Both modes use the same calculations. <strong>Advisor</strong> combines them into one answer: what to do, what to avoid, and the best
+          time left. The almanac and your chart decide the kind of day, so the advice does not change with every hour.
+          <strong> Practitioner</strong> lays out each factor beside your chart and the hour&rsquo;s plate, and says whether the app counted it.
+          The app&rsquo;s own reading for the chosen hour comes last, as a second opinion, with space for yours.
+        </p>
+        <p>
+          The <strong>best time left</strong> is the first strong (✓) window. If none is left, it is the first mixed (~) window with a
+          favourable Qimen signal, shown as <em>usable, not strong</em>. A weak (✕) window is never offered.
+        </p>
+      </LearnSection>
+
       <LearnSection id="overview" title="Today by topic" hanzi="诸事" pinyin="Zhū shì">
         <p>
-          The list at the top of the Today page compares every topic at once. Each row shows the first strong window left today, the
-          direction to face in it, and how all the day&rsquo;s hours score. Choose a topic to make it the focus of the rest of the page.
+          <strong>Compare all topics today</strong> lists every topic at once. Each row shows the best time left today, the
+          direction to face in it, and how all the day&rsquo;s hours score. Choose a topic to make it the focus of the page.
         </p>
         <ul className="ml-5 list-disc space-y-1 max-w-prose">
           <li>The almanac and any personal clash apply to the whole day, so they appear once above the rows.</li>
           <li>Topics share a row when they look for the same Qimen symbol, because their hours are then always the same.</li>
           <li><strong>Almanac suits this</strong> marks a topic whose favoured Day Officer makes an otherwise unfavourable day usable.</li>
-          <li><strong>Constructive release</strong> marks medical and release topics on a Remove (除) or Destruction (破) day.</li>
+          <li><strong>Good for clearing out</strong> marks medical and release topics on a Remove (除) or Destruction (破) day.</li>
         </ul>
         <p>Rows keep the same order every day. They are not ranked.</p>
       </LearnSection>
@@ -39,26 +52,39 @@ export function DailyGuide() {
         </p>
       </LearnSection>
 
-      <LearnSection id="banner" title="The eight banner states" hanzi="八态" pinyin="Bā tài">
-        <p>Every combination of the three signals maps to one banner, each with its own four-character seal:</p>
-        <RefTable head={["Almanac", "Personal", "Qimen", "Banner", "Seal"]}>
+      <LearnSection id="banner" title="The eight readings" hanzi="八态" pinyin="Bā tài">
+        <p>For one hour, every combination of the three signals maps to one reading, each with its own four-character seal. Practitioner mode shows it as the app&rsquo;s reading, and the journal uses the same names:</p>
+        <RefTable head={["Almanac", "Personal", "Qimen", "Reading", "Seal"]}>
           {rows.map(({ t, b, q }) => {
             const state = resolveBanner({ tongShu: t, bazi: b, qimen: q, intent: "general", officer: "cheng", isFixedDeadline: false }).state;
             const c = bannerCopy(state);
             return (
               <tr key={`${t}${b}${q}`}>
                 <td><Dot s={t} /></td><td><Dot s={b} /></td><td><Dot s={q} /></td>
-                <td>{c.advisor.title.split(" · ")[0]}</td>
+                <td>{c.label}</td>
                 <td className="flex items-center gap-2"><Seal text={c.seal} label={c.sealGloss} size="sm" /><Zh>{c.seal}</Zh> <span className="text-xs text-ink-soft">{c.sealGloss}</span></td>
               </tr>
             );
           })}
         </RefTable>
         <p>
-          Two cases sit outside the table. If your intent is about <strong>releasing or ending</strong> something (medical, declutter, terminate)
-          and the officer is Remove (除) or Destruction (破), the banner becomes <em>Constructive Release</em> (<Zh>除旧布新</Zh>). Ticking
-          <strong> &ldquo;I have a fixed deadline today&rdquo;</strong> on a Personal Veto or Hard Stop day adds advice for meetings you cannot move.
+          One case sits outside the table. If your intent is about <strong>releasing or ending</strong> something (medical, declutter, terminate)
+          and the officer is Remove (除) or Destruction (破), the reading becomes <em>Clearing-out day</em> (<Zh>除旧布新</Zh>).
         </p>
+        <p>
+          If your time is already fixed, tell Advisor and it answers for that time instead of the best one. This never changes the kind of day.
+        </p>
+      </LearnSection>
+
+      <LearnSection id="backing" title="What backs the advice" hanzi="依据" pinyin="Yījù">
+        <p>Not every part of the answer has the same support:</p>
+        <RefTable head={["Part", "What backs it", "Status"]}>
+          <tr><td>The charts: pillars, Day Officer, clashes, Qimen plate</td><td>Traditional methods, tested against reference charts</td><td className="text-ink-soft">Strongest. Some Qimen variants are provisional</td></tr>
+          <tr><td>What counts as good or bad, and which symbol stands for each topic</td><td>Traditional ideas, chosen by this app</td><td className="text-ink-soft">Awaiting practitioner review</td></tr>
+          <tr><td>Combining day, chart and hour; strong, mixed and weak times</td><td>This app&rsquo;s own simplification</td><td className="text-ink-soft">Awaiting practitioner review</td></tr>
+          <tr><td>Moving first or responding, for a fixed time</td><td>A rule in classical Qimen texts: <Zh>甲乙丙丁戊</Zh> hours favour the guest (<Zh>客</Zh>), who moves first; <Zh>己庚辛壬癸</Zh> hours favour the host (<Zh>主</Zh>), who responds</td><td className="text-ink-soft">Sourced, but written mainly for battle. The same for everyone in that hour</td></tr>
+          <tr><td>Practical suggestions: Do and Avoid</td><td>Common-sense wording written for this app</td><td className="text-ink-soft">No traditional source</td></tr>
+        </RefTable>
       </LearnSection>
 
       <LearnSection id="timeline" title="The two-hour timeline" hanzi="十二时辰" pinyin="Shí'èr Shíchen">
@@ -99,7 +125,7 @@ export function DailyGuide() {
             defaults awaiting review by experienced practitioners. Several methods (Fei Pan, intercalation, the simplified Yong Shen methods)
             are marked provisional in Settings.
           </p>
-          <p>Use the journal to record how readings turned out. Over time it will show which banners and intents have held up for you.</p>
+          <p>Use the journal to record how readings turned out. Over time it will show which readings and intents have held up for you.</p>
         </Note>
       </LearnSection>
     </>

@@ -34,5 +34,8 @@ Config keys live in the profile's `school_config_json` (DOMAIN §2.1) unless mar
 | D23 | Bilingual display | English-first. Chinese terms always shown for core concepts; English always present | `chinese_labels`: `with_pinyin`, `hanzi_only` | *app setting* `chinese_labels` | UI §0.6 | configurable |
 | D25 | Learner reference | In-app Learn section; tables generated from engine data; pinyin always shown | Separate docs site | — | UI §3c | default |
 | D24 | Fonts | Noto Serif SC (display hanzi), Noto Sans SC (CJK body), Inter (Latin), self-hosted | — | — | UI §0.4 | default |
+| D26 | Mode objectives | Advisor gives one combined answer; Practitioner lays out evidence with the app's verdict last | — | — | UI §0.7, §3 | confirmed |
+| D27 | Best time on Today | First strong window, else the first mixed one with favourable Qimen, shown as "usable, not strong" | — | — | Engine §8 | confirmed |
+| D28 | Fixed time on Today | Advisor answers for the chosen window; the hour stem (五阳时 / 五阴时) says whether to move first or respond | Palace stems (32% opposite to the star rule) | — | Engine §4.8 | confirmed |
 
 Methods that are simplified or provisional are tracked in `VERIFICATION.md`.

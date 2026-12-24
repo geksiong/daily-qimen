@@ -4,7 +4,8 @@
  */
 import type { Officer, QimenDeity, QimenDoor, QimenStar, Stem } from "./glossary";
 
-export const INTENTS = ["career", "launch", "contract", "negotiation", "relationship", "travel", "medical", "release", "general"] as const;
+/** In display order everywhere. `general` leads because it is the default topic. */
+export const INTENTS = ["general", "career", "launch", "contract", "negotiation", "relationship", "travel", "medical", "release"] as const;
 export type Intent = (typeof INTENTS)[number];
 
 /** Where to look for an intent's Yong Shen on the Qimen plate. */
@@ -34,6 +35,7 @@ const star = (id: QimenStar): QimenSymbol => ({ kind: "star", id });
 const stem = (id: Stem): QimenSymbol => ({ kind: "heaven_stem", id });
 
 export const INTENT_INFO: Readonly<Record<Intent, IntentInfo>> = {
+  general: { id: "general", label: "General Clarity", hanzi: "综合", favouredOfficers: [], releaseClass: false, qimenPrimary: { kind: "hour_stem" }, qimenSecondary: [{ kind: "zhi_shi" }] },
   career: { id: "career", label: "Career / Offers", hanzi: "事业", favouredOfficers: ["kai_officer", "jian", "cheng"], releaseClass: false, qimenPrimary: door("kai"), qimenSecondary: [deity("zhi_fu_deity")] },
   launch: { id: "launch", label: "Launch / Opening", hanzi: "开业", favouredOfficers: ["kai_officer", "jian", "man", "cheng"], releaseClass: false, qimenPrimary: door("sheng"), qimenSecondary: [stem("wu")] },
   contract: { id: "contract", label: "Contracts / Signing", hanzi: "签约", favouredOfficers: ["cheng", "ding_officer"], releaseClass: false, qimenPrimary: deity("liu_he"), qimenSecondary: [door("jing_view")] },
@@ -42,7 +44,6 @@ export const INTENT_INFO: Readonly<Record<Intent, IntentInfo>> = {
   travel: { id: "travel", label: "Travel / Relocation", hanzi: "出行", favouredOfficers: ["kai_officer", "cheng"], releaseClass: false, qimenPrimary: door("kai"), qimenSecondary: [{ kind: "yi_ma" }] },
   medical: { id: "medical", label: "Medical", hanzi: "求医", favouredOfficers: ["chu", "po"], releaseClass: true, qimenPrimary: star("xin_star"), qimenSecondary: [star("rui")] },
   release: { id: "release", label: "Release / Declutter / Terminate", hanzi: "除旧", favouredOfficers: ["chu", "po"], releaseClass: true, qimenPrimary: { kind: "zhi_shi" }, qimenSecondary: [] },
-  general: { id: "general", label: "General Clarity", hanzi: "综合", favouredOfficers: [], releaseClass: false, qimenPrimary: { kind: "hour_stem" }, qimenSecondary: [{ kind: "zhi_shi" }] },
 };
 
 export function isIntent(v: unknown): v is Intent {

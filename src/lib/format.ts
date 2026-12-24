@@ -1,5 +1,6 @@
 /** Display formatting shared by screens. */
-import { BRANCH_INFO, PALACE_INFO, QIMEN_DOOR_INFO, OFFICER_INFO, type Branch, type PalaceNumber, type QimenDoor, type Officer } from "@/engine/glossary";
+import { BRANCH_INFO, PALACE_INFO, QIMEN_DEITY_INFO, QIMEN_DOOR_INFO, QIMEN_STAR_INFO, OFFICER_INFO, STEM_INFO, type Branch, type PalaceNumber, type QimenDoor, type Officer } from "@/engine/glossary";
+import type { QimenSymbol } from "@/engine/intents";
 import type { Formation } from "@/engine/qimenEngine";
 
 export function formatTime(epochMs: number, zone: string): string {
@@ -29,3 +30,16 @@ export const tok = {
 export const DIRECTION_NAME: Record<string, string> = {
   N: "North", NE: "North-east", E: "East", SE: "South-east", S: "South", SW: "South-west", W: "West", NW: "North-west", C: "Center",
 };
+
+/** Names an intent's Qimen symbol (用神). */
+export function symbolText(sym: QimenSymbol): string {
+  switch (sym.kind) {
+    case "door": return `${QIMEN_DOOR_INFO[sym.id].hanzi} ${QIMEN_DOOR_INFO[sym.id].english}`;
+    case "deity": return `${QIMEN_DEITY_INFO[sym.id].hanzi} ${QIMEN_DEITY_INFO[sym.id].english}`;
+    case "star": return `${QIMEN_STAR_INFO[sym.id].hanzi} ${QIMEN_STAR_INFO[sym.id].english}`;
+    case "heaven_stem": return `${STEM_INFO[sym.id].hanzi} on the heaven plate`;
+    case "yi_ma": return "马 Travelling Horse palace";
+    case "zhi_shi": return "Zhi Shi door's palace";
+    case "hour_stem": return "Hour stem's palace";
+  }
+}

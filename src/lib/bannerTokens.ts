@@ -65,13 +65,13 @@ function hourReason({ selected, chart }: TodayModel): string {
 export function bannerTokens(model: TodayModel, natal: Natal, intent: Intent, config: Pick<SchoolConfig, "tong_shu_day_signal">, zone: string): Record<string, string> {
   const range = (w: { startEpochMs: number; endEpochMs: number }) => formatRange(w.startEpochMs, w.endEpochMs, zone);
   const now = model.selected.window;
-  const next = model.nextGreenIndex === null ? null : model.hours[model.nextGreenIndex]!.window;
+  const best = model.best && model.hours[model.best.index]!.window;
   return {
     almanac: almanacReason(model, intent, config.tong_shu_day_signal),
     natal: natalReason(model, natal),
     hour: hourReason(model),
     officer: tok.officer(model.almanac.officer),
     shiChen: `${shiChenHanzi(now.branch, now.part)} ${range(now)}`,
-    nextWindow: next ? `${BRANCH_INFO[next.branch].pinyin} hour ${shiChenHanzi(next.branch, next.part)} (${range(next)})` : "tomorrow",
+    bestWindow: best ? `${shiChenHanzi(best.branch, best.part)} ${range(best)}${model.best!.strength === "usable" ? " (usable, not strong)" : ""}` : "none",
   };
 }

@@ -12,7 +12,7 @@
 - **Local Browser Persistence:**
   - `sql.js` (SQLite compiled to WebAssembly). The browser build loads `sql-wasm-browser.wasm`, copied to `/public/wasm/` by `scripts/copy-wasm.mjs` on `predev`/`prebuild` (git-ignored).
   - `idb-keyval` to persist the serialized SQLite `Uint8Array` binary into IndexedDB (`bazi_qimen_sqlite_db` key) after every write transaction.
-  - `localStorage` for lightweight UI preferences only (`ui_mode`, `active_profile_id`, theme). The Fixed Deadline flag is per profile per day in SQLite (`daily_flags`). See `DATA_MODEL.md`.
+  - `localStorage` for lightweight UI preferences only (`ui_mode`, `active_profile_id`, theme, the topic and fixed time on Today). The `daily_flags` table is no longer used; it stays so that older backups remain valid. See `DATA_MODEL.md`.
 - **Time zones:** Luxon for local wall time ⇄ UTC with historical IANA rules (D17).
 - **City lookup:** `public/data/cities.json` (34k cities, ~800 KB gzipped), built from GeoNames `cities15000` (CC BY 4.0, attribution required) by `scripts/build-cities.mjs <dumps dir>`. Lazy-loaded on location fields, searched client-side (`src/lib/cities.ts`). Manual lat/lng + zone entry is the fallback.
 - **Testing:** Vitest for `src/engine/**` (pure functions, golden vectors from `TEST_VECTORS.md`); Playwright smoke test of the static build.
@@ -75,10 +75,10 @@
   │   └── migrations.ts            # Ordered migrations (DATA_MODEL.md)
   ├── content/                     # bannerCopy.ts (UI §2 copy), schoolOptions.ts (settings labels)
   │   └── learn/                   # topics.ts, glossaryIndex.ts (+ tests)
-  ├── lib/                         # cities.ts (search), format.ts (time ranges, tokens)
+  ├── lib/                         # cities.ts (search), format.ts (time ranges, tokens), dayAnswer.ts, todayEvidence.ts
   └── components/
       ├── AppShell.tsx, DataProvider.tsx, PreferencesProvider.tsx, ServiceWorker.tsx
-      ├── TodayView.tsx + today/   # TopicOverview, TodayBanner, Scrubber
+      ├── TodayView.tsx + today/   # Advisor: AnswerCard, DayBasis. Practitioner: PractitionerToday, PillarMatrix, EvidenceTable, TodayBanner. Both: Scrubber, TopicOverview
       ├── qimen/                   # QimenView, AdvisorQimenPlate, QimenMingPan, CompassRing
       ├── bazi/BaziView.tsx        # Pillars with SVG interaction arcs, Da Yun, Liu Nian
       ├── dates/DateFinderView.tsx # Runs the worker
