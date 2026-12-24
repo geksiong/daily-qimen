@@ -39,12 +39,12 @@ export function AdvisorQimenPlate({ plate, selfPalace, matterPalace, secondaryPa
         return (
           <div key={p} role="gridcell"
             aria-label={`${info.english} palace ${p}, ${info.direction}; ${door?.english ?? "no door"}; ${deity?.english ?? "no deity"}; ${stars.map((s) => s.english).join(" and ") || "no star"}; heaven ${heaven || "none"}; earth ${earth}${cell.kongWang ? `; void from ${plate.voidBasis} pillar` : ""}${cell.yiMa ? `; Travelling Horse from ${plate.horseBasis} pillar` : ""}${isMatter ? "; matter palace" : ""}${isSecondary ? "; secondary matter palace" : ""}${isSelf ? "; your palace" : ""}`}
-            onClick={onPick && (() => onPick(p))}
+            data-palace={p} onClick={onPick && (() => onPick(p))}
             className={`${onPick ? "cursor-pointer" : ""} ${lit ? "ring-2 ring-inset ring-ink" : ""} min-h-36 min-w-0 border-hairline p-2 transition-opacity sm:min-h-40 sm:p-3 [&:nth-child(-n+6)]:border-b [&:not(:nth-child(3n))]:border-r ${isMatter ? "bg-paper" : ""} ${dim ? "opacity-60" : ""}`}>
             <div className="flex items-start justify-between gap-1 text-[.68rem] font-semibold text-ink-soft sm:text-xs">
               <span>{info.direction === "C" ? "Center" : info.direction} <Zh className="font-normal">{info.hanzi}</Zh></span>
               {onPick
-                ? <button type="button" aria-pressed={lit} aria-label={`Show evidence for palace ${p}`} onClick={(e) => { e.stopPropagation(); onPick(p); }} className="-m-1 min-w-6 p-1 underline underline-offset-2">{p}</button>
+                ? <button type="button" aria-pressed={lit} aria-label={`Select palace ${p}`} onClick={(e) => { e.stopPropagation(); onPick(p); }} className="-m-1 min-w-6 p-1 underline underline-offset-2">{p}</button>
                 : <span>{p}</span>}
             </div>
             <div className="mt-2 flex items-center justify-between gap-1 text-sm font-semibold leading-tight text-ink sm:text-base">

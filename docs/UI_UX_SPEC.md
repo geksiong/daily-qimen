@@ -87,6 +87,14 @@ Advisor answers "what should I do, when, and why?": one combined answer, organis
 | Today | One answer card, the hours, then the basis on request (§3.1). | Charts beside an evidence table, then the app's reading and the practitioner's own (§3.2). |
 | Date Finder | One best date with a time and how to use it, a few alternatives, then the rest on request (§3.9). | Every candidate compared by factor, the chosen day in full, the practitioner's own reading, and the days ruled out (§3.10). |
 
+### 0.8 Practitioner on stacked layouts
+Where a page puts its chart and evidence side by side, the two react to each other. Below that width they are stacked, and a tap could change something off screen. So when stacked, the response appears where the tap was:
+1. **Inspecting** (a palace): `BottomSheet`, at most 45% of the height and not modal, with previous, next and close. The page above stays usable, and `keepInView` scrolls just enough to keep the tapped item visible. Tapping it again or pressing Escape closes the sheet.
+2. **Checking evidence:** the row expands in place (`EvidenceTable` `renderDetail`) with a small copy of the chart that marks what it refers to. Opening an item from there does not scroll the page.
+3. **Changing what is read** (the hour): `ContextBar` stays under the header with the topic, moment and hour pillar, steps back and forward, and a link to the form. An open sheet stays open, so two moments can be compared.
+
+Tap targets in these parts are at least 44px. The bars sit on `--header-h` and `--tabbar-h`, measured in `AppShell`. **Trial on Qimen only;** the other Practitioner pages still use the plain stacked layout.
+
 ## 1. Semantic Five-Element Palette
 Apply consistently across BaZi pillars, Tong Shu badges, and Qimen palaces:
 - **Wood:** Text `#4D7C0F` / BG `#ECFCCB` (Dark: `#A3E635` / `#1A2E05`)
@@ -183,7 +191,7 @@ Two columns from 1280px, one below that.
 2. **Palace panel** (`PalacePanel.tsx`, `palaceDetail.ts`): selecting a palace shows its symbols, the conditions on it and the smaller annotations in words. It opens on 用神, or on 命宫 for a birth chart. Any mark added to the plate must be added here too.
 3. **Evidence** (参断): the same Qimen rows as Today (`qimenEvidence`). Selecting a row marks its palaces.
 4. **The app's reading** (参考断语), then **own reading** (自断), saved as the journal entry's notes. A saved entry can be updated until the chart changes.
-5. The panel sits beside the plate from 1400px and below it on narrower screens, so the plate stays readable.
+5. The panel sits beside the plate from 1400px. On narrower screens it opens as a sheet (§0.8). Below 768px the plate shows the main symbols first, because the full plate shrinks to about a third; "Full plate" is one tap away.
 
 ### 3.7 BaZi chart, Advisor
 `AdvisorChart.tsx`, text from `natalAnswer.ts` and `natalAnswerCopy.ts`.

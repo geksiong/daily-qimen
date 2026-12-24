@@ -17,6 +17,8 @@ export const OUTER_PLATE_PALACES = {
   yang: new Set<PalaceNumber>([9, 2, 7, 6]),
   yin: new Set<PalaceNumber>([1, 8, 3, 4]),
 };
+/** Palaces as drawn, south at the top. */
+export const PALACE_LAYOUT: readonly PalaceNumber[] = [4, 9, 2, 3, 5, 7, 8, 1, 6];
 const PALACES: PalaceNumber[] = [1, 2, 3, 4, 5, 6, 7, 8, 9];
 
 export interface PalaceFact { hanzi: string; english: string; text: string }
