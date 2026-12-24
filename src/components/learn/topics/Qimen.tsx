@@ -217,7 +217,7 @@ export function Qimen() {
         </div>
         <p className="text-sm text-ink-soft">
           You can cast this exact chart in the app: Yang Dun Ju 1 falls, for example, in the upper Yuan of the Winter Solstice. Use the Qimen page
-          to see the same nine-palace layout. Switch to Practitioner mode for detailed chart annotations.
+          to see the same nine-palace layout. In Practitioner mode you can select any palace to read everything in it in words.
         </p>
       </LearnSection>
     </>

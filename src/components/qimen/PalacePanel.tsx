@@ -1,0 +1,32 @@
+import type { PalaceNumber } from "@/engine/glossary";
+import type { QimenChart } from "@/engine/qimenEngine";
+import { palaceDetail, type PalaceFact } from "@/lib/palaceDetail";
+import { Zh } from "../ui/Zh";
+
+const Facts = ({ facts }: { facts: PalaceFact[] }) => (
+  <dl className="divide-y divide-hairline">
+    {facts.map((f) => (
+      <div key={f.hanzi + f.text} className="grid grid-cols-[7.5rem_1fr] gap-x-3 py-1.5">
+        <dt><Zh className="font-medium">{f.hanzi}</Zh> <span className="block text-xs text-ink-soft">{f.english}</span></dt>
+        <dd>{f.text}</dd>
+      </div>
+    ))}
+  </dl>
+);
+
+/** The chosen palace in words. Works by tap, click or keyboard, where the plate's hover text did not. */
+export function PalacePanel({ chart, palace, source }: { chart: QimenChart; palace: PalaceNumber; source: "birth" | "moment" }) {
+  const d = palaceDetail(chart, palace, source);
+  return (
+    <section aria-labelledby="palace-h" aria-live="polite" className="rounded-[var(--radius-card)] border border-hairline bg-paper-raised p-4 text-sm">
+      <h2 id="palace-h" className="mb-1 flex flex-wrap items-baseline gap-x-2"><Zh serif className="text-xl">{d.title}</Zh>{d.branches && <Zh className="text-ink-soft">{d.branches}</Zh>}</h2>
+      <Facts facts={d.core} />
+      <h3 className="mt-3 text-xs text-ink-soft"><Zh>宫内标记</Zh> Conditions here</h3>
+      {d.marks.length ? <Facts facts={d.marks} /> : <p className="py-1.5">None.</p>}
+      <details className="mt-3" open={source === "birth"}>
+        <summary className="cursor-pointer text-xs text-ink-soft"><Zh>附注</Zh> Smaller annotations</summary>
+        <Facts facts={d.extras} />
+      </details>
+    </section>
+  );
+}

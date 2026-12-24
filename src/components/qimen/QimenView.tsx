@@ -2,22 +2,22 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
-import { HOUR_FAVOURS, ZHU_KE } from "@/content/zhuKeCopy";
-import { createEntry } from "@/db/repo";
+import { createEntry, updateEntryNotes } from "@/db/repo";
 import { optimalDirection } from "@/engine/direction";
-import { PALACE_INFO, QIMEN_DOOR_INFO, QIMEN_STAR_INFO, STEM_INFO } from "@/engine/glossary";
+import { PALACE_INFO, QIMEN_DOOR_INFO, QIMEN_STAR_INFO, STEM_INFO, type PalaceNumber } from "@/engine/glossary";
 import { INTENTS, INTENT_INFO, type Intent } from "@/engine/intents";
-import { analyseIntent, castQimen, dayStemPalace, hourFavours } from "@/engine/qimenEngine";
+import { analyseIntent, castQimen, dayStemPalace } from "@/engine/qimenEngine";
 import { formatOffsetBadge, instantToWall, wallToInstant } from "@/engine/solarTime";
 import { dayAlmanac } from "@/engine/tongShuEngine";
 import { ENGINE_VERSION } from "@/engine/version";
 import { DIRECTION_NAME, FORMATION_LABEL } from "@/lib/format";
+import { qimenAnswer } from "@/lib/qimenAnswer";
+import { EVIDENCE_GROUPS, qimenEvidence } from "@/lib/todayEvidence";
 import { useData } from "../DataProvider";
 import { usePreferences } from "../PreferencesProvider";
 import { ChartSettings } from "../settings/ChartSettings";
 import { Button, Field, inputClass } from "../ui/form";
 import { PageHeader } from "../ui/PageHeader";
-import { Technical } from "../ui/Technical";
 import { Term } from "../ui/Term";
 import { Bilingual } from "../ui/Bilingual";
 import { Zh } from "../ui/Zh";
@@ -25,7 +25,12 @@ import { CopyForAI } from "../CopyForAI";
 import { AdvisorQimenPlate } from "./AdvisorQimenPlate";
 import { BirthChartAnalysis } from "./BirthChartAnalysis";
 import { BirthChartInterpretation } from "./BirthChartInterpretation";
+import { EvidenceTable } from "../today/EvidenceTable";
+import { PalacePanel } from "./PalacePanel";
+import { QimenAnswerCard } from "./QimenAnswerCard";
 import { QimenMingPan } from "./QimenMingPan";
+
+const QIMEN_GROUP = EVIDENCE_GROUPS.filter((g) => g.id === "qimen");
 
 const toLocalInput = (epochMs: number, zone: string) => {
   const w = instantToWall(epochMs, zone);
@@ -47,9 +52,16 @@ export function QimenView() {
   const [chartSource, setChartSource] = useState<"birth" | "moment">("moment");
   const [question, setQuestion] = useState("");
   const [when, setWhen] = useState<string>("");
-  const [savedId, setSavedId] = useState<string | null>(null);
+  const [saved, setSaved] = useState<{ id: string; notes: string | null; reviewDate: string } | null>(null);
+  const [reading, setReading] = useState("");
+  /** The palace whose detail is open, and the evidence behind a selection. Practitioner only. */
+  const [palace, setPalace] = useState<PalaceNumber | null>(null);
+  const [rowId, setRowId] = useState<string | null>(null);
   const [reviewDate, setReviewDate] = useState("");
   const [currentEpochMs, setCurrentEpochMs] = useState<number | null>(null);
+
+  /** A new chart is a new entry, with its own reading. */
+  const resetSaved = () => { if (saved) setReading(""); setSaved(null); setRowId(null); setPalace(null); };
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- the clock is read only on the client
@@ -83,8 +95,16 @@ export function QimenView() {
   if (status !== "ready") return null;
   if (!activeProfile) return <p className="text-sm text-ink-soft">Create a profile first: <Link href="/welcome/" className="underline">get started</Link>.</p>;
 
+  const practitioner = mode === "practitioner";
+  // Advisor has no reading field, so an update there must keep what is already saved.
+  const notes = practitioner ? reading.trim() || null : saved?.notes ?? null;
   const save = async () => {
     if (!result?.analysis || epochMs === null) return;
+    if (saved) {
+      await write((db) => updateEntryNotes(db, saved.id, notes, reviewDate || null));
+      setSaved({ ...saved, notes, reviewDate });
+      return;
+    }
     const e = await write((db) => createEntry(db, {
       profileId: activeProfile.id, kind: "qimen", intent, question: question.trim() || null,
       eventAtUtc: new Date(epochMs).toISOString(),
@@ -92,16 +112,20 @@ export function QimenView() {
         ? { city: activeProfile.birthCity ?? undefined, lat: activeProfile.birthLat ?? undefined, lng: activeProfile.birthLng ?? undefined, tz: chartZone }
         : { city: location.label ?? undefined, lat: location.lat ?? undefined, lng: location.lng ?? undefined, tz: chartZone },
       chartInputs: { epochMs, zone: chartZone, longitude: chartLongitude, config: activeProfile.schoolConfig, intent, source: useBirth ? "birth" : "moment" },
-      chartSnapshot: { ju: result.chart.ju, pillars: result.chart.pillars, plate: result.chart.plate, analysis: result.analysis, direction: result.direction },
-      bannerState: null, engineVersion: ENGINE_VERSION, notes: null, reviewDate: reviewDate || null,
+      chartSnapshot: { ju: result.chart.ju, pillars: result.chart.pillars, plate: result.chart.plate, analysis: result.analysis, direction: result.direction, ...(!practitioner && { headline: qimenAnswer(result.analysis, result.chart.pillars.hour.stem).headline }) },
+      bannerState: null, engineVersion: ENGINE_VERSION, notes, reviewDate: reviewDate || null,
     }));
-    setSavedId(e.id);
+    setSaved({ id: e.id, notes, reviewDate });
   };
 
   const r = result;
   const ju = r?.chart.ju;
   const birthPosition = useBirth && r ? dayStemPalace(r.chart.plate, r.chart.pillars.day.index) : null;
-  // Advisor reads the answer before the plate; Practitioner reads the plate first.
+  const source = useBirth ? "birth" : "moment";
+  const evidence = r?.analysis ? qimenEvidence(r.chart.plate, r.analysis, r.chart.pillars.hour.stem, "reading") : [];
+  const row = evidence.find((x) => x.id === rowId);
+  const shownPalace = palace ?? birthPosition?.palace ?? r?.analysis?.matterPalace ?? 5;
+  const pickRow = (id: string) => { const next = evidence.find((x) => x.id === id); setRowId(id === rowId ? null : id); if (id !== rowId && next?.palaces.length) setPalace(next.palaces[0]!); };
   const verdict = !useBirth && r?.analysis ? (
     <div className="space-y-6 text-sm">
       <div className={`rounded-[var(--radius-card)] p-4 ${r.analysis.signal === "green" ? "st-green" : "st-red"}`}>
@@ -121,79 +145,19 @@ export function QimenView() {
         </dd>
         <dt className="text-ink-soft">You <Zh>日干</Zh></dt>
         <dd>{PALACE_INFO[r.analysis.selfPalace].direction} · <Zh>{PALACE_INFO[r.analysis.selfPalace].hanzi}</Zh>{r.analysis.selfPalace} · day stem <Zh>{STEM_INFO[r.chart.pillars.day.stem].hanzi}</Zh></dd>
-        <dt className="text-ink-soft">Host / guest <Zh>主客</Zh></dt>
-        <dd>
-          <Zh>{HOUR_FAVOURS[hourFavours(r.chart.pillars.hour.stem)].hanzi}</Zh>: hour stem <Zh>{STEM_INFO[r.chart.pillars.hour.stem].hanzi}</Zh> {HOUR_FAVOURS[hourFavours(r.chart.pillars.hour.stem)].text}
-          <span className="mt-1 block text-ink-soft">By palace stems (this app&rsquo;s extension): {ZHU_KE[r.analysis.zhuKe]}</span>
-        </dd>
         <dt className="text-ink-soft">Direction <Zh>方位</Zh></dt>
         <dd>{r.direction ? <>Face {DIRECTION_NAME[PALACE_INFO[r.direction.facing].direction]} <Zh>{PALACE_INFO[r.direction.facing].directionHanzi}</Zh></> : "None favourable"}</dd>
       </dl>
     </div>
   ) : null;
-  return (
-    <div className="mx-auto max-w-5xl">
-      <PageHeader hanzi="奇门" english="Qimen Dunjia" subtitle={<>
-        <span>Explore your birth chart or cast a chart for a moment.</span>
-        <ChartSettings page="qimen" profile={activeProfile}
-          solarApplied={activeProfile.schoolConfig.use_true_solar_time && chartLongitude !== null}
-          solarOffsetMinutes={r?.chart.tstOffsetMinutes}
-          solarUnavailableReason={activeProfile.schoolConfig.use_true_solar_time && chartLongitude === null ? useBirth ? "birth longitude is unknown" : "current location has no longitude" : undefined}
-          onSettingsChange={() => setSavedId(null)} />
-      </>} />
-
-      <div className="mb-4 flex flex-wrap gap-2" role="group" aria-label="Chart source">
-        <Button variant={useBirth ? "primary" : "secondary"} onClick={() => { setChartSource("birth"); setSavedId(null); }} disabled={!birthAvailable}>命盘 · Birth chart</Button>
-        <Button variant={!useBirth ? "primary" : "secondary"} onClick={() => { setChartSource("moment"); setSavedId(null); }}>时盘 · Moment chart</Button>
-        {!birthAvailable && <p className="self-center text-xs text-ink-soft">Add a birth time in your profile to cast a birth chart.</p>}
-      </div>
-
-      <div className="rounded-[var(--radius-card)] border border-hairline bg-paper-raised p-5">
-        {useBirth ? <div className="text-sm text-ink-soft">Hour chart cast at {activeProfile.name}&rsquo;s birth time · {activeProfile.birthDate} {activeProfile.birthTime} · {activeProfile.birthTz}</div> : <div className="space-y-6">
-          <div className="grid gap-x-6 gap-y-4 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] md:items-end md:gap-y-1.5">
-            <Field label="What is it about?" hanzi="所问" htmlFor="q-intent">
-              <select id="q-intent" className={inputClass} value={intent} onChange={(e) => { setIntent(e.target.value as Intent); setSavedId(null); }}>
-                {INTENTS.map((i) => <option key={i} value={i}>{INTENT_INFO[i].label} · {INTENT_INFO[i].hanzi}</option>)}
-              </select>
-            </Field>
-            <Field label="Moment" hanzi="起局时间" htmlFor="q-when">
-              <input id="q-when" type="datetime-local" className={inputClass} value={when} onChange={(e) => { setWhen(e.target.value); setSavedId(null); }} />
-            </Field>
-            <Button variant="secondary" onClick={() => { setWhen(toLocalInput(Date.now(), location.tz)); setSavedId(null); }}>Now</Button>
-            <p className="text-xs text-ink-soft md:col-start-2">{location.tz}{locationIsSet ? ` · ${location.label}` : ""}</p>
-          </div>
-          <Field label="Your question (optional)" hanzi="问事" htmlFor="q-question">
-            <input id="q-question" className={inputClass} value={question} onChange={(e) => setQuestion(e.target.value)} placeholder="e.g. Should I accept the offer from…" />
-          </Field>
-        </div>}
-      </div>
-
-      {r && ju && (
-        <div className="mt-8 space-y-8">
-          {mode === "advisor" && verdict}
-          <div className="space-y-3">
-            {mode === "practitioner"
-              ? <QimenMingPan chart={r.chart} source={useBirth ? "birth" : "moment"} title={useBirth ? "奇门命盘 · Birth chart" : "奇门时盘 · Moment chart"} currentEpochMs={currentEpochMs} />
-              : <AdvisorQimenPlate plate={r.chart.plate} selfPalace={useBirth ? birthPosition?.palace : r.analysis?.selfPalace} matterPalace={useBirth ? undefined : r.analysis?.matterPalace} />}
-            <p className="text-xs text-ink-faint">
-              {mode === "practitioner"
-                ? <>Each palace shows its trigram, heaven stem, deity, door, star and earth stem. <Zh>空亡</Zh> void · <Zh>驿马</Zh> Travelling Horse. </>
-                : <>English names lead each palace; Chinese door, deity, star and stem symbols remain visible. <Zh>空</Zh> void · <Zh>马</Zh> Travelling Horse. </>}
-              {useBirth && mode === "practitioner" && <>Each door has its own life topic; the others follow particular stars, stems and markers. Age ranges start at the birth-year branch and move clockwise in ten-year steps; <span className="text-[var(--cinnabar)]">★</span> marks the current range (nominal age). </>}
-              <Link href="/learn/qimen/#reading" className="underline underline-offset-2">How to read a plate</Link>
-              {mode === "practitioner" && <> · <Link href="/learn/qimen-extras/#overview" className="underline underline-offset-2">What the extra marks mean</Link></>}
-            </p>
-          </div>
-
-          {useBirth && mode === "advisor" && <BirthChartInterpretation chart={r.chart} currentEpochMs={currentEpochMs} />}
-
-          {birthPosition && <BirthChartAnalysis chart={r.chart} position={birthPosition} />}
-
-          {!useBirth && r.analysis && <div className="space-y-6 text-sm">
-            {mode === "practitioner" && verdict}
-
-            <Technical summary="How this chart was cast">
-            <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 border-t border-hairline pt-4 text-xs text-ink-soft">
+  const plateBlock = r && (
+    <div className="space-y-3">
+      <AdvisorQimenPlate plate={r.chart.plate} selfPalace={useBirth ? birthPosition?.palace : r.analysis?.selfPalace} matterPalace={useBirth ? undefined : r.analysis?.matterPalace} />
+      <p className="text-xs text-ink-soft"><Zh>空</Zh> void · <Zh>马</Zh> Travelling Horse. <Link href="/learn/qimen/#reading" className="underline underline-offset-2">How to read a plate</Link></p>
+    </div>
+  );
+  const cast = r?.analysis && ju ? (
+            <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 text-xs text-ink-soft">
               <dt>Pillars</dt><dd><Zh className="text-ink">{[r.chart.pillars.year, r.chart.pillars.month, r.chart.pillars.day, r.chart.pillars.hour].map((p) => p.hanzi).join(" ")}</Zh></dd>
               <dt>Ju</dt>
               <dd>
@@ -212,24 +176,111 @@ export function QimenView() {
               <dd>{r.analysis.formations.length ? r.analysis.formations.map((f) => <span key={f} className="mr-2"><Bilingual hanzi={FORMATION_LABEL[f].hanzi} english={FORMATION_LABEL[f].english} /></span>) : "None in the matter palace"}</dd>
               <dt>TST</dt><dd>{activeProfile.schoolConfig.use_true_solar_time && chartLongitude !== null ? `on · ${formatOffsetBadge(r.chart.tstOffsetMinutes)}` : "off"}</dd>
             </dl>
-            </Technical>
+  ) : null;
+  const upToDate = saved !== null && saved.notes === notes && saved.reviewDate === reviewDate;
+  const actions = r?.analysis ? (
+    <div className="space-y-3">
+      <div className="flex flex-wrap items-end gap-3">
+        <Field label="Review on" hanzi="复盘日" htmlFor="q-review">
+          <input id="q-review" type="date" className={inputClass} value={reviewDate} onChange={(e) => setReviewDate(e.target.value)} />
+        </Field>
+        <Button onClick={() => void save()} disabled={upToDate}>{upToDate ? "Saved to journal" : saved ? "Update journal entry" : "Save to journal"}</Button>
+        <CopyForAI screen="qimen" intent={intent} question={question} payload={{ qimen: { chart: r.chart, analysis: r.analysis, direction: r.direction } }} />
+      </div>
+      {upToDate && <p className="text-xs text-ink-soft">Saved. Log how it turned out in the <Link href="/journal/" className="underline">journal</Link>.</p>}
+    </div>
+  ) : null;
+  return (
+    <div className={`mx-auto ${practitioner ? "max-w-7xl" : "max-w-3xl"}`}>
+      <PageHeader hanzi="奇门" english="Qimen Dunjia" subtitle={<>
+        <span>Explore your birth chart or cast a chart for a moment.</span>
+        <ChartSettings page="qimen" profile={activeProfile}
+          solarApplied={activeProfile.schoolConfig.use_true_solar_time && chartLongitude !== null}
+          solarOffsetMinutes={r?.chart.tstOffsetMinutes}
+          solarUnavailableReason={activeProfile.schoolConfig.use_true_solar_time && chartLongitude === null ? useBirth ? "birth longitude is unknown" : "current location has no longitude" : undefined}
+          onSettingsChange={() => resetSaved()} />
+      </>} />
 
-            <div className="space-y-3 border-t border-hairline pt-4">
-              <div className="flex flex-wrap items-end gap-3">
-                <Field label="Review on" hanzi="复盘日" htmlFor="q-review">
-                  <input id="q-review" type="date" className={inputClass} value={reviewDate} onChange={(e) => setReviewDate(e.target.value)} />
-                </Field>
-                <Button onClick={() => void save()} disabled={!!savedId}>{savedId ? "Saved to journal" : "Save to journal"}</Button>
-                <CopyForAI
-                  screen="qimen"
-                  intent={intent}
-                  question={question}
-                  payload={{ qimen: { chart: r.chart, analysis: r.analysis, direction: r.direction } }}
-                />
-              </div>
-              {savedId && <p className="text-xs text-ink-soft">Saved. Log how it turned out in the <Link href="/journal/" className="underline">journal</Link>.</p>}
+      <div className="mb-4 flex flex-wrap gap-2" role="group" aria-label="Chart source">
+        <Button variant={useBirth ? "primary" : "secondary"} onClick={() => { setChartSource("birth"); resetSaved(); }} disabled={!birthAvailable}>命盘 · Birth chart</Button>
+        <Button variant={!useBirth ? "primary" : "secondary"} onClick={() => { setChartSource("moment"); resetSaved(); }}>时盘 · Moment chart</Button>
+        {!birthAvailable && <p className="self-center text-xs text-ink-soft">Add a birth time in your profile to cast a birth chart.</p>}
+      </div>
+
+      <div className="rounded-[var(--radius-card)] border border-hairline bg-paper-raised p-5">
+        {useBirth ? <div className="text-sm text-ink-soft">Hour chart cast at {activeProfile.name}&rsquo;s birth time · {activeProfile.birthDate} {activeProfile.birthTime} · {activeProfile.birthTz}</div> : <div className="space-y-6">
+          <div className="grid gap-x-6 gap-y-4 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] md:items-end md:gap-y-1.5">
+            <Field label="What is it about?" hanzi="所问" htmlFor="q-intent">
+              <select id="q-intent" className={inputClass} value={intent} onChange={(e) => { setIntent(e.target.value as Intent); resetSaved(); }}>
+                {INTENTS.map((i) => <option key={i} value={i}>{INTENT_INFO[i].label} · {INTENT_INFO[i].hanzi}</option>)}
+              </select>
+            </Field>
+            <Field label="Moment" hanzi="起局时间" htmlFor="q-when">
+              <input id="q-when" type="datetime-local" className={inputClass} value={when} onChange={(e) => { setWhen(e.target.value); resetSaved(); }} />
+            </Field>
+            <Button variant="secondary" onClick={() => { setWhen(toLocalInput(Date.now(), location.tz)); resetSaved(); }}>Now</Button>
+            <p className="text-xs text-ink-soft md:col-start-2">{location.tz}{locationIsSet ? ` · ${location.label}` : ""}</p>
+          </div>
+          <Field label="Your question (optional)" hanzi="问事" htmlFor="q-question">
+            <input id="q-question" className={inputClass} value={question} onChange={(e) => setQuestion(e.target.value)} placeholder="e.g. Should I accept the offer from…" />
+          </Field>
+        </div>}
+      </div>
+
+      {r && ju && practitioner && (
+        <div className="mt-8 space-y-8">
+          <div className="grid gap-6 min-[1400px]:grid-cols-[minmax(0,1fr)_24rem] min-[1400px]:items-start">
+            <div className="min-w-0 space-y-3">
+              <QimenMingPan chart={r.chart} source={source} title={useBirth ? "奇门命盘 · Birth chart" : "奇门时盘 · Moment chart"} currentEpochMs={currentEpochMs} analysis={r.analysis}
+                highlighted={new Set(row ? row.palaces : [shownPalace])} picked={shownPalace} onPick={(p) => { setPalace(p); setRowId(null); }} />
+              <p className="text-xs text-ink-soft">
+                Select a palace for its details. {r.analysis && <><Zh>用神</Zh> the matter · <Zh>次用神</Zh> secondary symbols · <Zh>日干</Zh> you. </>}
+                {useBirth && <>Age ranges start at the birth-year branch and move clockwise in ten-year steps; <span className="text-[var(--cinnabar)]">★</span> marks the current range (nominal age). </>}
+                <Link href="/learn/qimen/#reading" className="underline underline-offset-2">How to read a plate</Link> · <Link href="/learn/qimen-extras/#overview" className="underline underline-offset-2">What the extra marks mean</Link>
+              </p>
             </div>
-          </div>}
+            <div className="space-y-8">
+              <PalacePanel chart={r.chart} palace={shownPalace} source={source} />
+              {r.analysis && (
+                <section aria-labelledby="evidence-h">
+                  <h2 id="evidence-h" className="flex items-baseline gap-2"><Zh serif className="text-xl">参断</Zh><span className="text-sm text-ink-soft">Evidence</span></h2>
+                  <p className="mb-3 mt-1 text-xs text-ink-soft">+ helps, − hinders, · noted. Select a factor to mark its palaces.</p>
+                  <EvidenceTable groups={QIMEN_GROUP} rows={evidence} selected={rowId} onSelect={pickRow} />
+                </section>
+              )}
+            </div>
+          </div>
+          {r.analysis && <>
+            <section aria-labelledby="app-reading">
+              <h2 id="app-reading" className="mb-3 flex items-baseline gap-2"><Zh serif className="text-xl">参考断语</Zh><span className="text-sm text-ink-soft">The app&rsquo;s reading, from the counted factors</span></h2>
+              {verdict}
+            </section>
+            <section aria-labelledby="own-reading" className="space-y-3">
+              <h2 id="own-reading"><label htmlFor="q-reading" className="flex items-baseline gap-2"><Zh serif className="text-xl">自断</Zh><span className="text-sm text-ink-soft">Your reading, saved as the entry&rsquo;s notes</span></label></h2>
+              <textarea id="q-reading" rows={4} className={inputClass} value={reading} onChange={(e) => setReading(e.target.value)} placeholder="What you weigh differently, and what you expect to happen" />
+            </section>
+            {actions}
+            <details className="border-t border-hairline pt-4"><summary className="cursor-pointer text-sm font-medium">How this chart was cast</summary><div className="mt-3">{cast}</div></details>
+          </>}
+        </div>
+      )}
+
+      {r && ju && !practitioner && (
+        <div className="mt-8 space-y-8">
+          {r.analysis && <>
+            <QimenAnswerCard analysis={r.analysis} hourStem={r.chart.pillars.hour.stem} direction={r.direction} question={question} />
+            {actions}
+          </>}
+          {useBirth ? <>
+            {plateBlock}
+            <BirthChartInterpretation chart={r.chart} currentEpochMs={currentEpochMs} />
+            {birthPosition && <BirthChartAnalysis chart={r.chart} position={birthPosition} />}
+          </> : (
+            <details className="border-t border-hairline pt-6">
+              <summary className="cursor-pointer text-sm font-medium">See the plate and how it was read</summary>
+              <div className="mt-5 space-y-6">{plateBlock}{verdict}{cast}</div>
+            </details>
+          )}
         </div>
       )}
     </div>

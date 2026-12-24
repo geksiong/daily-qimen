@@ -70,6 +70,7 @@ Status: `open` · `in_progress` · `verified` · `accepted` (owner keeps the rul
 | V6.5 | Date Finder "How to use it" lines (`dateActions.ts`): the app's own wording, built on the officer meanings in the glossary. A medical search shows one note above its results instead, saying not to delay care | Practitioner and fluent-reader review | open |
 | V6.6 | Life area wording (`lifeAreaCopy.ts`): statuses, advice, star notes and the rest-and-pace lines are this app's own. "Active" must read as neutral, and nothing may read as a health prediction | Practitioner and fluent-reader review | open |
 | V6.7 | Advisor answer wording on Today (`dayAnswerCopy.ts`, `dayAnswer.ts`): the kinds of day, what each topic suggests doing, preparing and avoiding, and the first-move and respond lines (`LEAD_COPY`), are this app's own. Nothing may promise a result or suggest delaying medical care. | Practitioner read-through | open |
+| V6.8 | Advisor answer wording on Qimen (`qimenAnswerCopy.ts`, `qimenAnswer.ts`): the plain topic names and the plain meaning given to each reason (void as "not ready yet", 反吟 as back and forth, 伏吟 as slow movement) are this app's own. Nothing may promise a result or suggest delaying medical care. | Practitioner and fluent-reader review | open |
 
 ## V4. Library assumptions (resolve in build step 0)
 | id | Item | Spec | Status |

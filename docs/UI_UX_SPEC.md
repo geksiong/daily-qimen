@@ -76,14 +76,14 @@ App setting `chinese_labels`: `with_pinyin` (default) or `hanzi_only`, which dro
 **Accessibility:** a `<Term>` gets `aria-label` in English with the pinyin, e.g. "Open Door, Kāi Mén". Seals get `role="img"` and an English `aria-label`.
 
 ### 0.7 What each mode shows
-Advisor answers "what should I do, when, and why?": one combined answer, organised by decision. Practitioner answers "what is the evidence?": every factor in the order it is weighed, with the app's verdict last. They are different layouts over the same calculations, not one page with more or less detail. Advisor can always open the basis. Today (§3.1, §3.2) and the annual forecast (§3.3, §3.4) follow this fully; the other screens still use `<Technical>` and move to it next, in this order: Qimen, BaZi chart, Date Finder.
+Advisor answers "what should I do, when, and why?": one combined answer, organised by decision. Practitioner answers "what is the evidence?": every factor in the order it is weighed, with the app's verdict last. They are different layouts over the same calculations, not one page with more or less detail. Advisor can always open the basis. Today (§3.1, §3.2), the annual forecast (§3.3, §3.4) and Qimen (§3.5, §3.6) follow this fully; the BaZi chart and Date Finder move to it next, in that order.
 
 | Screen | Advisor | Practitioner |
 |---|---|---|
 | BaZi chart | Pillars, Day Master, helpful elements and the current decade in plain English. One toggle opens the technical detail. | Ten Gods, hidden stems, support ratio, element weights, method, transformations (合化) and Nobleman (贵人) always shown. |
 | Annual forecast | One answer for the year, areas of life, months, what else is worth knowing, then the basis on request (§3.3). | Pillars beside an evidence table, the months compared, then the app's reading and the practitioner's own (§3.4). |
 | Zodiac | Stars with meaning and suggestion. | Adds the placement rule of each star. |
-| Qimen (moment chart) | Verdict, host/guest and direction first, then the plate. Pillars, Ju, lead and formations are collapsed. | Full plate first, then the verdict and all casting detail. |
+| Qimen (moment chart) | One answer for the moment and a direction; the plate and casting detail open on request (§3.5). | Full plate with 用神 and 日干 marked, beside the chosen palace in words and the evidence, then the app's reading and the practitioner's own (§3.6). |
 | Today | One answer card, the hours, then the basis on request (§3.1). | Charts beside an evidence table, then the app's reading and the practitioner's own (§3.2). |
 | Date Finder | Date, officer, times, direction, a short reason and one line on how to use the day (`dateActions.ts`, in both modes). "Why this day?" opens the working. | Day pillar, score, points per rule, and each window's hour pillar, matter palace, door and Qimen reasons. |
 
@@ -169,6 +169,21 @@ Two columns from 1280px, one below that.
 2. **Evidence:** what decides the outlook, other contacts, stars with their placement rule. The **Counted** rows are exactly the outlook's own reasons (tested). It filters by pillar, or by area of life for the year.
 3. **Months compared:** one row per month by factor. Choosing one switches the pillars and evidence to it.
 4. **The app's reading,** then **own reading** 自断, saved per profile and year.
+
+### 3.5 Qimen, Advisor
+1. **Answer card** (`QimenAnswerCard.tsx`, `qimenAnswer.ts`): the user's question, whether this is a good moment for the topic, which way to face, what the chart says, then practical suggestions labelled as this app's own words. It restates the Qimen signal and judges nothing new.
+2. Moving first or responding follows the hour-stem rule only (V2.16). The palace-stem 主客 is this app's extension and appears only as a reference row for practitioners.
+3. The card says that it reads the moment alone, because Today also weighs the day and the birth chart and can differ.
+4. Medical: no move-first advice. Care is never something to put off, and `QIMEN_MEDICAL_NOTE` is always shown.
+5. Save, review date and Copy for AI, then "See the plate and how it was read". The saved entry keeps the headline.
+6. The birth chart keeps the simple plate, the life topics and the birth positions. It gives no verdict.
+
+### 3.6 Qimen, Practitioner
+1. **Plate** (`QimenMingPan.tsx`): 用神, 次用神 and 日干 are labelled on the palaces. The matter palace has a neutral tint, because colour would read as good or bad. The plate has no hover text.
+2. **Palace panel** (`PalacePanel.tsx`, `palaceDetail.ts`): selecting a palace shows its symbols, the conditions on it and the smaller annotations in words. It opens on 用神, or on 命宫 for a birth chart. Any mark added to the plate must be added here too.
+3. **Evidence** (参断): the same Qimen rows as Today (`qimenEvidence`). Selecting a row marks its palaces.
+4. **The app's reading** (参考断语), then **own reading** (自断), saved as the journal entry's notes. A saved entry can be updated until the chart changes.
+5. The panel sits beside the plate from 1400px and below it on narrower screens, so the plate stays readable.
 
 ## 3a. Navigation, Onboarding & Empty States
 - **Mobile-first.** Below 1024px: bottom tab bar with four primary destinations (`今日 Today · 八字 BaZi · 奇门 Qimen · 择日 Dates`) and `更多 More`. More opens a menu for Journal, Bone Weight, Learn, Settings and future secondary destinations. At 1024px and above: left sidebar. Profile switcher and mode toggle sit in the top bar.

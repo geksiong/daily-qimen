@@ -51,6 +51,7 @@ function Summary({ e }: { e: JournalEntry }) {
   const s = e.chartSnapshot as Record<string, unknown> | null;
   if (e.kind === "qimen" && s) {
     const a = s.analysis as { signal?: string; matterPalace?: number } | undefined;
+    if (typeof s.headline === "string") return <><span className="block text-base font-medium">{s.headline}</span><span className="text-ink-soft">Qimen {a?.signal === "green" ? "favourable" : "unfavourable"}</span></>;
     const ju = s.ju as { dun?: string; ju?: number; termName?: string } | undefined;
     return <span>{ju ? <><Zh>{ju.dun === "yang" ? "阳遁" : "阴遁"}{ju.ju}局 · {ju.termName}</Zh> · </> : null}Qimen {a?.signal === "green" ? "favourable" : "unfavourable"} (matter palace {a?.matterPalace})</span>;
   }

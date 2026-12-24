@@ -40,7 +40,7 @@ export function AdvisorQimenPlate({ plate, selfPalace, matterPalace, secondaryPa
           <div key={p} role="gridcell"
             aria-label={`${info.english} palace ${p}, ${info.direction}; ${door?.english ?? "no door"}; ${deity?.english ?? "no deity"}; ${stars.map((s) => s.english).join(" and ") || "no star"}; heaven ${heaven || "none"}; earth ${earth}${cell.kongWang ? `; void from ${plate.voidBasis} pillar` : ""}${cell.yiMa ? `; Travelling Horse from ${plate.horseBasis} pillar` : ""}${isMatter ? "; matter palace" : ""}${isSecondary ? "; secondary matter palace" : ""}${isSelf ? "; your palace" : ""}`}
             onClick={onPick && (() => onPick(p))}
-            className={`${onPick ? "cursor-pointer" : ""} ${lit ? "ring-2 ring-inset ring-ink" : ""} min-h-36 min-w-0 border-hairline p-2 transition-opacity sm:min-h-40 sm:p-3 [&:nth-child(-n+6)]:border-b [&:not(:nth-child(3n))]:border-r ${isMatter ? "bg-[var(--ok-bg)]" : ""} ${dim ? "opacity-60" : ""}`}>
+            className={`${onPick ? "cursor-pointer" : ""} ${lit ? "ring-2 ring-inset ring-ink" : ""} min-h-36 min-w-0 border-hairline p-2 transition-opacity sm:min-h-40 sm:p-3 [&:nth-child(-n+6)]:border-b [&:not(:nth-child(3n))]:border-r ${isMatter ? "bg-paper" : ""} ${dim ? "opacity-60" : ""}`}>
             <div className="flex items-start justify-between gap-1 text-[.68rem] font-semibold text-ink-soft sm:text-xs">
               <span>{info.direction === "C" ? "Center" : info.direction} <Zh className="font-normal">{info.hanzi}</Zh></span>
               {onPick
@@ -65,11 +65,11 @@ export function AdvisorQimenPlate({ plate, selfPalace, matterPalace, secondaryPa
               <span>{hanziFirst ? <Zh>地</Zh> : "Earth"} <Zh className="font-semibold text-ink">{earth}</Zh></span>
             </div>
             {(cell.kongWang || cell.yiMa || isMatter || isSelf || isSecondary) && <div className="mt-1 flex flex-wrap gap-x-2 text-[.6rem] font-medium text-ink-soft sm:text-[.7rem]">
-              {isMatter && <span className="text-[var(--ok-fg)]">{hanziFirst && <Zh>用神</Zh>} Matter</span>}
+              {isMatter && <span className="font-semibold text-ink">{hanziFirst && <Zh>用神</Zh>} Matter</span>}
               {isSecondary && <span>{hanziFirst && <Zh>次用神</Zh>} Secondary</span>}
               {isSelf && <span>{hanziFirst && <Zh>日干</Zh>} You</span>}
-              {cell.kongWang && <span title={`Void from the ${plate.voidBasis} pillar`}>Void <Zh>空</Zh> · {plate.voidBasis}</span>}
-              {cell.yiMa && <span title={`Travelling Horse from the ${plate.horseBasis} pillar`}>Horse <Zh>马</Zh> · {plate.horseBasis}</span>}
+              {cell.kongWang && <span>Void <Zh>空</Zh> · {plate.voidBasis}</span>}
+              {cell.yiMa && <span>Horse <Zh>马</Zh> · {plate.horseBasis}</span>}
             </div>}
           </div>
         );
