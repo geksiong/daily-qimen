@@ -66,12 +66,13 @@ export function bannerTokens(model: TodayModel, natal: Natal, intent: Intent, co
   const range = (w: { startEpochMs: number; endEpochMs: number }) => formatRange(w.startEpochMs, w.endEpochMs, zone);
   const now = model.selected.window;
   const best = model.best && model.hours[model.best.index]!.window;
+  const qualifiers = [...(model.best?.strength === "usable" ? ["usable, not strong"] : []), ...(model.best?.outside ? [`${model.best.outside}; no good daytime window is left`] : [])];
   return {
     almanac: almanacReason(model, intent, config.tong_shu_day_signal),
     natal: natalReason(model, natal),
     hour: hourReason(model),
     officer: tok.officer(model.almanac.officer),
     shiChen: `${shiChenHanzi(now.branch, now.part)} ${range(now)}`,
-    bestWindow: best ? `${shiChenHanzi(best.branch, best.part)} ${range(best)}${model.best!.strength === "usable" ? " (usable, not strong)" : ""}` : "none",
+    bestWindow: best ? `${shiChenHanzi(best.branch, best.part)} ${range(best)}${qualifiers.length ? ` (${qualifiers.join("; ")})` : ""}` : "none",
   };
 }

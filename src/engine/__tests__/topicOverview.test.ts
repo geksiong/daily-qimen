@@ -43,7 +43,7 @@ describe("buildTopicOverview", () => {
   it("reports the earliest strong window, or null when no topic has one", () => {
     for (const h of [1, 9, 15, 22]) {
       const o = buildTopicOverview({ ...base, epochMs: at(29, h) });
-      const best = o.groups.flatMap((g) => (g.best?.strength === "strong" ? [g.best.index] : []));
+      const best = o.groups.flatMap((g) => (g.best?.strength === "strong" && !g.best.outside ? [g.best.index] : []));
       expect(o.earliestIndex).toBe(best.length ? Math.min(...best) : null);
     }
   });

@@ -37,15 +37,22 @@ describe("buildToday", () => {
   });
   it("offers one best window from now on, whatever the scrubber shows, and never a red one", () => {
     const seen = new Set<string>();
+    let outside = 0;
     for (const intent of INTENTS) for (let day = 20; day <= 29; day++) for (const hour of [1, 9, 15, 22]) {
       const m = buildToday({ ...base, intent, epochMs: at(day, hour) });
       const ahead = m.hours.flatMap((h, i) => (i >= m.currentIndex ? [{ h, i }] : []));
-      const strong = ahead.find(({ h }) => h.colour === "green"), usable = ahead.find(({ h }) => h.colour === "amber" && h.qimen.signal === "green");
-      expect(m.best).toEqual(strong ? { index: strong.i, strength: "strong" } : usable ? { index: usable.i, strength: "usable" } : null);
+      const good = ahead.filter(({ h }) => h.colour === "green" || (h.colour === "amber" && h.qimen.signal === "green"));
+      const inDay = good.filter(({ h }) => h.daytime), pool = inDay.length ? inDay : good;
+      const pick = pool.find(({ h }) => h.colour === "green") ?? pool[0];
+      expect(m.best && { index: m.best.index, strength: m.best.strength }).toEqual(pick ? { index: pick.i, strength: pick.h.colour === "green" ? "strong" : "usable" } : null);
+      if (pick) expect(m.best!.outside === null).toBe(pick.h.daytime);
+      if (m.best?.outside === "early") expect(pick!.h.window.branch).toBe("mao"); // about 05:00–07:00
       seen.add(m.best?.strength ?? "none");
+      if (m.best?.outside) outside++;
       if (day === 29) expect(buildToday({ ...base, intent, epochMs: at(day, hour), selectedIndex: 0 }).best).toEqual(m.best);
     }
     expect([...seen].sort()).toEqual(["none", "strong", "usable"]);
+    expect(outside).toBeGreaterThan(0);
   });
   it("changes the year star at Li Chun, not on 1 January or at Lunar New Year", () => {
     const ox = computeNatal({ date: "1997-06-15", time: "12:00", zone: "Asia/Shanghai", longitude: null, luckDirectionBasis: "M" }, DEFAULT_SCHOOL_CONFIG);

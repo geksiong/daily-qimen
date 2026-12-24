@@ -91,7 +91,7 @@ function TopicRow({ group, overview, intent, onSelect, zone }: {
                 : group.best?.strength === "strong" && bestIndex === overview.earliestIndex && <span className="st-green rounded-full px-2 text-xs">soonest</span>}
             </p>
             <p className="text-xs text-ink-soft">
-              {best.direction ? `Face ${DIRECTION_NAME[PALACE_INFO[best.direction.facing].direction]!.toLowerCase()}` : "No favourable direction"}{group.best?.strength === "usable" && " · usable, not strong"}
+              {best.direction ? `Face ${DIRECTION_NAME[PALACE_INFO[best.direction.facing].direction]!.toLowerCase()}` : "No favourable direction"}{group.best?.strength === "usable" && " · usable, not strong"}{group.best?.outside && ` · ${group.best.outside}`}
             </p>
           </>
         ) : <p className="text-ink-soft">No good time left</p>}

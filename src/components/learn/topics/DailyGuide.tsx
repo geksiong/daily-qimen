@@ -20,8 +20,9 @@ export function DailyGuide() {
           The app&rsquo;s own reading for the chosen hour comes last, as a second opinion, with space for yours.
         </p>
         <p>
-          The <strong>best time left</strong> is the first strong (✓) window. If none is left, it is the first mixed (~) window with a
-          favourable Qimen signal, shown as <em>usable, not strong</em>. A weak (✕) window is never offered.
+          The <strong>best time left</strong> is the first strong (✓) window between about 7am and 9pm. If none is left, it is the first mixed (~) window with a
+          favourable Qimen signal, shown as <em>usable, not strong</em>. An early or late window is offered only
+          when no good daytime is left, and is marked as such. A weak (✕) window is never offered.
         </p>
       </LearnSection>
 

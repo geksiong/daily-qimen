@@ -35,8 +35,20 @@ describe("dayAnswer", () => {
       }
     }
   });
+  it("says so when only an early or late time is left, and never presents it as a green light", () => {
+    const outside = cases.flat().filter((c) => c.a.time?.outside);
+    expect(outside.length).toBeGreaterThan(0);
+    for (const { a } of outside) {
+      expect(a.tone).not.toBe("green");
+      expect(a.why[2]!.text).toMatch(/early|late/);
+      if (a.kind === "good") expect(a.headline).toMatch(/early|late/);
+    }
+  });
   it("never tells anyone to put off medical care", () => {
-    for (const { a } of cases.flat().filter((c) => c.intent === "medical")) expect(a.avoid).toBe("Putting off care you need.");
+    for (const { a } of cases.flat().filter((c) => c.intent === "medical")) {
+      expect(a.avoid).toBe("Putting off care you need.");
+      expect(a.do).not.toMatch(/another day/);
+    }
   });
   it("answers for a fixed time: that hour, its strength, and first move or response by the hour stem", () => {
     const seen = new Set<string>();
