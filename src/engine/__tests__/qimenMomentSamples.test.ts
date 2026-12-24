@@ -41,13 +41,8 @@ const SAMPLES: readonly [number, Wall, string, PalaceNumber, Labels][] = [
   [14, [2026, 12, 22, 9, 1], "申酉", 6, { 4: "宮迫", 9: "宮迫", 3: "朱雀投江", 7: "重詐", 8: "門迫", 6: "白虎猖狂" }],
 ];
 
-/** Differences whose rule is not yet known (VERIFICATION V3.15), as palace, then − missing or + extra here. */
-const KNOWN_GAPS: Record<number, string[]> = {
-  9: ["6 −相佐"],
-  10: ["6 −地假", "6 +丁奇得使"],
-  12: ["9 −相佐", "2 +天遁"],
-  13: ["9 −相佐", "3 +丁奇得使", "7 −飛鳥跌穴", "7 +丙奇得使", "8 −地假", "1 −玉女守門"],
-};
+/** Sample 6 prints a shorter name for the pattern sample 13 calls 飛鳥跌穴; the app uses the full one. */
+const FULL_NAME: Record<string, string> = { "鳥穴": "飛鳥跌穴" };
 
 describe("moment samples, cast whole", () => {
   it.each(SAMPLES)("moment %i: void, horse, deity names and pattern names", (sample, wall, voids, horsePalace, labels) => {
@@ -58,14 +53,14 @@ describe("moment samples, cast whole", () => {
     const deities = OUTER.map((p) => plate.palaces[p].deity);
     expect(deities).toEqual(expect.arrayContaining(sample >= 10 && sample <= 13 ? ["bai_hu", "xuan_wu"] : ["gou_chen_deity", "zhu_que_deity"]));
     const gaps = OUTER.flatMap((p) => {
-      const printed = labels[p]?.split(" ") ?? [];
+      const printed = (labels[p]?.split(" ") ?? []).map((x) => FULL_NAME[x] ?? x);
       const ours = qimenCellAnnotations(plate, p).map((a) => a.hanzi);
       return [
         ...printed.filter((x) => !ours.includes(x)).map((x) => `${p} −${x}`),
         ...ours.filter((x) => !printed.includes(x)).map((x) => `${p} +${x}`),
       ];
     });
-    expect(gaps).toEqual(KNOWN_GAPS[sample] ?? []);
+    expect(gaps).toEqual([]); // − printed but missing here, + extra here
   });
 
   it("moment 14: every other field on the chart", () => {

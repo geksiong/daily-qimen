@@ -29,6 +29,7 @@ export function qimenCellAnnotations(plate: QimenPlate, palace: PalaceNumber): Q
   const has = (stem: Stem) => heaven.includes(stem);
   const wonder = THREE_WONDERS.some(has);
   const goodDoor = door !== null && SAN_JI_MEN.includes(door);
+  const leadDoorHere = palace === plate.zhiShiPalace;
   const result: QimenCellAnnotation[] = [];
   const add = (id: string, hanzi: string, tone: QimenCellAnnotation["tone"], when: boolean) => {
     if (when) result.push({ id, hanzi, tone });
@@ -41,18 +42,23 @@ export function qimenCellAnnotations(plate: QimenPlate, palace: PalaceNumber): Q
   add("yi_ascend", "乙奇昇殿", "favourable", has("yi") && palace === 3);
   add("bing_ascend", "丙奇昇殿", "favourable", has("bing") && palace === 9);
   add("ding_ascend", "丁奇昇殿", "favourable", has("ding") && palace === 7);
-  add("yi_de_shi", "乙奇得使", "favourable", has("yi") && earth === "ji");
-  add("bing_de_shi", "丙奇得使", "favourable", has("bing") && earth === "wu");
-  add("ding_de_shi", "丁奇得使", "favourable", has("ding") && earth === "ren");
+  // VERIFY: V3.15. The samples omit 得使 unless the lead door is here too; only one sample prints it.
+  add("yi_de_shi", "乙奇得使", "favourable", leadDoorHere && has("yi") && earth === "ji");
+  add("bing_de_shi", "丙奇得使", "favourable", leadDoorHere && has("bing") && earth === "wu");
+  add("ding_de_shi", "丁奇得使", "favourable", leadDoorHere && has("ding") && earth === "ren");
+  add("xiang_zuo", "相佐", "favourable", has(plate.xunShou.hiddenYi) && THREE_WONDERS.includes(earth));
   add("quan_yi", "權怡", "favourable", wonder && earth === plate.xunShou.hiddenYi);
   add("zhen_zha", "真詐", "favourable", wonder && goodDoor && deity === "tai_yin");
   add("chong_zha", "重詐", "favourable", wonder && goodDoor && deity === "jiu_di");
   add("xiu_zha", "休詐", "favourable", wonder && goodDoor && deity === "liu_he");
   add("gui_jia", "鬼假", "favourable", door === "si_door" && deity === "jiu_di" && (["ding", "ji", "gui"] as Stem[]).some(has));
+  add("di_jia", "地假", "favourable", door === "du" && (deity === "jiu_di" || deity === "tai_yin" || deity === "liu_he") && (["ding", "ji", "gui"] as Stem[]).some(has));
   add("ren_jia", "人假", "favourable", door === "jing_fear" && deity === "jiu_tian" && has("ren"));
-  add("tian_dun", "天遁", "favourable", has("bing") && (door === "kai" || (door === "sheng" && (earth === "ding" || earth === "wu"))));
-  add("niao_xue", "鳥穴", "favourable", has("bing") && earth === plate.xunShou.hiddenYi && (earth === "wu" || earth === "ji"));
-  add("yu_nv", "玉女", "favourable", has("ding") && door === plate.zhiShiDoor && palace === plate.zhiShiPalace);
+  // VERIFY: V3.15. 生 over 丁 or 戊 is classical; 開 over 丙 rests on one sample.
+  add("tian_dun", "天遁", "favourable", has("bing") && ((door === "kai" && earth === "bing") || (door === "sheng" && (earth === "ding" || earth === "wu"))));
+  add("niao_xue", "飛鳥跌穴", "favourable", has("bing") && earth === "wu");
+  add("yu_nv", "玉女", "favourable", has("ding") && door === plate.zhiShiDoor && leadDoorHere);
+  add("yu_nv_shou_men", "玉女守門", "favourable", leadDoorHere && earth === "ding");
 
   // Door/palace element relationships and six-instrument punishment.
   if (door !== null) {
