@@ -3,18 +3,17 @@
 import { useState } from "react";
 import { EFFECT_MARK, PERSONAL_STAR_COPY } from "@/content/annualForecastCopy";
 import { AREA_INFO, AREA_STATUS } from "@/content/lifeAreaCopy";
-import { getSetting, setSetting, yearReadingKey } from "@/db/repo";
+import { yearReadingKey } from "@/db/repo";
 import { luckIndexAt, type AnnualForecast, type Effect, type OutlookReason, type TransitReading } from "@/engine/annualForecast";
 import { BRANCH_INFO, ELEMENT_INFO, STEM_INFO, TEN_GOD_INFO } from "@/engine/glossary";
 import { LIFE_AREAS, type LifeArea } from "@/engine/lifeAreas";
 import type { Natal } from "@/engine/natal";
 import { FORECAST_GROUPS, forecastEvidence } from "@/lib/forecastEvidence";
-import { useData } from "../DataProvider";
 import { EvidenceTable } from "../today/EvidenceTable";
 import { PillarMatrix, type PillarColumn } from "../today/PillarMatrix";
-import { Button, inputClass } from "../ui/form";
 import { Zh } from "../ui/Zh";
 import { CARD, Heading, OutlookChip, type FormatDate } from "./ForecastParts";
+import { OwnReading } from "./OwnReading";
 import { YearSectors } from "./YearSectors";
 
 type Focus = { kind: "row"; id: string } | { kind: "pillar"; key: string } | { kind: "area"; area: LifeArea } | null;
@@ -99,7 +98,7 @@ export function PractitionerForecast({ profileId, forecast: f, natal, nowMs, dat
         </div>
       </section>
 
-      <OwnReading key={`${profileId}-${f.year}`} profileId={profileId} year={f.year} />
+      <OwnReading key={`${profileId}-${f.year}`} settingKey={yearReadingKey(profileId, f.year)} id="own-year-reading" label={`Your reading of ${f.year}, kept with this profile`} />
     </>
   );
 }
@@ -141,20 +140,5 @@ function MonthTable({ forecast: f, nowMs, date, picked, onPick }: { forecast: An
         </tbody>
       </table>
     </div>
-  );
-}
-
-function OwnReading({ profileId, year }: { profileId: string; year: number }) {
-  const { client, write } = useData();
-  const key = yearReadingKey(profileId, year);
-  const [saved, setSaved] = useState(() => client?.read((db) => getSetting<string>(db, key)) ?? "");
-  const [text, setText] = useState(saved);
-  const save = async () => { await write((db) => setSetting(db, key, text.trim())); setSaved(text.trim()); };
-  return (
-    <section aria-labelledby="own-reading" className="space-y-3">
-      <h2 id="own-reading"><label htmlFor="own-year-reading" className="flex items-baseline gap-2"><Zh serif className="text-xl">自断</Zh><span className="text-sm text-ink-soft">Your reading of {year}, kept with this profile</span></label></h2>
-      <textarea id="own-year-reading" rows={5} className={inputClass} value={text} onChange={(e) => setText(e.target.value)} placeholder="What you weigh differently, and what you expect to happen" />
-      <Button variant="secondary" disabled={text.trim() === saved} onClick={() => void save()}>{text.trim() === saved && saved ? "Saved" : "Save reading"}</Button>
-    </section>
   );
 }

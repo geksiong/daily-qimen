@@ -71,6 +71,7 @@ Status: `open` · `in_progress` · `verified` · `accepted` (owner keeps the rul
 | V6.6 | Life area wording (`lifeAreaCopy.ts`): statuses, advice, star notes and the rest-and-pace lines are this app's own. "Active" must read as neutral, and nothing may read as a health prediction | Practitioner and fluent-reader review | open |
 | V6.7 | Advisor answer wording on Today (`dayAnswerCopy.ts`, `dayAnswer.ts`): the kinds of day, what each topic suggests doing, preparing and avoiding, and the first-move and respond lines (`LEAD_COPY`), are this app's own. Nothing may promise a result or suggest delaying medical care. | Practitioner read-through | open |
 | V6.8 | Advisor answer wording on Qimen (`qimenAnswerCopy.ts`, `qimenAnswer.ts`): the plain topic names and the plain meaning given to each reason (void as "not ready yet", 反吟 as back and forth, 伏吟 as slow movement) are this app's own. Nothing may promise a result or suggest delaying medical care. | Practitioner and fluent-reader review | open |
+| V6.9 | Advisor birth-chart wording (`natalAnswerCopy.ts`, `natalAnswer.ts`): the everyday need given to each Ten God group, the strength lines, the decade lines, and reading a combination between two pillars as two areas of life that get along (and a clash, harm or punishment as friction) are this app's own. Nothing may judge the person or promise a result. | Practitioner and fluent-reader review | open |
 
 ## V4. Library assumptions (resolve in build step 0)
 | id | Item | Spec | Status |

@@ -76,11 +76,11 @@ App setting `chinese_labels`: `with_pinyin` (default) or `hanzi_only`, which dro
 **Accessibility:** a `<Term>` gets `aria-label` in English with the pinyin, e.g. "Open Door, Kāi Mén". Seals get `role="img"` and an English `aria-label`.
 
 ### 0.7 What each mode shows
-Advisor answers "what should I do, when, and why?": one combined answer, organised by decision. Practitioner answers "what is the evidence?": every factor in the order it is weighed, with the app's verdict last. They are different layouts over the same calculations, not one page with more or less detail. Advisor can always open the basis. Today (§3.1, §3.2), the annual forecast (§3.3, §3.4) and Qimen (§3.5, §3.6) follow this fully; the BaZi chart and Date Finder move to it next, in that order.
+Advisor answers "what should I do, when, and why?": one combined answer, organised by decision. Practitioner answers "what is the evidence?": every factor in the order it is weighed, with the app's verdict last. They are different layouts over the same calculations, not one page with more or less detail. Advisor can always open the basis. Today (§3.1, §3.2), the annual forecast (§3.3, §3.4), Qimen (§3.5, §3.6) and the BaZi chart (§3.7, §3.8) follow this fully; Date Finder moves to it next.
 
 | Screen | Advisor | Practitioner |
 |---|---|---|
-| BaZi chart | Pillars, Day Master, helpful elements and the current decade in plain English. One toggle opens the technical detail. | Ten Gods, hidden stems, support ratio, element weights, method, transformations (合化) and Nobleman (贵人) always shown. |
+| BaZi chart | What helps, the four parts of the chart and the ten-year periods in plain words, then the basis on request (§3.7). | Pillars and weights beside the evidence, the decades compared, then the app's reading and the practitioner's own (§3.8). |
 | Annual forecast | One answer for the year, areas of life, months, what else is worth knowing, then the basis on request (§3.3). | Pillars beside an evidence table, the months compared, then the app's reading and the practitioner's own (§3.4). |
 | Zodiac | Stars with meaning and suggestion. | Adds the placement rule of each star. |
 | Qimen (moment chart) | One answer for the moment and a direction; the plate and casting detail open on request (§3.5). | Full plate with 用神 and 日干 marked, beside the chosen palace in words and the evidence, then the app's reading and the practitioner's own (§3.6). |
@@ -184,6 +184,20 @@ Two columns from 1280px, one below that.
 3. **Evidence** (参断): the same Qimen rows as Today (`qimenEvidence`). Selecting a row marks its palaces.
 4. **The app's reading** (参考断语), then **own reading** (自断), saved as the journal entry's notes. A saved entry can be updated until the chart changes.
 5. The panel sits beside the plate from 1400px and below it on narrower screens, so the plate stays readable.
+
+### 3.7 BaZi chart, Advisor
+`AdvisorChart.tsx`, text from `natalAnswer.ts` and `natalAnswerCopy.ts`.
+1. **Answer card:** what the chart does best with (its first two favourable elements, as everyday needs), what the chart says, then practical suggestions labelled as the app's own words. "Go easier on" is the unfavourable element the chart has most of. The card has no good or bad colour, because it describes a person's chart.
+2. **The four parts:** each pillar with the area of life it stands for, then which areas support each other or pull apart.
+3. **Ten-year periods:** easier, even or slower, by the forecast's own decade rule (`luckEffect`), with a link to this year's forecast.
+4. **See the full basis:** the pillars with Ten Gods, hidden stems and relationships, the weights and method, and the years of the chosen decade.
+
+### 3.8 BaZi chart, Practitioner
+`PractitionerChart.tsx`, rows from `natalEvidence.ts`.
+1. **Pillars** beside 大运 (and 流年 in the current decade) and the element weights. They stay in view on wide screens.
+2. **Evidence:** 旺衰, one row per branch plus the stems, which add up to the support ratio (tested); 取用, the three methods side by side with the one in settings marked Counted; contacts; the decade and year; Nobleman. It filters by pillar.
+3. **Decades compared:** one row each. Choosing one shows it beside the chart, with its years below.
+4. **The app's reading,** including the elements all three methods favour, then **own reading** 自断, saved per profile.
 
 ## 3a. Navigation, Onboarding & Empty States
 - **Mobile-first.** Below 1024px: bottom tab bar with four primary destinations (`今日 Today · 八字 BaZi · 奇门 Qimen · 择日 Dates`) and `更多 More`. More opens a menu for Journal, Bone Weight, Learn, Settings and future secondary destinations. At 1024px and above: left sidebar. Profile switcher and mode toggle sit in the top bar.

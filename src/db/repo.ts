@@ -165,7 +165,7 @@ export function updateProfile(db: Database, id: string, patch: Partial<ProfileIn
 
 export function deleteProfile(db: Database, id: string): void {
   db.run("DELETE FROM profiles WHERE id = ?", [id]);
-  db.run("DELETE FROM settings WHERE key LIKE ?", [yearReadingKey(id, "%")]);
+  db.run("DELETE FROM settings WHERE key LIKE ? OR key = ?", [yearReadingKey(id, "%"), chartReadingKey(id)]);
 }
 
 // ── Journal ─────────────────────────────────────────────────────────────────
@@ -295,6 +295,9 @@ export function accuracyStats(db: Database, profileId: string): AccuracyStats {
 
 /** The practitioner's own reading of a year. Kept in settings, so it is backed up with everything else. */
 export const yearReadingKey = (profileId: string, year: number | "%") => `year_reading:${profileId}:${year}`;
+
+/** The practitioner's own reading of a birth chart. */
+export const chartReadingKey = (profileId: string) => `chart_reading:${profileId}`;
 
 export function getSetting<T>(db: Database, key: string): T | null {
   const r = one(db, "SELECT value_json FROM settings WHERE key = ?", [key]);
