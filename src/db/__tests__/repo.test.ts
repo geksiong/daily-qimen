@@ -4,7 +4,7 @@ import { DEFAULT_SCHOOL_CONFIG } from "@/engine/schoolConfig";
 import { LATEST_VERSION } from "../migrations";
 import {
   accuracyStats, createEntry, createProfile, deleteProfile, dueForReview, getSetting, listEntries,
-  listProfiles, migrate, setOutcome, setSetting, updateProfile, userVersion, uuid, validateBackup, yearReadingKey,
+  listProfiles, migrate, setOutcome, setSetting, updateProfile, userVersion, uuid, validateBackup, yearReadingKey, chartReadingKey,
   type JournalInput, type ProfileInput,
 } from "../repo";
 
@@ -45,7 +45,11 @@ describe("profiles", () => {
     createEntry(db, entry(p.id));
     setSetting(db, yearReadingKey(p.id, 2026), "mine");
     setSetting(db, yearReadingKey("other", 2026), "kept");
+    setSetting(db, chartReadingKey(p.id), "mine");
+    setSetting(db, chartReadingKey("other"), "kept");
     deleteProfile(db, p.id);
+    expect(getSetting(db, chartReadingKey(p.id))).toBeNull();
+    expect(getSetting(db, chartReadingKey("other"))).toBe("kept");
     expect(getSetting(db, yearReadingKey(p.id, 2026))).toBeNull();
     expect(getSetting(db, yearReadingKey("other", 2026))).toBe("kept");
     expect(listProfiles(db)).toHaveLength(0);

@@ -201,26 +201,33 @@ export const STRENGTH = { strongAbove: 0.5, weakBelow: 0.35, specialBelow: 0.15,
 
 export type ElementWeights = Record<Element, number>;
 
-export function elementWeights(p: NatalPillars, transformations: readonly Transformation[] = []): ElementWeights {
-  const w: ElementWeights = { wood: 0, fire: 0, earth: 0, metal: 0, water: 0 };
+const noWeights = (): ElementWeights => ({ wood: 0, fire: 0, earth: 0, metal: 0, water: 0 });
+
+/** What each stem and branch adds to the element weights. The Day Master itself is not weighed. */
+export function weightParts(p: NatalPillars, transformations: readonly Transformation[] = []): { slot: Slot; part: "stem" | "branch"; weights: ElementWeights }[] {
   const stemOverride = new Map<Slot, Element>();
   const branchOverride = new Map<Slot, Element>();
   for (const t of transformations) {
     for (const s of t.slots) (t.type === "stem_combo" ? stemOverride : branchOverride).set(s, t.element);
   }
-  for (const s of ["year", "month", "hour"] as const) {
-    const pl = p[s];
-    if (pl) w[stemOverride.get(s) ?? STEM_INFO[pl.stem].element] += 1;
+  const out: ReturnType<typeof weightParts> = [];
+  for (const slot of ["year", "month", "hour"] as const) {
+    const pl = p[slot];
+    if (pl) out.push({ slot, part: "stem", weights: { ...noWeights(), [stemOverride.get(slot) ?? STEM_INFO[pl.stem].element]: 1 } });
   }
-  for (const s of SLOTS) {
-    const pl = p[s];
+  for (const slot of SLOTS) {
+    const pl = p[slot];
     if (!pl) continue;
-    const mult = s === "month" ? STRENGTH.monthMultiplier : 1;
-    const hidden = hiddenStemsOf(pl.branch);
-    const over = branchOverride.get(s);
-    if (over) w[over] += mult * hidden.reduce((n, h) => n + HIDDEN_WEIGHT[h.type], 0);
-    else for (const h of hidden) w[STEM_INFO[h.stem].element] += mult * HIDDEN_WEIGHT[h.type];
+    const mult = slot === "month" ? STRENGTH.monthMultiplier : 1, over = branchOverride.get(slot), weights = noWeights();
+    for (const h of hiddenStemsOf(pl.branch)) weights[over ?? STEM_INFO[h.stem].element] += mult * HIDDEN_WEIGHT[h.type];
+    out.push({ slot, part: "branch", weights });
   }
+  return out;
+}
+
+export function elementWeights(p: NatalPillars, transformations: readonly Transformation[] = []): ElementWeights {
+  const w = noWeights();
+  for (const part of weightParts(p, transformations)) for (const e of ELEMENTS) w[e] += part.weights[e];
   return w;
 }
 

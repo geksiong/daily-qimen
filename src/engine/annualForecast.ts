@@ -122,6 +122,13 @@ const controls = (a: Stem, b: Stem) => controllerOf(STEM_INFO[b].element) === ST
 const samePolarity = (a: Stem, b: Stem) => STEM_INFO[a].polarity === STEM_INFO[b].polarity;
 const combines = (a: Stem, b: Stem) => STEM_COMBOS.some(([x, y]) => (x === a && y === b) || (x === b && y === a));
 
+/** A decade on its own: helpful or not only when stem and branch agree (盖头截脚，吉凶减半). */
+export function luckEffect(natal: Natal, luck: LuckPillar): { branchFavourable: boolean; stemFavourable: boolean; effect: Effect } {
+  const good = (e: Element) => natal.analysis.yongShen.favourable.includes(e);
+  const branchFavourable = good(mainElement(luck.pillar.branch)), stemFavourable = good(STEM_INFO[luck.pillar.stem].element);
+  return { branchFavourable, stemFavourable, effect: branchFavourable !== stemFavourable ? 0 : branchFavourable ? 1 : -1 };
+}
+
 /**
  * Ordered judgement of a year or month (DOMAIN §3.5). VERIFY: V2.9.
  * The principles come from 《滴天髓阐微》 (岁运, 地支) and 《三命通会》 卷二 (论太岁, 总论岁运); how far each one
@@ -208,9 +215,8 @@ export function judge(
       reasons.push({ rule: "year_equals_luck", harsh, effect: harsh ? -1 : 0 });
       if (harsh) level -= 1;
     }
-    const branchFavourable = good(mainElement(luck.pillar.branch)), stemFavourable = good(STEM_INFO[luck.pillar.stem].element);
-    const effect: Effect = branchFavourable === stemFavourable ? effectOf(branchFavourable) : 0; // 盖头截脚，吉凶减半
-    reasons.push({ rule: "luck", branchFavourable, stemFavourable, effect });
+    const decade = luckEffect(natal, luck), { effect } = decade;
+    reasons.push({ rule: "luck", ...decade });
     level += effect;
 
     // 战: 岁克运，日主喜庚则凶，喜丙则吉. A stem pair that combines is 和, not 战, and is already "bound" in step 1.
