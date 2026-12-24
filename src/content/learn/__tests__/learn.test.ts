@@ -61,7 +61,7 @@ describe("worked example (Learn → Qimen) matches the engine", () => {
     expect([p.zhiFuStar, p.zhiShiDoor, p.leadPalace, p.zhiFuPalace, p.zhiShiPalace]).toEqual(["peng", "xiu", 1, 9, 2]);
     expect(p.starFanYin).toBe(true);
     expect(p.palaces[7].door).toBe("sheng");
-    expect([2, 7, 6, 1, 8, 3, 4].map((n) => p.palaces[n as 2].deity)).toEqual(["teng_she", "tai_yin", "liu_he", "bai_hu", "xuan_wu", "jiu_di", "jiu_tian"]);
+    expect([2, 7, 6, 1, 8, 3, 4].map((n) => p.palaces[n as 2].deity)).toEqual(["teng_she", "tai_yin", "liu_he", "gou_chen_deity", "zhu_que_deity", "jiu_di", "jiu_tian"]);
     expect(p.palaces[6].kongWang && p.palaces[6].yiMa).toBe(true);
   });
 });

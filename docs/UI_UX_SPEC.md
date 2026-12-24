@@ -240,7 +240,8 @@ Two columns from 1280px, one below that.
 - Practitioner mode shows the full form. Advisor mode shows "Using standard settings" (or custom) first, and "Change school settings" opens the same form.
 - Grouped as **BaZi** (Zi hour, Yong Shen method, manual favourable elements, transformations), **Qimen** (layout, Ju method, center borrowing, fifth and sixth deities (Zhuan Pan only), Fei Pan direction (Fei Pan only)) and **Almanac** (Tong Shu signal, Five Yellow, San Sha). The app-level scrubber day boundary sits under **Display**.
 - Each option has a one-line explanation and the hanzi term. Options marked simplified or provisional in `VERIFICATION.md` carry a small "simplified" or "provisional" tag.
-- "Reset to defaults" and "Copy settings to all profiles" buttons. New profiles start from `settings.default_school_config`.
+- The default option of each setting is marked "default", and a line lists which settings differ from it.
+- "Reset to defaults" (also in the BaZi and Qimen chart settings, where it covers only the settings shown) and "Copy settings to all profiles" buttons. New profiles start from `settings.default_school_config`.
 - Every chart header shows a compact config chip (e.g. `转盘 · 拆补 · 寄坤`). Tapping it opens this panel.
 
 ## 3c. Learn (`/learn/`, `/learn/<topic>/`)

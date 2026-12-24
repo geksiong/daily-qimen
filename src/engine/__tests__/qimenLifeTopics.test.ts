@@ -8,7 +8,7 @@ import { wallToInstant } from "../solarTime";
 const RING: PalaceNumber[] = [4, 9, 2, 3, 7, 8, 1, 6];
 const zone = "Asia/Singapore";
 const cast = ([year, month, day, hour, minute]: readonly number[], config = {}) => castQimen({
-  epochMs: wallToInstant({ year, month, day, hour, minute, second: 0 }, zone).epochMs, zone, longitude: null,
+  epochMs: wallToInstant({ year, month, day, hour, minute, second: 0 }, zone).epochMs, zone, longitude: null, chart: "birth",
   config: { ...DEFAULT_SCHOOL_CONFIG, use_true_solar_time: false, ...config },
 });
 

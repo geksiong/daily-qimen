@@ -47,7 +47,7 @@ Today hub, scrubber, Qimen caster and date finder use the app-level `current_loc
 Stored per profile in `school_config_json`. All options ship in v1. Defaults are shown first; missing keys fall back to the default (forward-compatible).
 ```jsonc
 {
-  "use_true_solar_time": true,
+  "use_true_solar_time": false,               // off by default since engine 0.13.0; saved profiles keep their value
   "bazi_zi_hour": "split",                    // split | unified
   "bazi_methodology": "ziping",
   "bazi_yong_shen_method": "strength",        // strength | tiao_hou | ge_ju | manual   (D6, §3.3)
@@ -56,10 +56,10 @@ Stored per profile in `school_config_json`. All options ship in v1. Defaults are
   "qimen_layout": "zhuan_pan",                // zhuan_pan | fei_pan                  (D2, §4.5 / §4.6)
   "qimen_ju_method": "zhi_run",               // zhi_run | chai_bu                    (D3, §4.2)
   "qimen_center_borrow": "kun_2",             // kun_2 | gen_8 | by_dun               (D4, §4.5)
-  "qimen_deity_pair": "bai_hu_xuan_wu",       // bai_hu_xuan_wu | yang_gou_chen_zhu_que | yin_gou_chen_zhu_que (D5, Zhuan Pan only)
+  "qimen_deity_pair": "yang_gou_chen_zhu_que", // yang_gou_chen_zhu_que | always_bai_hu_xuan_wu | yin_gou_chen_zhu_que (D5, Zhuan Pan only)
   "qimen_fei_pan_direction": "follow_dun",    // follow_dun | always_forward          (§4.6)
-  "qimen_void_basis": "day",                   // day | hour                            (§4.7)
-  "qimen_horse_basis": "day",                  // day | hour                            (§4.7)
+  "qimen_void_basis": "by_chart",              // by_chart | always_day | hour           (§4.7)
+  "qimen_horse_basis": "by_chart",             // by_chart | always_day | hour           (§4.7)
   "tong_shu_day_signal": "officer_verse",     // officer_verse | twelve_god | both    (D12, §5.2)
   "five_yellow_basis": "annual",              // annual | annual_monthly | daily      (D14, §6.3)
   "san_sha_basis": "day"                      // day | year | year_and_day            (D15, §6.3)
@@ -278,11 +278,11 @@ Sequence `[wu, ji, geng, xin, ren, gui, ding, bing, yi]`. Place `wu` in palace =
 6. **Heaven-plate stems:** each star carries the earth-plate stem of its home palace. The palace holding `qin`'s companion star also shows the center's earth stem (two heaven stems).
 7. **Doors:** `steps = i mod 10`. From `L`, move `steps` palaces numerically (Yang `+1`, Yin `−1`, wrapping, including 5). Landing `D = r(landing)`. Rotate all doors as a ring so the Zhi Shi door lands on `D`.
 8. **Deities (D5, `qimen_deity_pair`):** `zhi_fu_deity` sits in `T`. The other 7 follow the sequence along the ring: clockwise in Yang Dun, counter-clockwise in Yin Dun.
-   - `bai_hu_xuan_wu` (default): GLOSSARY §9 (… 白虎 玄武 …) in both Duns, as in 《遁甲演义》.
-   - `yang_gou_chen_zhu_que`: slots 4–5 are `gou_chen_deity`, `zhu_que_deity` in Yang Dun, and 白虎 玄武 in Yin Dun. The Fei Pan sequences (§4.6) use the same pairing.
+   - `always_bai_hu_xuan_wu`: GLOSSARY §9 (… 白虎 玄武 …) in both Duns, as in 《遁甲演义》.
+   - `yang_gou_chen_zhu_que` (default since engine 0.12.0, as in all 14 moment samples): slots 4–5 are `gou_chen_deity`, `zhu_que_deity` in Yang Dun, and 白虎 玄武 in Yin Dun. The Fei Pan sequences (§4.6) use the same pairing.
    - `yin_gou_chen_zhu_que`: the reverse, 勾陈 朱雀 in Yin Dun only (VERIFICATION V3.14).
    - The switch follows the chart's Dun, so under `zhi_run` it can fall some days from the solstice.
-   - Configs saved before engine 0.4.0 used `qimen_yin_dun_deities`; its `gou_chen_zhu_que` is read as `yin_gou_chen_zhu_que`.
+   - Configs saved before engine 0.4.0 used `qimen_yin_dun_deities`; its `gou_chen_zhu_que` is read as `yin_gou_chen_zhu_que`. Configs holding the former default `bai_hu_xuan_wu` load as `yang_gou_chen_zhu_que`.
 
 ### 4.6 Fei Pan heaven plate (`qimen_layout: fei_pan`)
 All nine palaces are used, center included; nothing is borrowed except the Zhi Shi door when `L = 5`. Fly function: `fly(p, n) = ((p − 1 + n·dir) mod 9 + 9) mod 9 + 1`, where `dir = +1` for Yang Dun and `−1` for Yin Dun under `qimen_fei_pan_direction: follow_dun` (default), or always `+1` under `always_forward`.
@@ -297,8 +297,9 @@ All nine palaces are used, center included; nothing is borrowed except the Zhi S
 Formations, Kong Wang, Travelling Horse, Yong Shen palaces and the Qimen signal (§4.7–4.9) apply unchanged. A palace with no door counts as "not San Ji Men".
 
 ### 4.7 Markers & formations
-- **Kong Wang:** by the selected day (default) or hour xun — 甲子:戌亥, 甲戌:申酉, 甲申:午未, 甲午:辰巳, 甲辰:寅卯, 甲寅:子丑 → palaces via GLOSSARY §3. Mark `空`.
-- **Travelling Horse:** from the selected day (default) or hour branch triad (§6.1) → palace. Mark `马`. The two bases are configured independently per profile.
+- **Kong Wang:** by the day or hour xun — 甲子:戌亥, 甲戌:申酉, 甲申:午未, 甲午:辰巳, 甲辰:寅卯, 甲寅:子丑 → palaces via GLOSSARY §3. Mark `空`.
+- **Travelling Horse:** from the day or hour branch triad (§6.1) → palace. Mark `马`.
+- **Void and Horse basis:** `by_chart` (default) uses the day pillar on birth charts and the hour pillar on moment charts, as all 14 moment samples and the birth samples checked (1, 2, 6) do. `always_day` and `hour` apply to both. The two are configured independently per profile. Profiles saved with the former default `day` load as `by_chart`.
 - **Fu Yin (Zhuan Pan):** `k === 0` (stars at home); door Fu Yin if doors at home. Fei Pan: §4.6 step 5.
 - **Fan Yin (Zhuan Pan):** `k === 4` (stars opposite); door Fan Yin likewise. Fei Pan: §4.6 step 5.
 - **Men Po** (per palace): door element controls palace element.

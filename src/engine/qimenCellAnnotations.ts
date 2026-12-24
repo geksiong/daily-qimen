@@ -21,7 +21,8 @@ const THREE_WONDERS: readonly Stem[] = ["yi", "bing", "ding"];
 export function qimenCellAnnotations(plate: QimenPlate, palace: PalaceNumber): QimenCellAnnotation[] {
   if (palace === 5) return [];
   const cell = plate.palaces[palace];
-  const heaven = cell.heavenStems;
+  // The samples name patterns from the main heaven stem only, not the one that travels with 天禽.
+  const heaven = cell.heavenStems.slice(0, 1);
   const earth = cell.earthStem;
   const door = cell.door;
   const deity = cell.deity;
@@ -60,7 +61,7 @@ export function qimenCellAnnotations(plate: QimenPlate, palace: PalaceNumber): Q
     add("men_po", "門迫", "adverse", ELEMENT_INFO[doorElement].controls === palaceElement);
     add("gong_po", "宮迫", "adverse", ELEMENT_INFO[palaceElement].controls === doorElement);
   }
-  add("ji_xing", "擊刑", "adverse", cell.jiXing.length > 0);
+  add("ji_xing", "擊刑", "adverse", cell.jiXing.some(has));
 
   for (const stem of heaven) {
     if (TOMB_PALACE[stem] === palace) {

@@ -13,7 +13,7 @@ A privacy-first, 100% static browser application (`output: 'export'`) that unifi
 
 1. **Multi-Profile Management & Onboarding:**
    - Create, edit, and switch user profiles (Name, Birth Date, Birth Time, Birth City/Coordinates, Gender).
-   - Automatic True Solar Time (Longitude + Equation of Time) adjustment with visible offset badge.
+   - Optional True Solar Time (Longitude + Equation of Time) adjustment, off by default, with visible offset badge.
    - Graceful handling of unknown birth times (3-pillar BaZi fallback mode).
 2. **Unified "Today" Hub:**
    - **One best time:** every part of the app names the same best window left today (`DOMAIN_ENGINE_SPEC.md` §8).

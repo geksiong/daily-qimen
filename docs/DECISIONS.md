@@ -13,7 +13,7 @@ Config keys live in the profile's `school_config_json` (DOMAIN §2.1) unless mar
 | D2 | Qimen layout | Zhuan Pan | `zhuan_pan`, `fei_pan`; **both ship in v1** | `qimen_layout` | Engine §4.5, §4.6 | confirmed |
 | D3 | Ju method | Zhi Run (changed from Chai Bu on 2026-12-02) | `zhi_run`, `chai_bu`; **both ship in v1** | `qimen_ju_method` | Engine §4.2 | confirmed |
 | D4 | Center palace borrowing | `kun_2` | `kun_2`, `gen_8`, `by_dun` (Yang→8, Yin→2) | `qimen_center_borrow` | Engine §4.5 | configurable |
-| D5 | Zhuan Pan fifth and sixth deities | `bai_hu_xuan_wu` | `bai_hu_xuan_wu`, `yang_gou_chen_zhu_que`, `yin_gou_chen_zhu_que` | `qimen_deity_pair` | Engine §4.5 | configurable |
+| D5 | Zhuan Pan fifth and sixth deities | `yang_gou_chen_zhu_que` (changed from 白虎 玄武 all year on 2026-12-24) | `yang_gou_chen_zhu_que`, `always_bai_hu_xuan_wu`, `yin_gou_chen_zhu_que` | `qimen_deity_pair` | Engine §4.5 | configurable |
 | D6 | BaZi Yong Shen method | `strength` (扶抑) | `strength`, `tiao_hou` (simplified), `ge_ju` (simplified), `manual` | `bazi_yong_shen_method` | Engine §3.3 | configurable |
 | D7 | Element transformations | `display_only` | `display_only`, `evaluate` | `bazi_transformations` | Engine §3.4 | configurable |
 | D8 | Pillar time sources | Year/Month + Qimen term from UTC instant; Day/Hour from local TST | — | — | Engine §1.3 | default |
@@ -37,5 +37,6 @@ Config keys live in the profile's `school_config_json` (DOMAIN §2.1) unless mar
 | D26 | Mode objectives | Advisor gives one combined answer; Practitioner lays out evidence with the app's verdict last | — | — | UI §0.7, §3 | confirmed |
 | D27 | Best time on Today | First strong daytime window (07:00–21:00), else the first mixed one with favourable Qimen, shown as "usable, not strong". An early or late one only when no good daytime is left, and labelled so | — | — | Engine §8 | confirmed |
 | D28 | Fixed time on Today | Advisor answers for the chosen window; the hour stem (五阳时 / 五阴时) says whether to move first or respond | Palace stems (32% opposite to the star rule) | — | Engine §4.8 | confirmed |
+| D29 | True Solar Time | Off (changed from on, 2026-12-24): the sample charts use clock time. Saved profiles keep their value | On | `use_true_solar_time` | Engine §1.2 | confirmed |
 
 Methods that are simplified or provisional are tracked in `VERIFICATION.md`.

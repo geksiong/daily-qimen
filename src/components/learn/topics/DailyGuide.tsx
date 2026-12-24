@@ -95,7 +95,7 @@ export function DailyGuide() {
           <li>The hour&rsquo;s branch does not clash your day branch.</li>
           <li>The Qimen signal for your intent is green.</li>
         </ul>
-        <p>Three points is ✓, two is ~, and one or none is ✕. Block edges follow True Solar Time, which is why they rarely fall on the hour.</p>
+        <p>Three points is ✓, two is ~, and one or none is ✕. Blocks change on the odd hours by the clock. With True Solar Time turned on they follow the sun instead, so they rarely fall on the hour.</p>
       </LearnSection>
 
       <LearnSection id="direction" title="Choosing a direction" hanzi="方位" pinyin="Fāngwèi">

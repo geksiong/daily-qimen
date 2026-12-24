@@ -77,7 +77,7 @@ export function ProfileForm({ initial, onSaved, submitLabel = "Save profile" }: 
 
       <Field
         label="Birthplace" hanzi="出生地" htmlFor="pf-city"
-        help={manual ? "Coordinates in decimal degrees; east and north are positive." : "Sets the time zone and the longitude used for True Solar Time."}
+        help={manual ? "Coordinates in decimal degrees; east and north are positive." : "Sets the time zone, and the longitude for True Solar Time if you turn it on in Settings."}
       >
         {manual ? (
           <div className="grid gap-3 sm:grid-cols-3">
@@ -121,7 +121,7 @@ export function ProfileForm({ initial, onSaved, submitLabel = "Save profile" }: 
             <Zh serif>{[preview.pillars.year, preview.pillars.month, preview.pillars.day].map((p) => p.hanzi).join(" ")} {preview.pillars.hour?.hanzi ?? "··"}</Zh>
           </p>
           <p className="mt-1 text-xs text-ink-faint">
-            {preview.tstApplied ? `True Solar Time ${formatOffsetBadge(preview.tstOffsetMinutes)} from the clock.` : "True Solar Time not applied (no birthplace or birth time)."}
+            {preview.tstApplied ? `True Solar Time ${formatOffsetBadge(preview.tstOffsetMinutes)} from the clock.` : input.schoolConfig.use_true_solar_time ? "True Solar Time not applied (no birthplace or birth time)." : "Uses clock time. True Solar Time is off in Settings."}
             {preview.shiftedFromGap ? " That clock time did not exist (daylight-saving change); it was moved forward." : ""}
           </p>
         </div>

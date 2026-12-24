@@ -110,7 +110,7 @@ export function Qimen() {
           <li>That Yi&rsquo;s earth-plate palace is the lead palace. The star whose home is there becomes the <strong>Zhi Fu</strong> (值符, duty chief), and the door whose home is there becomes the <strong>Zhi Shi</strong> (值使, duty envoy).</li>
           <li>The Zhi Fu star moves to the palace where the hour&rsquo;s stem sits on the earth plate. The other stars keep their order around the ring, and each carries its home earth stem with it, forming the heaven plate.</li>
           <li>The Zhi Shi door moves one palace per hour elapsed in the xun, counted in number order. The other doors rotate with it.</li>
-          <li>The eight deities start with 值符 on the Zhi Fu star&rsquo;s new palace and run clockwise in Yang Dun, counter-clockwise in Yin Dun: <Zh>{DEITY_ORDER.map((d) => QIMEN_DEITY_INFO[d].hanzi).join(" ")}</Zh>. Some schools use 勾陈 and 朱雀 in place of 白虎 and 玄武 for half the year, most often in Yang Dun. Choose the version in School Settings.</li>
+          <li>The eight deities start with 值符 on the Zhi Fu star&rsquo;s new palace and run clockwise in Yang Dun, counter-clockwise in Yin Dun: <Zh>{DEITY_ORDER.map((d) => QIMEN_DEITY_INFO[d].hanzi).join(" ")}</Zh>. In Yang Dun, 勾陈 and 朱雀 take the place of 白虎 and 玄武 by default. Schools differ on this, so you can change it in School Settings.</li>
         </ol>
       </LearnSection>
 
@@ -152,7 +152,7 @@ export function Qimen() {
       <LearnSection id="markers" title="Void, Travelling Horse and formations" hanzi="空亡 · 驿马 · 格局" pinyin="Kōngwáng · Yìmǎ · Géjú">
         <ul className="ml-5 list-disc space-y-2 max-w-prose">
           <li><strong>空 Void (Kong Wang):</strong> the two branches missing from the selected hour or day pillar&rsquo;s xun. Their palaces are &ldquo;empty&rdquo;: what is promised there tends not to arrive, or arrives late.</li>
-          <li><strong>马 Travelling Horse (Yi Ma):</strong> the travel and movement palace, from the selected hour or day branch&rsquo;s three-harmony group. Choose each basis in School Settings.</li>
+          <li><strong>马 Travelling Horse (Yi Ma):</strong> the travel and movement palace, from the selected hour or day branch&rsquo;s three-harmony group. By default both use the day pillar on a birth chart and the hour pillar on a moment chart; you can change each in School Settings.</li>
         </ul>
         <RefTable head={["Formation", "English", "What it means", "How it is detected"]}>
           <tr><td><Zh>{FORMATION_LABEL.fu_yin.hanzi}</Zh></td><td>{FORMATION_LABEL.fu_yin.english}</td><td className="text-ink-soft">Everything sits at home; matters stall or repeat.</td><td className="text-ink-soft">Stars at their home palaces</td></tr>
@@ -211,7 +211,7 @@ export function Qimen() {
             <li>The 乙丑 hour belongs to the 甲子 xun, which hides behind 戊. 戊 sits in palace 1, so the lead palace is 1: Zhi Fu is <Zh>天蓬</Zh> and Zhi Shi is <Zh>休门</Zh>.</li>
             <li>The hour stem 乙 sits in palace 9 on the earth plate, so 天蓬 moves from 1 to 9. That is four steps round the ring, so every star lands opposite home: <strong>Reversal (反吟)</strong>.</li>
             <li>One hour has passed in the xun, so 休门 moves one palace from 1 to 2. The other doors rotate with it, putting 生门 in 7.</li>
-            <li>Deities start with 值符 in palace 9 and run clockwise: 腾蛇 2, 太阴 7, 六合 6, 白虎 1, 玄武 8, 九地 3, 九天 4.</li>
+            <li>Deities start with 值符 in palace 9 and run clockwise: 腾蛇 2, 太阴 7, 六合 6, 勾陈 1, 朱雀 8, 九地 3, 九天 4.</li>
             <li>Void for the 甲子 xun is 戌亥, palace 6 (marked 空). The Travelling Horse for 丑 is 亥, also palace 6 (马).</li>
           </ol>
         </div>

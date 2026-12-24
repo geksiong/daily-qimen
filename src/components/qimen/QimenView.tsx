@@ -96,7 +96,7 @@ export function QimenView() {
     : when ? fromLocalInput(when, location.tz) : null;
   const result = useMemo(() => {
     if (!activeProfile || epochMs === null) return null;
-    const chart = castQimen({ epochMs, zone: chartZone, longitude: chartLongitude, config: activeProfile.schoolConfig });
+    const chart = castQimen({ epochMs, zone: chartZone, longitude: chartLongitude, config: activeProfile.schoolConfig, chart: useBirth ? "birth" : "moment" });
     if (useBirth) return { chart, analysis: null, direction: null };
     const analysis = analyseIntent(chart.plate, intent, chart.pillars.day.index);
     const w = instantToWall(epochMs, chartZone);

@@ -15,15 +15,17 @@ describe("buildToday", () => {
     for (const intent of INTENTS) {
       const m = buildToday({ ...base, intent, epochMs: at(29, 14, 30) });
       expect(m.date).toEqual({ year: 2026, month: 11, day: 29 });
-      expect(m.selected.window.branch).toBe("wei"); // 14:30 clock ≈ 13:37 TST → 未
+      expect(m.selected.window.branch).toBe("wei"); // 未 runs 13:00–15:00
       expect(m.almanac.officer).toBe("cheng");
       expect(m.signals.qimen).toBe(m.selected.qimen.signal);
       expect(m.resolution.state).toBeTruthy();
     }
   });
   it("rolls over to the next day once the late-evening Zi window starts", () => {
-    // Zi starts 23:00 TST ≈ 23:53 clock in Singapore.
-    expect(buildToday({ ...base, epochMs: at(29, 23, 30) }).date.day).toBe(29);
+    expect(buildToday({ ...base, epochMs: at(29, 22, 59) }).date.day).toBe(29);
+    // With True Solar Time, Zi starts at 23:00 by the sun ≈ 23:53 clock in Singapore.
+    expect(buildToday({ ...base, config: { ...DEFAULT_SCHOOL_CONFIG, use_true_solar_time: true }, epochMs: at(29, 23, 30) }).date.day).toBe(29);
+    expect(buildToday({ ...base, epochMs: at(29, 23, 30) }).date.day).toBe(30);
     const late = buildToday({ ...base, epochMs: at(29, 23, 59) });
     expect(late.date.day).toBe(30);
     expect(late.selected.window.branch).toBe("zi");
