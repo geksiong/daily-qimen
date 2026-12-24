@@ -27,7 +27,10 @@ describe("moment chart cell annotations", () => {
     expect(fixture(4, ["yi"], "xin", "du", "jiu_tian")).toContain("乙奇旺相");
     expect(fixture(3, ["yi"], "geng", "jing_view", "liu_he")).toContain("乙奇昇殿");
     expect(fixture(9, ["bing"], "ren", "sheng", "jiu_di", "ren")).toEqual(expect.arrayContaining(["丙奇昇殿", "重詐", "權怡"]));
-    expect(fixture(2, ["bing"], "wu", "si_door", "jiu_tian", "wu")).toEqual(expect.arrayContaining(["丙奇得使", "鳥穴"]));
+    expect(fixture(2, ["bing"], "wu", "si_door", "jiu_tian", "wu")).toContain("飛鳥跌穴");
+    expect(fixture(2, ["bing"], "ren", "kai", "jiu_tian")).not.toContain("天遁");
+    for (const deity of ["jiu_di", "tai_yin", "liu_he"] as const) expect(fixture(8, ["ji"], "yi", "du", deity)).toContain("地假");
+    expect(fixture(6, ["wu"], "yi", "jing_view", "zhi_fu_deity", "wu")).toContain("相佐");
     expect(fixture(4, ["ji"], "geng", "si_door", "jiu_di")).toContain("鬼假");
     expect(fixture(7, ["ren"], "ji", "jing_fear", "jiu_tian")).toContain("人假");
     expect(fixture(8, ["yi"], "ding", "sheng", "liu_he")).toContain("休詐");
@@ -36,6 +39,17 @@ describe("moment chart cell annotations", () => {
     const leadPalace = plate.zhiShiPalace;
     plate.palaces[leadPalace] = { ...plate.palaces[leadPalace], heavenStems: ["ding"], door: plate.zhiShiDoor };
     expect(qimenCellAnnotations(plate, leadPalace).map((a) => a.hanzi)).toContain("玉女");
+    const at = (heaven: Stem, earth: Stem, palace: PalaceNumber) => {
+      const cell = { ...plate.palaces[palace], heavenStems: [heaven], earthStem: earth };
+      return qimenCellAnnotations({ ...plate, palaces: { ...plate.palaces, [palace]: cell } }, palace).map((a) => a.hanzi);
+    };
+    const elsewhere = ([1, 2, 3, 4] as PalaceNumber[]).find((p) => p !== leadPalace)!;
+    expect(at("wu", "ding", leadPalace)).toContain("玉女守門");
+    expect(at("wu", "ding", elsewhere)).not.toContain("玉女守門");
+    for (const [heaven, earth, name] of [["yi", "ji", "乙奇得使"], ["bing", "wu", "丙奇得使"], ["ding", "ren", "丁奇得使"]] as const) {
+      expect(at(heaven, earth, leadPalace)).toContain(name);
+      expect(at(heaven, earth, elsewhere)).not.toContain(name);
+    }
   });
 
   it("recognises the reference's black stem and palace conditions", () => {
