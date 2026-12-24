@@ -24,12 +24,15 @@ import { FORMATION_LABEL, symbolText } from "./format";
  * `debated`: schools differ, and this app does not count it here.
  */
 export type EvidenceWeight = "reading" | "hour" | "reference" | "debated";
-export const EVIDENCE_GROUPS = ["almanac", "chart", "hour", "qimen"] as const;
-export type EvidenceGroup = (typeof EVIDENCE_GROUPS)[number];
+export const EVIDENCE_GROUPS = [
+  { id: "almanac", hanzi: "通书", english: "Almanac" }, { id: "chart", hanzi: "八字", english: "The day against your chart" },
+  { id: "hour", hanzi: "时辰", english: "The hour" }, { id: "qimen", hanzi: "奇门", english: "Qimen this hour" },
+] as const;
+export type EvidenceGroup = (typeof EVIDENCE_GROUPS)[number]["id"];
 
-export interface EvidenceRow {
+export interface EvidenceRow<G extends string = string> {
   id: string;
-  group: EvidenceGroup;
+  group: G;
   hanzi: string;
   english: string;
   finding: string;
@@ -42,8 +45,8 @@ export interface EvidenceRow {
 
 const palaceName = (p: PalaceNumber) => `${PALACE_INFO[p].hanzi}${p} ${PALACE_INFO[p].direction}`;
 
-export function todayEvidence(m: TodayModel, natal: Natal, intent: Intent, config: Pick<SchoolConfig, "tong_shu_day_signal">): EvidenceRow[] {
-  const rows: EvidenceRow[] = [];
+export function todayEvidence(m: TodayModel, natal: Natal, intent: Intent, config: Pick<SchoolConfig, "tong_shu_day_signal">): EvidenceRow<EvidenceGroup>[] {
+  const rows: EvidenceRow<EvidenceGroup>[] = [];
   const add = (group: EvidenceGroup, id: string, hanzi: string, english: string, finding: string, effect: Effect, weight: EvidenceWeight, on: { pillars?: string[]; palaces?: PalaceNumber[] } = {}) =>
     rows.push({ id, group, hanzi, english, finding, effect, weight, pillars: on.pillars ?? [], palaces: on.palaces ?? [] });
   // On a 除 or 破 day a release intent is decided by the officer alone (DOMAIN §5.3 step 1).

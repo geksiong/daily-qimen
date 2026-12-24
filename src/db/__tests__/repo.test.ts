@@ -4,7 +4,7 @@ import { DEFAULT_SCHOOL_CONFIG } from "@/engine/schoolConfig";
 import { LATEST_VERSION } from "../migrations";
 import {
   accuracyStats, createEntry, createProfile, deleteProfile, dueForReview, getSetting, listEntries,
-  listProfiles, migrate, setOutcome, setSetting, updateProfile, userVersion, uuid, validateBackup,
+  listProfiles, migrate, setOutcome, setSetting, updateProfile, userVersion, uuid, validateBackup, yearReadingKey,
   type JournalInput, type ProfileInput,
 } from "../repo";
 
@@ -43,7 +43,11 @@ describe("profiles", () => {
     expect(u.name).toBe("Renamed");
     expect(u.schoolConfig.qimen_layout).toBe("fei_pan");
     createEntry(db, entry(p.id));
+    setSetting(db, yearReadingKey(p.id, 2026), "mine");
+    setSetting(db, yearReadingKey("other", 2026), "kept");
     deleteProfile(db, p.id);
+    expect(getSetting(db, yearReadingKey(p.id, 2026))).toBeNull();
+    expect(getSetting(db, yearReadingKey("other", 2026))).toBe("kept");
     expect(listProfiles(db)).toHaveLength(0);
     expect(listEntries(db, p.id)).toHaveLength(0);
   });
