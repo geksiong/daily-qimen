@@ -49,9 +49,9 @@ function WindowWorking({ w, zone }: { w: ScoredWindow; zone: string }) {
 }
 
 /** How a day earned its score: each rule's points, then each window's Qimen reading. */
-export function DateWorking({ day, zone }: { day: ScoredDay; zone: string }) {
+export function DateWorking({ day, zone, narrow = false }: { day: ScoredDay; zone: string; narrow?: boolean }) {
   return (
-    <div className="grid gap-5 border-t border-hairline pt-3 text-xs text-ink-soft md:grid-cols-2">
+    <div className={`grid gap-5 border-t border-hairline pt-3 text-xs text-ink-soft ${narrow ? "" : "md:grid-cols-2"}`}>
       <div>
         <h4 className="mb-2 font-medium text-ink">Day <Zh serif>{day.dayPillar.hanzi}</Zh></h4>
         <ul className="space-y-1">

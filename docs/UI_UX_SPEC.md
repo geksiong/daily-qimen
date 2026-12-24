@@ -76,7 +76,7 @@ App setting `chinese_labels`: `with_pinyin` (default) or `hanzi_only`, which dro
 **Accessibility:** a `<Term>` gets `aria-label` in English with the pinyin, e.g. "Open Door, Kāi Mén". Seals get `role="img"` and an English `aria-label`.
 
 ### 0.7 What each mode shows
-Advisor answers "what should I do, when, and why?": one combined answer, organised by decision. Practitioner answers "what is the evidence?": every factor in the order it is weighed, with the app's verdict last. They are different layouts over the same calculations, not one page with more or less detail. Advisor can always open the basis. Today (§3.1, §3.2), the annual forecast (§3.3, §3.4), Qimen (§3.5, §3.6) and the BaZi chart (§3.7, §3.8) follow this fully; Date Finder moves to it next.
+Advisor answers "what should I do, when, and why?": one combined answer, organised by decision. Practitioner answers "what is the evidence?": every factor in the order it is weighed, with the app's verdict last. They are different layouts over the same calculations, not one page with more or less detail. Advisor can always open the basis. Today (§3.1, §3.2), the annual forecast (§3.3, §3.4), Qimen (§3.5, §3.6), the BaZi chart (§3.7, §3.8) and Date Finder (§3.9, §3.10) all follow this.
 
 | Screen | Advisor | Practitioner |
 |---|---|---|
@@ -85,7 +85,7 @@ Advisor answers "what should I do, when, and why?": one combined answer, organis
 | Zodiac | Stars with meaning and suggestion. | Adds the placement rule of each star. |
 | Qimen (moment chart) | One answer for the moment and a direction; the plate and casting detail open on request (§3.5). | Full plate with 用神 and 日干 marked, beside the chosen palace in words and the evidence, then the app's reading and the practitioner's own (§3.6). |
 | Today | One answer card, the hours, then the basis on request (§3.1). | Charts beside an evidence table, then the app's reading and the practitioner's own (§3.2). |
-| Date Finder | Date, officer, times, direction, a short reason and one line on how to use the day (`dateActions.ts`, in both modes). "Why this day?" opens the working. | Day pillar, score, points per rule, and each window's hour pillar, matter palace, door and Qimen reasons. |
+| Date Finder | One best date with a time and how to use it, a few alternatives, then the rest on request (§3.9). | Every candidate compared by factor, the chosen day in full, the practitioner's own reading, and the days ruled out (§3.10). |
 
 ## 1. Semantic Five-Element Palette
 Apply consistently across BaZi pillars, Tong Shu badges, and Qimen palaces:
@@ -198,6 +198,19 @@ Two columns from 1280px, one below that.
 2. **Evidence:** 旺衰, one row per branch plus the stems, which add up to the support ratio (tested); 取用, the three methods side by side with the one in settings marked Counted; contacts; the decade and year; Nobleman. It filters by pillar.
 3. **Decades compared:** one row each. Choosing one shows it beside the chart, with its years below.
 4. **The app's reading,** including the elements all three methods favour, then **own reading** 自断, saved per profile.
+
+### 3.9 Date Finder, Advisor
+`AdvisorDates.tsx`, text from `dateAnswer.ts` and `dateAnswerCopy.ts`. The search form is shared by both modes and starts on General and **Daytime, 7am–9pm**, because a best time at 3am is no use for most plans. "Any hour" lifts the limit. Both settings rank the days the same way in both modes.
+1. **Best date:** date, time and direction, why, then what to do before and on the day, labelled as the app's own words. The day and its time are rated separately, since the best day may have only a fair time. A strong time has both a Yellow Path hour and favourable Qimen. If the best day does not score above zero, the card says that no date stands out.
+2. **If that does not suit:** three more, then the rest on request. Each opens its reasons, other times and score.
+3. **Days left out, and why,** in plain words.
+4. Medical always shows `MEDICAL_NOTE`.
+
+### 3.10 Date Finder, Practitioner
+`PractitionerDates.tsx`.
+1. **Candidates compared** (候选): one row per day with the points from each rule, by score or by date. It shows the top 10, or every day that qualified.
+2. **Chosen day:** points, each hour's Qimen reading and direction, then **own reading** 自断, saved as the journal entry's notes.
+3. **Ruled out** (不取): each excluded day with its pillar and rule.
 
 ## 3a. Navigation, Onboarding & Empty States
 - **Mobile-first.** Below 1024px: bottom tab bar with four primary destinations (`今日 Today · 八字 BaZi · 奇门 Qimen · 择日 Dates`) and `更多 More`. More opens a menu for Journal, Bone Weight, Learn, Settings and future secondary destinations. At 1024px and above: left sidebar. Profile switcher and mode toggle sit in the top bar.

@@ -31,7 +31,7 @@ A privacy-first, 100% static browser application (`output: 'export'`) that unifi
    - Intent selector using the shared `Intent` list (*Career/Offers, Launch, Contracts, Negotiation/Sales, Relationships, Travel/Relocation, Medical, Release/Declutter, General Clarity*). The same list drives the Today banner and the Date Finder.
    - Auto-highlights *Yong Shen* palaces (Ask/Self vs. Topic/Outcome) and shows Host (*Zhu*) vs. Guest (*Ke*) dynamics.
 5. **Personalized Smart Date Finder (30–90 Day Sieve):**
-   - Filters upcoming dates by user intent, eliminating *Destruction (Po)*, *Si Jue* / *Si Li* days and personal BaZi clashes, boosting favorable elements (*Yong Shen*), and pinpointing top 2-hour windows + compass directions.
+   - Filters upcoming dates by user intent, eliminating *Destruction (Po)*, *Si Jue* / *Si Li* days and personal BaZi clashes, boosting favorable elements (*Yong Shen*), and pinpointing top 2-hour windows (daytime by default) + compass directions. **Advisor:** one best date and how to use it, then alternatives. **Practitioner:** all candidates compared by factor, with the days ruled out.
 6. **Outcome Journal & Accuracy Tracker:**
    - Save any cast Qimen chart or selected Tong Shu date with notes, set a target review date, and log real-world outcomes (*Accurate, Partial, Inaccurate*) to track pattern accuracy over time.
 7. **Copy-for-AI & SQLite Backup Export:**
