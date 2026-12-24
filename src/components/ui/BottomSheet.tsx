@@ -23,7 +23,7 @@ export function BottomSheet({ label, itemName, onPrevious, onNext, onClose, chil
     <>
       {/* Room to scroll the end of the page clear of the sheet. */}
       <div aria-hidden className="h-[45dvh]" />
-      <section data-sheet aria-label={label} className="fixed inset-x-0 bottom-[calc(var(--tabbar-h,0px))] z-10 flex max-h-[45dvh] flex-col border-t border-ink-faint bg-paper-raised shadow-[0_-8px_24px_rgb(0_0_0/0.12)] lg:left-52">
+      <section data-sheet aria-label={label} className="mb-0! fixed inset-x-0 bottom-[calc(var(--tabbar-h,0px))] z-10 flex max-h-[45dvh] flex-col border-t border-ink-faint bg-paper-raised shadow-[0_-8px_24px_rgb(0_0_0/0.12)] lg:left-52">
         <div className="flex items-center justify-between border-b border-hairline px-1">
           <div className="flex">
             <button type="button" className={BTN} aria-label={`Previous ${itemName}`} onClick={onPrevious}><ChevronLeft size={20} aria-hidden /></button>
@@ -39,12 +39,15 @@ export function BottomSheet({ label, itemName, onPrevious, onNext, onClose, chil
 }
 
 /** Scrolls just enough that a tapped item is not left behind the sheet or the bars at the top. */
-export function keepInView(el: Element | null | undefined) {
+export function keepInView(el: Element | null | undefined, frames = 10) {
   requestAnimationFrame(() => {
     const sheet = document.querySelector("[data-sheet]");
+    // The first tap may get here before the sheet has been drawn.
+    if (el && !sheet && frames > 0) return keepInView(el, frames - 1);
     if (!el || !sheet) return;
     const box = el.getBoundingClientRect(), floor = sheet.getBoundingClientRect().top - 8;
-    const ceiling = Math.max(0, ...[...document.querySelectorAll("[data-topbar]")].map((x) => x.getBoundingClientRect().bottom)) + 8;
+    // Where the bars end once stuck; one may still be further down the page.
+    const ceiling = [...document.querySelectorAll<HTMLElement>("[data-topbar]")].reduce((sum, x) => sum + x.offsetHeight, 8);
     const by = box.top < ceiling || box.height > floor - ceiling ? box.top - ceiling : box.bottom > floor ? box.bottom - floor : 0;
     if (by) window.scrollBy({ top: by, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
   });

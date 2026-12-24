@@ -8,8 +8,12 @@ import { luckIndexAt, type AnnualForecast, type Effect, type OutlookReason, type
 import { BRANCH_INFO, ELEMENT_INFO, STEM_INFO, TEN_GOD_INFO } from "@/engine/glossary";
 import { LIFE_AREAS, type LifeArea } from "@/engine/lifeAreas";
 import type { Natal } from "@/engine/natal";
+import { useMediaQuery } from "@/lib/useMediaQuery";
 import { FORECAST_GROUPS, forecastEvidence } from "@/lib/forecastEvidence";
+import { keepInView } from "../ui/BottomSheet";
+import { BarAction, ContextBar } from "../ui/ContextBar";
 import { EvidenceTable } from "../today/EvidenceTable";
+import { MiniPillars, PillarSheet } from "../today/PillarSheet";
 import { PillarMatrix, type PillarColumn } from "../today/PillarMatrix";
 import { Zh } from "../ui/Zh";
 import { CARD, Heading, OutlookChip, type FormatDate } from "./ForecastParts";
@@ -25,6 +29,9 @@ export function PractitionerForecast({ profileId, forecast: f, natal, nowMs, dat
   picked: number | null; onPick(i: number | null): void;
 }) {
   const [focus, setFocus] = useState<Focus>(null);
+  /** On stacked layouts, the pillar open in the sheet (UI_UX §0.8). `focus` then never holds a pillar. */
+  const [open, setOpen] = useState<string | null>(null);
+  const stacked = !useMediaQuery("(min-width: 80rem)");
   const month = picked === null ? null : f.months[picked]!;
   const rows = forecastEvidence(f, natal, month);
   const row = focus?.kind === "row" ? rows.find((r) => r.id === focus.id) : undefined;
@@ -37,15 +44,30 @@ export function PractitionerForecast({ profileId, forecast: f, natal, nowMs, dat
     ...(month ? [{ key: "transit.month", hanzi: "流月", english: "Month", pillar: month.pillar }] : []),
   ];
   const y = natal.analysis.yongShen;
+  const pickPillar = (key: string) => {
+    if (!stacked) return setFocus(focus?.kind === "pillar" && focus.key === key ? null : { kind: "pillar", key });
+    setOpen(open === key ? null : key); keepInView(document.querySelector(`[data-pillar="${key}"]`));
+  };
   const pickMonth = (i: number | null) => { setFocus(null); onPick(i); };
+  /** From the table, the month's evidence opens over it; a second tap goes back to the year, which closes it. */
+  const tapMonth = (i: number | null) => {
+    pickMonth(i);
+    if (!stacked) return;
+    setOpen(i === null ? null : "transit.month"); keepInView(document.querySelector(`[data-month="${i}"]`));
+  };
   const elements = (xs: readonly (keyof typeof ELEMENT_INFO)[]) => xs.map((e) => <Zh key={e} className={`el-${e} mr-1`}>{ELEMENT_INFO[e].hanzi}</Zh>);
   return (
     <>
+      {stacked && (
+        <ContextBar label="Year or month being read" unit="month" onPrevious={picked === null ? null : () => pickMonth(picked === 0 ? null : picked - 1)} onNext={picked === f.months.length - 1 ? null : () => pickMonth(picked === null ? 0 : picked + 1)}
+          actions={month && <BarAction onClick={() => pickMonth(null)}>Year</BarAction>}>
+          <Zh className="font-medium">{month ? `流月 ${month.pillar.hanzi}` : `流年 ${f.pillar.hanzi}`}</Zh> · {month ? `from ${date(month.startEpochMs, true)}` : f.year}
+        </ContextBar>
+      )}
       <div className="grid gap-8 xl:grid-cols-2 xl:grid-rows-[auto_1fr] xl:items-start">
           <section aria-labelledby="pillars-h">
             <Heading id="pillars-h" hanzi="四柱岁运">Your chart and what is in effect</Heading>
-            <PillarMatrix natal={natal} inEffect={inEffect} highlighted={new Set(row?.pillars)} picked={focus?.kind === "pillar" ? focus.key : null}
-              onPick={(key) => setFocus(focus?.kind === "pillar" && focus.key === key ? null : { kind: "pillar", key })} />
+            <PillarMatrix natal={natal} inEffect={inEffect} highlighted={new Set(row?.pillars)} picked={stacked ? open : focus?.kind === "pillar" ? focus.key : null} onPick={pickPillar} />
             <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm">
               <dt className="text-ink-soft"><Zh>喜用</Zh> Favourable</dt><dd>{elements(y.favourable)}<span className="text-xs text-ink-soft">{y.method.replace("_", " ")} method, Day Master {y.strength}</span></dd>
               <dt className="text-ink-soft"><Zh>忌</Zh> Unfavourable</dt><dd>{elements(y.unfavourable)}</dd>
@@ -71,9 +93,10 @@ export function PractitionerForecast({ profileId, forecast: f, natal, nowMs, dat
           <div className="mb-3 flex min-h-8 flex-wrap items-center gap-x-3 text-xs text-ink-soft" aria-live="polite">
             {focus?.kind === "pillar" || area
               ? <><span>{shown.length} of {rows.length} factors {area ? `for ${AREA_INFO[area].english.toLowerCase()}` : "for this pillar"}</span><button type="button" onClick={() => setFocus(null)} className="text-sm text-ink underline underline-offset-2">Show all</button></>
-              : <span>+ helps, − hinders, · noted. Select a factor to mark its pillars, or a pillar to filter.</span>}
+              : <span>+ helps, − hinders, · noted. {stacked ? "Select a factor to see its pillars, or a pillar for its own evidence." : "Select a factor to mark its pillars, or a pillar to filter."}</span>}
           </div>
-          {shown.length ? <EvidenceTable groups={FORECAST_GROUPS} rows={shown} selected={row?.id ?? null} onSelect={(id) => setFocus(focus?.kind === "row" && focus.id === id ? null : { kind: "row", id })} />
+          {shown.length ? <EvidenceTable groups={FORECAST_GROUPS} rows={shown} selected={row?.id ?? null} onSelect={(id) => setFocus(focus?.kind === "row" && focus.id === id ? null : { kind: "row", id })}
+            renderDetail={stacked ? (r) => r.pillars.length ? <MiniPillars natal={natal} inEffect={inEffect} lit={r.pillars} onOpen={setOpen} /> : <p className="px-7 pb-3 text-xs text-ink-soft">This factor is not tied to one pillar.</p> : undefined} />
             : <p className="text-sm text-ink-soft">Nothing recorded here this {month ? "month" : "year"}.</p>}
         </section>
 
@@ -85,8 +108,8 @@ export function PractitionerForecast({ profileId, forecast: f, natal, nowMs, dat
 
       <section id="month-by-month" aria-labelledby="months" className="scroll-mt-28 lg:scroll-mt-20">
         <Heading id="months" hanzi="流月">The months compared</Heading>
-        <MonthTable forecast={f} nowMs={nowMs} date={date} picked={picked} onPick={pickMonth} />
-        <p className="mt-2 text-xs text-ink-soft">Read by the same steps as the year, without counting the decade or the year stem again. Select a month to see its evidence above.</p>
+        <MonthTable forecast={f} nowMs={nowMs} date={date} picked={picked} onPick={tapMonth} />
+        <p className="mt-2 text-xs text-ink-soft">Read by the same steps as the year, without counting the decade or the year stem again. Select a month {stacked ? "for its evidence" : "to see its evidence above"}.</p>
       </section>
 
       <section aria-labelledby="app-reading">
@@ -99,6 +122,7 @@ export function PractitionerForecast({ profileId, forecast: f, natal, nowMs, dat
       </section>
 
       <OwnReading key={`${profileId}-${f.year}`} settingKey={yearReadingKey(profileId, f.year)} id="own-year-reading" label={`Your reading of ${f.year}, kept with this profile`} />
+      {stacked && <PillarSheet natal={natal} inEffect={inEffect} rows={rows} open={open} onOpen={setOpen} />}
     </>
   );
 }
@@ -123,7 +147,7 @@ function MonthTable({ forecast: f, nowMs, date, picked, onPick }: { forecast: An
             return (
               <tr key={m.startEpochMs} className={picked === i ? "bg-paper-raised" : ""}>
                 <th scope="row" className="p-0 text-left font-normal">
-                  <button type="button" aria-pressed={picked === i} onClick={() => onPick(picked === i ? null : i)} className={`w-full px-2 py-2 text-left hover:bg-paper-raised ${picked === i ? "ring-1 ring-inset ring-ink" : ""}`}>
+                  <button type="button" data-month={i} aria-pressed={picked === i} onClick={() => onPick(picked === i ? null : i)} className={`w-full px-2 py-2 text-left hover:bg-paper-raised ${picked === i ? "ring-1 ring-inset ring-ink" : ""}`}>
                     <Zh serif className="text-lg"><span className={`el-${STEM_INFO[m.pillar.stem].element}`}>{STEM_INFO[m.pillar.stem].hanzi}</span><span className={`el-${BRANCH_INFO[m.pillar.branch].element}`}>{BRANCH_INFO[m.pillar.branch].hanzi}</span></Zh>{" "}
                     <span className="whitespace-nowrap text-xs text-ink-soft">{date(m.startEpochMs)}{isNow && <span className="text-cinnabar"> now</span>}</span>
                   </button>

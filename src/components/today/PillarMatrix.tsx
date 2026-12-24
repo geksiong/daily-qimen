@@ -8,12 +8,16 @@ import { Zh } from "../ui/Zh";
 const NATAL: Slot[] = ["hour", "day", "month", "year"];
 export interface PillarColumn { key: string; hanzi: string; english: string; pillar: Pillar | null }
 
+const natalColumns = (natal: Natal): PillarColumn[] => NATAL.map((s) => ({ key: `natal.${s}`, hanzi: SLOT_LABEL[s][0].slice(0, 1), english: SLOT_LABEL[s][1], pillar: natal.pillars[s] }));
+/** Every column in the order drawn. */
+export const pillarColumns = (natal: Natal, inEffect: readonly PillarColumn[]): PillarColumn[] => [...natalColumns(natal), ...inEffect];
+
 /** Natal pillars beside those in effect (luck, year and shorter), aligned so stems and branches read across. */
 export function PillarMatrix({ natal, inEffect, highlighted, picked, onPick }: {
   natal: Natal; inEffect: readonly PillarColumn[]; highlighted: ReadonlySet<string>; picked: string | null; onPick(key: string): void;
 }) {
   const groups: { title: string; hanzi: string; columns: readonly PillarColumn[] }[] = [
-    { title: "Natal", hanzi: "命局", columns: NATAL.map((s) => ({ key: `natal.${s}`, hanzi: SLOT_LABEL[s][0].slice(0, 1), english: SLOT_LABEL[s][1], pillar: natal.pillars[s] })) },
+    { title: "Natal", hanzi: "命局", columns: natalColumns(natal) },
     { title: "In effect", hanzi: "岁运", columns: inEffect },
   ];
   const dm = natal.pillars.day.stem;
@@ -24,7 +28,7 @@ export function PillarMatrix({ natal, inEffect, highlighted, picked, onPick }: {
           <p className="mb-1.5 text-xs text-ink-soft"><Zh className="text-ink">{g.hanzi}</Zh> {g.title}</p>
           <div className={`grid gap-1 sm:gap-1.5 ${{ 5: "grid-cols-5", 4: "grid-cols-4" }[g.columns.length] ?? "grid-cols-3"}`}>
             {g.columns.map((c) => c.pillar ? (
-              <button key={c.key} type="button" onClick={() => onPick(c.key)} aria-pressed={picked === c.key}
+              <button key={c.key} type="button" data-pillar={c.key} onClick={() => onPick(c.key)} aria-pressed={picked === c.key}
                 aria-label={`${g.title} ${c.english.toLowerCase()} pillar ${c.pillar.hanzi}: ${STEM_INFO[c.pillar.stem].english}, ${BRANCH_INFO[c.pillar.branch].animal}. Show its evidence`}
                 className={`rounded-[var(--radius-card)] border flex flex-col items-center justify-start bg-paper-raised px-0.5 py-2 text-center hover:border-ink-faint ${picked === c.key || highlighted.has(c.key) ? "border-ink ring-1 ring-ink" : "border-hairline"}`}>
                 <span className="block text-xs text-ink-soft"><Zh>{c.hanzi}</Zh></span>

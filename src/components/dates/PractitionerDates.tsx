@@ -1,12 +1,14 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { MEDICAL_NOTE } from "@/content/dateActions";
 import { DAY_RULE_POINTS, SCORES, type DayRule, type DaySupport, type Exclusion, type FindDatesResult, type ScoredDay } from "@/engine/dateFinder";
 import { OFFICER_INFO, PALACE_INFO, QIMEN_DOOR_INFO } from "@/engine/glossary";
 import { INTENT_INFO, type Intent } from "@/engine/intents";
 import { DIRECTION_NAME, formatRange, shiChenHanzi } from "@/lib/format";
+import { useMediaQuery } from "@/lib/useMediaQuery";
 import { PillarGlyph } from "../bazi/ForecastParts";
+import { BottomSheet, keepInView } from "../ui/BottomSheet";
 import { Button, inputClass, Segmented } from "../ui/form";
 import { Zh } from "../ui/Zh";
 import { DateWorking } from "./DateWorking";
@@ -24,12 +26,24 @@ export function PractitionerDates({ result, intent, zone, saved, onSave }: { res
   const [all, setAll] = useState(false);
   const [order, setOrder] = useState<"score" | "date">("score");
   const [picked, setPicked] = useState<string | null>(null);
+  /** On stacked layouts, whether the chosen day is open in the sheet (UI_UX §0.8). */
+  const [open, setOpen] = useState(false);
+  const stacked = !useMediaQuery("(min-width: 1400px)");
+  const readingRef = useRef<HTMLTextAreaElement>(null);
   const [notes, setNotes] = useState<Record<string, string>>({});
   const days = all ? [...result.top, ...result.others] : result.top;
   const rank = new Map([...result.top, ...result.others].map((d, i) => [dateKey(d.date), i + 1]));
   const rows = order === "date" ? [...days].sort((a, b) => time(a) - time(b)) : days;
   const shown = days.find((d) => dateKey(d.date) === picked) ?? result.top[0];
   const key = shown ? dateKey(shown.date) : "", isSaved = saved.has(key);
+  const pick = (k: string) => {
+    if (stacked) { setOpen(!(open && k === key)); keepInView(document.querySelector(`[data-date="${k}"]`)); }
+    setPicked(k);
+  };
+  const stepDate = (by: number) => {
+    const at = rows.findIndex((d) => dateKey(d.date) === key), k = dateKey(rows[(at + by + rows.length) % rows.length]!.date);
+    setPicked(k); keepInView(document.querySelector(`[data-date="${k}"]`));
+  };
   const th = "px-2 py-2 text-left font-normal text-ink-soft";
   const cell = (d: ScoredDay, rule: DayRule) => d.reasons.includes(rule) ? <span className={`tabular-nums ${DAY_RULE_POINTS[rule] < 0 ? "text-[var(--bad-fg)]" : "text-[var(--ok-fg)]"}`}>{signed(DAY_RULE_POINTS[rule])}</span> : null;
   const none = <span className="text-ink-faint">—</span>;
@@ -54,7 +68,7 @@ export function PractitionerDates({ result, intent, zone, saved, onSave }: { res
                     const k = dateKey(d.date), on = k === key, w = d.windows[0]!;
                     return (
                       <tr key={k} className={on ? "bg-paper-raised" : ""}>
-                        <th scope="row" className="p-0 text-left font-normal"><button type="button" aria-pressed={on} onClick={() => setPicked(k)} className={`w-full whitespace-nowrap px-2 py-2 text-left hover:bg-paper-raised ${on ? "ring-1 ring-inset ring-ink" : ""}`}><span className="inline-block w-7 text-xs tabular-nums text-ink-soft">#{rank.get(k)}</span>{fmtDate(d.date)}</button></th>
+                        <th scope="row" className="p-0 text-left font-normal"><button type="button" data-date={k} aria-pressed={on} onClick={() => pick(k)} className={`w-full whitespace-nowrap px-2 py-2 text-left hover:bg-paper-raised ${on ? "ring-1 ring-inset ring-ink" : ""}`}><span className="inline-block w-7 text-xs tabular-nums text-ink-soft">#{rank.get(k)}</span>{fmtDate(d.date)}</button></th>
                         <td className="px-2 py-2"><PillarGlyph pillar={d.dayPillar} size="text-lg" /></td>
                         <td className="whitespace-nowrap px-2 py-2"><Zh>{OFFICER_INFO[d.officer].hanzi}</Zh> {cell(d, "officer_match")}</td>
                         <td className="whitespace-nowrap px-2 py-2">{d.support.length ? <><Zh>{d.support.map((s) => SUPPORT[s]).join(" ")}</Zh> {cell(d, "favourable_or_gui_ren")}</> : none}</td>
@@ -76,15 +90,25 @@ export function PractitionerDates({ result, intent, zone, saved, onSave }: { res
 
           <section aria-labelledby="day-h" className="space-y-4 rounded-[var(--radius-card)] border border-hairline bg-paper-raised p-5 text-sm">
             <h2 id="day-h" className="flex flex-wrap items-baseline gap-x-2" aria-live="polite"><PillarGlyph pillar={shown.dayPillar} size="text-2xl" /><span className="font-medium">{fmtDate(shown.date, true)}</span></h2>
-            <DateWorking day={shown} zone={zone} narrow />
-            <p className="text-xs text-ink-soft"><Zh>方位</Zh> Facing: {shown.windows.map((w) => `${formatRange(w.startEpochMs, w.endEpochMs, zone)} ${w.direction ? DIRECTION_NAME[PALACE_INFO[w.direction.facing].direction]!.toLowerCase() : "none favourable"}`).join(" · ")}</p>
+            <DayDetail day={shown} zone={zone} />
             <div className="space-y-3 border-t border-hairline pt-4">
               <label htmlFor="own-date" className="flex items-baseline gap-2"><Zh serif className="text-xl">自断</Zh><span className="text-ink-soft">Your reading, saved as the entry&rsquo;s notes</span></label>
-              <textarea id="own-date" rows={3} className={inputClass} disabled={isSaved} value={notes[key] ?? ""} onChange={(e) => setNotes({ ...notes, [key]: e.target.value })} placeholder="What you weigh differently" />
+              <textarea ref={readingRef} id="own-date" rows={3} className={inputClass} disabled={isSaved} value={notes[key] ?? ""} onChange={(e) => setNotes({ ...notes, [key]: e.target.value })} placeholder="What you weigh differently" />
               <Button disabled={isSaved} onClick={() => onSave(shown, { notes: notes[key]?.trim() || null })}>{isSaved ? "Saved to journal" : "Save to journal"}</Button>
             </div>
           </section>
         </div>
+      )}
+
+      {stacked && open && shown && key === picked && (
+        <BottomSheet label={`#${rank.get(key)} · ${fmtDate(shown.date, true)}`} itemName="date" onPrevious={() => stepDate(-1)} onNext={() => stepDate(1)} onClose={() => setOpen(false)}>
+          <div className="space-y-4 text-sm">
+            <DayDetail day={shown} zone={zone} />
+            <button type="button" className="min-h-11 underline underline-offset-2" onClick={() => { setOpen(false); readingRef.current?.scrollIntoView({ block: "center" }); readingRef.current?.focus({ preventScroll: true }); }}>
+              {isSaved ? "See your saved reading" : "Write your reading or save this date"}
+            </button>
+          </div>
+        </BottomSheet>
       )}
 
       {result.excluded.length > 0 && (
@@ -100,6 +124,15 @@ export function PractitionerDates({ result, intent, zone, saved, onSave }: { res
           </ul>
         </section>
       )}
+    </>
+  );
+}
+
+function DayDetail({ day, zone }: { day: ScoredDay; zone: string }) {
+  return (
+    <>
+      <DateWorking day={day} zone={zone} narrow />
+      <p className="text-xs text-ink-soft"><Zh>方位</Zh> Facing: {day.windows.map((w) => `${formatRange(w.startEpochMs, w.endEpochMs, zone)} ${w.direction ? DIRECTION_NAME[PALACE_INFO[w.direction.facing].direction]!.toLowerCase() : "none favourable"}`).join(" · ")}</p>
     </>
   );
 }
