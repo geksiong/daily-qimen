@@ -89,11 +89,19 @@ Advisor answers "what should I do, when, and why?": one combined answer, organis
 
 ### 0.8 Practitioner on stacked layouts
 Where a page puts its chart and evidence side by side, the two react to each other. Below that width they are stacked, and a tap could change something off screen. So when stacked, the response appears where the tap was:
-1. **Inspecting** (a palace): `BottomSheet`, at most 45% of the height and not modal, with previous, next and close. The page above stays usable, and `keepInView` scrolls just enough to keep the tapped item visible. Tapping it again or pressing Escape closes the sheet.
+1. **Inspecting** (a palace, pillar or date): `BottomSheet`, at most 45% of the height and not modal, with previous, next and close. The page above stays usable, and `keepInView` scrolls just enough to keep the tapped item visible. Tapping it again or pressing Escape closes the sheet.
 2. **Checking evidence:** the row expands in place (`EvidenceTable` `renderDetail`) with a small copy of the chart that marks what it refers to. Opening an item from there does not scroll the page.
-3. **Changing what is read** (the hour): `ContextBar` stays under the header with the topic, moment and hour pillar, steps back and forward, and a link to the form. An open sheet stays open, so two moments can be compared.
+3. **Changing what is read** (hour, decade, month): `ContextBar` stays under the header, names what is being read, steps back and forward, and has one action to return (Now, Year, or Change for the form). An open sheet stays open, so two moments can be compared.
 
-Tap targets in these parts are at least 44px. The bars sit on `--header-h` and `--tabbar-h`, measured in `AppShell`. **Trial on Qimen only;** the other Practitioner pages still use the plain stacked layout.
+| Page | Stacked below | Sheet | Bar |
+|---|---|---|---|
+| Today | 1280px | pillar, palace | hour |
+| Qimen | 1400px | palace | double hour, **at every width** (moment charts) |
+| BaZi chart | 1280px | pillar; a decade in the table opens its luck pillar | decade |
+| Annual forecast | 1280px | pillar; a month in the table opens its month pillar | month, or the year |
+| Date Finder | 1400px | date, with a link to the reading and Save below | none |
+
+Tap targets in these parts are at least 44px. The bars sit on `--header-h` and `--tabbar-h`, measured in `AppShell`.
 
 ## 1. Semantic Five-Element Palette
 Apply consistently across BaZi pillars, Tong Shu badges, and Qimen palaces:

@@ -208,7 +208,7 @@ export function TodayView() {
 
       {practitioner ? <>
         <Scrubber hours={model.hours} zone={zone} currentIndex={model.currentIndex} selectedIndex={model.selectedIndex} best={model.best} onSelect={setSelected} />
-        <PractitionerToday key={activeProfile.id} model={model} natal={natal} intent={intent} config={activeProfile.schoolConfig} zone={zone} epochMs={now!}
+        <PractitionerToday key={activeProfile.id} model={model} natal={natal} intent={intent} config={activeProfile.schoolConfig} zone={zone} epochMs={now!} onHour={setSelected}
           taboos={dayTaboos(model.date.year, model.date.month, model.date.day)}>
           <section id="answer" aria-labelledby="app-reading" className="scroll-mt-20">
             <h2 id="app-reading" className="mb-3 flex items-baseline gap-2"><Zh serif className="text-xl">参考断语</Zh><span className="text-sm text-ink-soft">The app&rsquo;s reading, from the counted factors</span></h2>

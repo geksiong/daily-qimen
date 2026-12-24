@@ -9,8 +9,12 @@ import { findInteractions, SLOTS, tenGodOf, type PillarRef } from "@/engine/bazi
 import { ELEMENT_INFO, STEM_INFO, TEN_GOD_INFO, type Element } from "@/engine/glossary";
 import type { Natal } from "@/engine/natal";
 import { hiddenStemsOf } from "@/engine/tymeAdapter";
+import { useMediaQuery } from "@/lib/useMediaQuery";
 import { agreedElements, NATAL_GROUPS, natalEvidence, type BaziConfig } from "@/lib/natalEvidence";
+import { keepInView } from "../ui/BottomSheet";
+import { BarAction, ContextBar } from "../ui/ContextBar";
 import { EvidenceTable } from "../today/EvidenceTable";
+import { MiniPillars, PillarSheet } from "../today/PillarSheet";
 import { PillarMatrix, type PillarColumn } from "../today/PillarMatrix";
 import { Zh } from "../ui/Zh";
 import { ElementWeights } from "./BaziWorking";
@@ -25,6 +29,9 @@ const Elements = ({ of }: { of: readonly Element[] }) => of.length ? of.map((e) 
 /** Practitioner's birth chart (UI_UX §3.8): pillars and weights beside the evidence, the decades compared, then the app's reading and one's own. */
 export function PractitionerChart({ profileId, natal, config, nowMs, nowYear }: { profileId: string; natal: Natal; config: BaziConfig; nowMs: number; nowYear: number }) {
   const [focus, setFocus] = useState<Focus>(null);
+  /** On stacked layouts, the pillar open in the sheet (UI_UX §0.8). `focus` then never holds a pillar. */
+  const [open, setOpen] = useState<string | null>(null);
+  const stacked = !useMediaQuery("(min-width: 80rem)");
   const [picked, setPicked] = useState<number | null>(null);
   const current = luckIndexAt(natal.luck, nowMs), shown = picked ?? current;
   const luck = natal.luck.pillars[shown];
@@ -39,15 +46,30 @@ export function PractitionerChart({ profileId, natal, config, nowMs, nowYear }: 
   const row = focus?.kind === "row" ? rows.find((r) => r.id === focus.id) : undefined;
   const visible = focus?.kind === "pillar" ? rows.filter((r) => r.pillars.includes(focus.key)) : rows;
   const y = natal.analysis.yongShen, agreed = agreedElements(natal, config);
+  const pickPillar = (key: string) => {
+    if (!stacked) return setFocus(focus?.kind === "pillar" && focus.key === key ? null : { kind: "pillar", key });
+    setOpen(open === key ? null : key); keepInView(document.querySelector(`[data-pillar="${key}"]`));
+  };
   const pickDecade = (i: number) => { setPicked(i); setFocus(null); };
+  /** From the table, the decade's evidence opens over it; a second tap on the same decade closes it. */
+  const tapDecade = (i: number) => {
+    pickDecade(i);
+    if (!stacked) return;
+    setOpen(i === shown && open === "transit.luck" ? null : "transit.luck"); keepInView(document.querySelector(`[data-decade="${i}"]`));
+  };
   return (
     <>
+      {stacked && luck && (
+        <ContextBar label="Decade being read" unit="decade" onPrevious={shown > 0 ? () => pickDecade(shown - 1) : null} onNext={shown < natal.luck.pillars.length - 1 ? () => pickDecade(shown + 1) : null}
+          actions={shown !== current && current >= 0 && <BarAction onClick={() => pickDecade(current)}>Now</BarAction>}>
+          <Zh className="font-medium">大运 {luck.pillar.hanzi}</Zh> · <span className="tabular-nums">{luck.startYear}–{luck.endYear}</span>
+        </ContextBar>
+      )}
       <div className="grid gap-8 xl:grid-cols-2 xl:items-start">
         <div className="space-y-8 xl:sticky xl:top-20">
           <section aria-labelledby="pillars-h">
             <Heading id="pillars-h" hanzi="四柱">Your chart and what is in effect</Heading>
-            <PillarMatrix natal={natal} inEffect={inEffect} highlighted={new Set(row?.pillars)} picked={focus?.kind === "pillar" ? focus.key : null}
-              onPick={(key) => setFocus(focus?.kind === "pillar" && focus.key === key ? null : { kind: "pillar", key })} />
+            <PillarMatrix natal={natal} inEffect={inEffect} highlighted={new Set(row?.pillars)} picked={stacked ? open : focus?.kind === "pillar" ? focus.key : null} onPick={pickPillar} />
             {!natal.timeKnown && <p className="mt-2 text-xs text-ink-soft">The birth time is unknown, so the hour pillar is left out and the luck pillar dates are approximate.</p>}
           </section>
           <section aria-labelledby="weights-h">
@@ -61,17 +83,18 @@ export function PractitionerChart({ profileId, natal, config, nowMs, nowYear }: 
           <div className="mb-3 flex min-h-8 flex-wrap items-center gap-x-3 text-xs text-ink-soft" aria-live="polite">
             {focus?.kind === "pillar"
               ? <><span>{visible.length} of {rows.length} factors for this pillar</span><button type="button" onClick={() => setFocus(null)} className="text-sm text-ink underline underline-offset-2">Show all</button></>
-              : <span>Under <Zh>旺衰</Zh>, + supports <Zh>日主</Zh> and − draws on it. Elsewhere + helps and − hinders. Select a factor to mark its pillars, or a pillar to filter.</span>}
+              : <span>Under <Zh>旺衰</Zh>, + supports <Zh>日主</Zh> and − draws on it. Elsewhere + helps and − hinders. {stacked ? "Select a factor to see its pillars, or a pillar for its own evidence." : "Select a factor to mark its pillars, or a pillar to filter."}</span>}
           </div>
-          <EvidenceTable groups={NATAL_GROUPS} rows={visible} selected={row?.id ?? null} onSelect={(id) => setFocus(focus?.kind === "row" && focus.id === id ? null : { kind: "row", id })} />
+          <EvidenceTable groups={NATAL_GROUPS} rows={visible} selected={row?.id ?? null} onSelect={(id) => setFocus(focus?.kind === "row" && focus.id === id ? null : { kind: "row", id })}
+            renderDetail={stacked ? (r) => r.pillars.length ? <MiniPillars natal={natal} inEffect={inEffect} lit={r.pillars} onOpen={setOpen} /> : <p className="px-7 pb-3 text-xs text-ink-soft">This factor is not tied to one pillar.</p> : undefined} />
         </section>
       </div>
 
       <section aria-labelledby="dayun">
         <Heading id="dayun" hanzi="大运">The decades compared</Heading>
-        <DecadeTable natal={natal} shown={shown} current={current} onPick={pickDecade} />
+        <DecadeTable natal={natal} shown={shown} current={current} onPick={tapDecade} />
         <p className="mt-2 text-xs text-ink-soft">
-          {natal.luck.forward ? <><Zh>顺行</Zh> Forward</> : <><Zh>逆行</Zh> Backward</>}. The first begins {natal.luck.startOffset.years}y {natal.luck.startOffset.months}m {natal.luck.startOffset.days}d after birth{natal.timeKnown ? "" : ", approximately"}. Select a decade to see it beside the chart.
+          {natal.luck.forward ? <><Zh>顺行</Zh> Forward</> : <><Zh>逆行</Zh> Backward</>}. The first begins {natal.luck.startOffset.years}y {natal.luck.startOffset.months}m {natal.luck.startOffset.days}d after birth{natal.timeKnown ? "" : ", approximately"}. {stacked ? "Select a decade for its evidence." : "Select a decade to see it beside the chart."}
         </p>
         {luck && <>
           <h3 className="mb-2 mt-6 flex items-baseline gap-2 text-sm"><Zh>流年</Zh><span className="text-ink-soft">Years in <Zh>{luck.pillar.hanzi}</Zh></span></h3>
@@ -94,6 +117,7 @@ export function PractitionerChart({ profileId, natal, config, nowMs, nowYear }: 
       </section>
 
       <OwnReading key={profileId} settingKey={chartReadingKey(profileId)} id="own-chart-reading" label="Your reading of this chart, kept with this profile" />
+      {stacked && <PillarSheet natal={natal} inEffect={inEffect} rows={rows} open={open} onOpen={setOpen} />}
     </>
   );
 }
@@ -115,7 +139,7 @@ function DecadeTable({ natal, shown, current, onPick }: { natal: Natal; shown: n
             return (
               <tr key={l.startYear} className={i === shown ? "bg-paper-raised" : ""}>
                 <th scope="row" className="p-0 text-left font-normal">
-                  <button type="button" aria-pressed={i === shown} onClick={() => onPick(i)} className={`w-full px-2 py-2 text-left hover:bg-paper-raised ${i === shown ? "ring-1 ring-inset ring-ink" : ""}`}>
+                  <button type="button" data-decade={i} aria-pressed={i === shown} onClick={() => onPick(i)} className={`w-full px-2 py-2 text-left hover:bg-paper-raised ${i === shown ? "ring-1 ring-inset ring-ink" : ""}`}>
                     <PillarGlyph pillar={l.pillar} size="text-lg" /> <span className="whitespace-nowrap text-xs tabular-nums text-ink-soft">{l.startYear}–{l.endYear}, age {l.startAge}{i === current && <span className="text-cinnabar"> now</span>}</span>
                   </button>
                 </th>

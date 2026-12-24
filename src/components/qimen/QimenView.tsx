@@ -28,7 +28,7 @@ import { AdvisorQimenPlate } from "./AdvisorQimenPlate";
 import { BirthChartAnalysis } from "./BirthChartAnalysis";
 import { BirthChartInterpretation } from "./BirthChartInterpretation";
 import { BottomSheet, keepInView } from "../ui/BottomSheet";
-import { ContextBar } from "../ui/ContextBar";
+import { BarAction, ContextBar } from "../ui/ContextBar";
 import { MiniPlate } from "./MiniPlate";
 import { EvidenceTable } from "../today/EvidenceTable";
 import { PalacePanel } from "./PalacePanel";
@@ -253,9 +253,9 @@ export function QimenView() {
 
       {r && ju && practitioner && (
         <div className="mt-8 space-y-8">
-          {stacked && !useBirth && epochMs !== null && (
+          {!useBirth && epochMs !== null && (
             <ContextBar label="Chart being read" unit="double hour" onPrevious={() => stepHour(-1)} onNext={() => stepHour(1)}
-              actions={<button type="button" className="min-h-11 px-3 underline underline-offset-2" onClick={() => formRef.current?.scrollIntoView({ block: "start" })}>Change</button>}>
+              actions={<BarAction onClick={() => formRef.current?.scrollIntoView({ block: "start" })}>Change</BarAction>}>
               <Zh className="font-medium">{INTENT_INFO[intent].hanzi}</Zh><span className="sr-only"> {INTENT_INFO[intent].label}</span> · <span className="tabular-nums">{momentLabel(epochMs, chartZone)}</span> · <Zh>{r.chart.pillars.hour.hanzi}</Zh>
             </ContextBar>
           )}
