@@ -412,7 +412,7 @@ For each of the next `N ∈ {30, 60, 90}` days × 12 Shi Chen, at `current_locat
 - Officer `po` — unless release-class intent.
 - Si Jue or Si Li day (always).
 
-**Window exclusions:** hour branch clashes natal day branch.
+**Window exclusions:** hour branch clashes natal day branch. With `daytimeOnly` (the default in the UI), also any window whose middle is outside 07:00–21:00 local time; days are then ranked on the windows that remain.
 
 **Day score:**
 - `+30` officer ∈ intent's favoured officers
@@ -422,4 +422,4 @@ For each of the next `N ∈ {30, 60, 90}` days × 12 Shi Chen, at `current_locat
 
 **Window score:** `+20` hour is huang_dao AND Qimen signal green (§4.9); `+10` hour branch is a natal Gui Ren branch.
 
-**Total** = day score + best window score. Output top 10 days (ties → earlier date), each with its top 3 windows and the §7 direction per window. A day with no remaining windows is dropped.
+**Total** = day score + best window score. Output top 10 days, and the rest as `others` (ties → earlier date), each with its top 3 windows and the §7 direction per window. A day with no remaining windows is dropped.

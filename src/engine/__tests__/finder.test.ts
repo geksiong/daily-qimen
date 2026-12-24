@@ -109,6 +109,21 @@ describe("findDates", () => {
     const r = findDates({ start: { year: 2026, month: 12, day: 1 }, days: 30, intent: "contract", natal: NATAL, place: PLACE, notBeforeEpochMs: now });
     for (const d of r.top) for (const w of d.windows) expect(w.endEpochMs).toBeGreaterThan(now);
   });
+  it("offers only daytime times when asked, still ranked by the total shown", () => {
+    const r = findDates({ start: { year: 2026, month: 12, day: 1 }, days: 30, intent: "contract", natal: NATAL, place: PLACE, daytimeOnly: true });
+    const all = [...r.top, ...r.others];
+    for (const d of all) {
+      expect(d.dayScore + d.windows[0]!.score).toBe(d.total);
+      for (const w of d.windows) {
+        const { hour } = instantToWall((w.startEpochMs + w.endEpochMs) / 2, PLACE.zone);
+        expect(hour >= 7 && hour < 21).toBe(true);
+      }
+    }
+    for (let i = 1; i < all.length; i++) expect(all[i - 1]!.total).toBeGreaterThanOrEqual(all[i]!.total);
+  });
+  it("accounts for every day: ranked or excluded", () => {
+    expect(result.top.length + result.others.length + result.excluded.length).toBe(30);
+  });
   it("reports progress", () => {
     const seen: number[] = [];
     findDates({ start: { year: 2026, month: 12, day: 1 }, days: 30, intent: "general", natal: NATAL, place: PLACE, onProgress: (d) => seen.push(d) });

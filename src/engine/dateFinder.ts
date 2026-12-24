@@ -9,6 +9,7 @@ import { clashes } from "./lookupTables";
 import { analyseIntent, castQimen, type QimenIntentAnalysis } from "./qimenEngine";
 import type { SchoolConfig } from "./schoolConfig";
 import { shiChenWindows, type CivilDate, type ShiChenWindow } from "./shiChen";
+import { instantToWall } from "./solarTime";
 import { dayAlmanac, type DayAlmanac } from "./tongShuEngine";
 import { hourTwelveGod, type Pillar } from "./tymeAdapter";
 
@@ -125,6 +126,8 @@ export interface FindDatesInput {
   intent: Intent;
   natal: NatalFacts;
   place: PlaceOptions;
+  /** Offer only times whose middle falls from 07:00 to 21:00 local time. Days are then ranked on those times. */
+  daytimeOnly?: boolean;
   /** Windows ending at or before this instant are dropped (pass "now" so today's past hours are never offered). */
   notBeforeEpochMs?: number;
   /** Optional progress callback (worker posts it to the UI). */
@@ -133,7 +136,9 @@ export interface FindDatesInput {
 
 export interface FindDatesResult {
   top: ScoredDay[];
-  excluded: { date: CivilDate; reasons: Exclusion[] }[];
+  /** Qualifying days ranked below `top`. */
+  others: ScoredDay[];
+  excluded: { date: CivilDate; dayPillar: Pillar; officer: Officer; reasons: Exclusion[] }[];
   scanned: number;
 }
 
@@ -167,6 +172,11 @@ export function dayScore(a: DayAlmanac, intent: Intent, natal: NatalFacts): { sc
   return { score: reasons.reduce((n, r) => n + DAY_RULE_POINTS[r], 0), reasons, support };
 }
 
+const isDaytime = (w: ShiChenWindow, zone: string) => {
+  const { hour } = instantToWall(w.midEpochMs, zone);
+  return hour >= 7 && hour < 21;
+};
+
 const byScoreThenTime = (x: { score: number; startEpochMs: number }, y: { score: number; startEpochMs: number }) =>
   y.score - x.score || x.startEpochMs - y.startEpochMs;
 
@@ -180,11 +190,11 @@ export function findDates(input: FindDatesInput): FindDatesResult {
     const a = dayAlmanac(date, place.zone, place.config);
     const ex = dayExclusions(a, intent, natal);
     if (ex.length) {
-      excluded.push({ date, reasons: ex });
+      excluded.push({ date, dayPillar: a.dayPillar, officer: a.officer, reasons: ex });
     } else {
       const ds = dayScore(a, intent, natal);
       const windows: ScoredWindow[] = evaluateHours(date, intent, natal, place, a)
-        .filter((h) => !h.clashesNatalDay && (input.notBeforeEpochMs === undefined || h.window.endEpochMs > input.notBeforeEpochMs))
+        .filter((h) => !h.clashesNatalDay && (!input.daytimeOnly || isDaytime(h.window, place.zone)) && (input.notBeforeEpochMs === undefined || h.window.endEpochMs > input.notBeforeEpochMs))
         .map((h) => ({
           branch: h.window.branch,
           ...(h.window.part ? { part: h.window.part } : {}),
@@ -214,5 +224,5 @@ export function findDates(input: FindDatesInput): FindDatesResult {
   }
 
   scored.sort((x, y) => y.total - x.total || Date.UTC(x.date.year, x.date.month - 1, x.date.day) - Date.UTC(y.date.year, y.date.month - 1, y.date.day));
-  return { top: scored.slice(0, 10), excluded, scanned: days };
+  return { top: scored.slice(0, 10), others: scored.slice(10), excluded, scanned: days };
 }

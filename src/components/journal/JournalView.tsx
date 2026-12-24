@@ -57,7 +57,9 @@ function Summary({ e }: { e: JournalEntry }) {
   }
   if (e.kind === "tongshu_date" && s) {
     const d = s as { dayPillar?: { hanzi?: string }; total?: number };
-    return <span><Zh>{d.dayPillar?.hanzi}</Zh> · score {d.total}</span>;
+    const detail = <><Zh>{d.dayPillar?.hanzi}</Zh> · score {d.total}</>;
+    if (typeof s.headline === "string") return <><span className="block text-base font-medium">{s.headline}</span><span className="text-ink-soft">{detail}</span></>;
+    return <span>{detail}</span>;
   }
   if (e.kind === "today_banner" && e.bannerState) {
     // Advisor's headline as it was shown. Practitioner and older entries have only the category, which the accuracy list groups by.
