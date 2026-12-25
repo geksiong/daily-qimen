@@ -21,7 +21,7 @@ describe("dayAnswer", () => {
   });
   it("uses no Chinese and no technical terms", () => {
     for (const { a } of cases.flat()) {
-      const text = [a.headline, a.do, a.avoid, ...a.why.map((w) => w.text)].join(" ");
+      const text = [a.headline, a.do, a.avoid, a.theme, ...a.why.map((w) => w.text)].join(" ");
       expect(text).not.toMatch(/\p{Script=Han}|qimen|palace|officer|pillar|branch|\bstem|shi chen|tactical|energy|undefined|null/iu);
     }
   });
@@ -44,6 +44,32 @@ describe("dayAnswer", () => {
       if (a.kind === "good") expect(a.headline).toMatch(/early|late/);
     }
   });
+  it("says why the time is good, or what is missing when none is left", () => {
+    // Late evening too, so that some days have no good time left.
+    const late = INTENTS.flatMap((intent) => Array.from({ length: 24 }, (_, d) => {
+      const m = buildToday({ epochMs: at(d + 1, 22), natal, config: DEFAULT_SCHOOL_CONFIG, zone, longitude: 103.85, intent, isFixedDeadline: false, dayStart: "zi_2300" });
+      return { m, a: dayAnswer(m, natal, intent, zone) };
+    }));
+    const seen = new Set<string>();
+    for (const { a, m } of [...cases.flat(), ...late]) {
+      const text = a.why[2]!.text;
+      seen.add(a.time?.strength ?? "none");
+      if (!a.time) { expect(text).toMatch(/no helpful sign|both against/); continue; }
+      const h = m.hours[a.time.index]!;
+      expect(text).toMatch(/The sign of (opening|rest and ease|growth) sits with your topic/);
+      expect(text.includes("nothing stands in its way")).toBe(a.time.strength === "strong");
+      expect(text.includes("less lucky")).toBe(!h.huangDao);
+      expect(text.includes("at odds with your birth day")).toBe(h.clashesNatalDay);
+    }
+    expect([...seen].sort()).toEqual(["none", "strong", "usable"]);
+  });
+  it("gives the day a theme that stays the same whatever the hour or topic", () => {
+    for (const [morning, evening] of cases) {
+      expect(morning!.a.theme).toBe(evening!.a.theme);
+      expect(morning!.a.theme).toBe(cases[morning!.day]![0]!.a.theme);
+    }
+    expect(new Set(cases.flat().map((c) => c.a.theme)).size).toBe(10);
+  });
   it("never tells anyone to put off medical care", () => {
     for (const { a } of cases.flat().filter((c) => c.intent === "medical")) {
       expect(a.avoid).toBe("Putting off care you need.");
@@ -62,7 +88,7 @@ describe("dayAnswer", () => {
         const first = ["jia", "yi", "bing", "ding", "wu"].includes(h.hourPillar.stem);
         expect(a.why[2]!.text).toContain(first ? "favours making the first move" : "favours responding");
         expect(a.kind).toBe(dayAnswer(m, natal, intent, zone).kind);
-        expect([a.headline, a.do, a.avoid, ...a.why.map((w) => w.text)].join(" ")).not.toMatch(/\p{Script=Han}|qimen|palace|\bstem|\bhost|\bguest|undefined|null/iu);
+        expect([a.headline, a.do, a.avoid, a.theme, ...a.why.map((w) => w.text)].join(" ")).not.toMatch(/\p{Script=Han}|qimen|palace|\bstem|\bhost|\bguest|undefined|null/iu);
         seen.add(a.time!.strength);
       }
     }

@@ -16,6 +16,7 @@ export function DailyGuide() {
         <p>
           Both modes use the same calculations. <strong>Advisor</strong> combines them into one answer: what to do, what to avoid, and the best
           time left. The almanac and your chart decide the kind of day, so the advice does not change with every hour.
+          It also names the day&rsquo;s theme for you, from the Ten God of the day stem. The theme is background and changes nothing.
           <strong> Practitioner</strong> lays out each factor beside your chart and the hour&rsquo;s plate, and says whether the app counted it.
           The app&rsquo;s own reading for the chosen hour comes last, as a second opinion, with space for yours.
         </p>
@@ -84,6 +85,7 @@ export function DailyGuide() {
           <tr><td>What counts as good or bad, and which symbol stands for each topic</td><td>Traditional ideas, chosen by this app</td><td className="text-ink-soft">Awaiting practitioner review</td></tr>
           <tr><td>Combining day, chart and hour; strong, mixed and weak times</td><td>This app&rsquo;s own simplification</td><td className="text-ink-soft">Awaiting practitioner review</td></tr>
           <tr><td>Moving first or responding, for a fixed time</td><td>A rule in classical Qimen texts: <Zh>甲乙丙丁戊</Zh> hours favour the guest (<Zh>客</Zh>), who moves first; <Zh>己庚辛壬癸</Zh> hours favour the host (<Zh>主</Zh>), who responds</td><td className="text-ink-soft">Sourced, but written mainly for battle. The same for everyone in that hour</td></tr>
+          <tr><td>The day&rsquo;s theme</td><td>The Ten God is traditional; the wording is this app&rsquo;s own</td><td className="text-ink-soft">Awaiting practitioner review. Not counted</td></tr>
           <tr><td>Practical suggestions: Do and Avoid</td><td>Common-sense wording written for this app</td><td className="text-ink-soft">No traditional source</td></tr>
         </RefTable>
       </LearnSection>

@@ -50,6 +50,11 @@ export function AnswerCard({ answer: a, intent, direction, times, onFix }: {
               <span><span className="sr-only">{MARK[w.mark].label}</span>{w.text}</span>
             </li>
           ))}
+          <li className="grid grid-cols-[1rem_4rem_1fr] gap-x-2">
+            <span aria-hidden className="text-center text-ink-faint">·</span>
+            <span className="text-ink-soft">Theme</span>
+            <span>{a.theme} <span className="text-ink-soft">Background only; it does not change the answer.</span></span>
+          </li>
         </ul>
 
         <div className="mt-5 border-t border-hairline pt-4">
