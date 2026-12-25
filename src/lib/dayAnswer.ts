@@ -1,9 +1,12 @@
 /**
- * Advisor's one answer for the day (UI_UX §3.1): what to do, what to avoid, the best time left, and three plain reasons.
+ * Advisor's one answer for the day (UI_UX §3.1): what to do, what to avoid, the best time left, three plain reasons, and the day's theme.
  * It restates the engine's signals and judges nothing new. The day decides the advice, so it does not flip with the hour.
  */
-import { DAY_KIND_COPY, HAS_OTHER_SIDE, INTENT_PLAN, LEAD_COPY, type DayKind } from "@/content/dayAnswerCopy";
+import { TEN_GOD_THEME } from "@/content/annualForecastCopy";
+import { DAY_KIND_COPY, DOOR_SIGN, HAS_OTHER_SIDE, INTENT_PLAN, LEAD_COPY, type DayKind } from "@/content/dayAnswerCopy";
+import { QIMEN_REASON_PLAIN } from "@/content/qimenAnswerCopy";
 import { resolveBanner, type BannerState, type Signal } from "@/engine/conflictResolver";
+import type { HourEvaluation } from "@/engine/dateFinder";
 import { BRANCH_INFO } from "@/engine/glossary";
 import { INTENT_INFO, type Intent } from "@/engine/intents";
 import type { Natal } from "@/engine/natal";
@@ -26,6 +29,8 @@ export interface DayAnswer {
   time: AnswerTime | null;
   isFixed: boolean;
   why: { source: "almanac" | "chart" | "time"; mark: ReasonMark; text: string }[];
+  /** What today brings for this person, from the day stem's Ten God. Background only: it never changes the answer. */
+  theme: string;
 }
 
 const cap = (s: string) => s[0]!.toUpperCase() + s.slice(1);
@@ -73,7 +78,8 @@ export function dayAnswer(m: TodayModel, natal: Natal, intent: Intent, zone: str
   return {
     kind, headline, do: todo, avoid, time: best, isFixed,
     tone: kind === "rest" ? "red" : kind === "gentle" || kind === "quiet" || !strong || best?.outside ? "amber" : "green",
-    why: [almanacReason(m, intent, kind), chartReason(m, natal), timeReason(best)],
+    why: [almanacReason(m, intent, kind), chartReason(m, natal), timeReason(m, best)],
+    theme: TEN_GOD_THEME[m.transit.tenGod].theme,
   };
 }
 
@@ -89,7 +95,7 @@ const FIXED_HEADLINE: Record<TimeStrength, string> = {
 const FIXED_REASON: Record<TimeStrength, { mark: ReasonMark; text: string }> = {
   strong: { mark: "yes", text: "Your time is strong for this." },
   usable: { mark: "partly", text: "Your time is usable, not strong." },
-  mixed: { mark: "partly", text: "Your time is mixed: some signs help, but not the one for this topic." },
+  mixed: { mark: "partly", text: "Your time is mixed." },
   weak: { mark: "no", text: "Your time is weak for this." },
 };
 
@@ -108,7 +114,8 @@ function fixedAnswer(m: TodayModel, natal: Natal, intent: Intent, kind: DayKind,
       ? `${time.now ? `${cap(plan.act)} now` : `First, ${plan.prepare}. Then, from ${start}, ${plan.act}`}. ${cap(how)}.`
       : `${time.now ? cap(how) : `Before your time, ${plan.prepare}. When it comes, ${how}`}. Keep commitments open.`,
     avoid: clear ? (time.now ? "Drifting into other matters." : `Until ${start}, ${plan.hold}.`) : `${cap(plan.hold)}, unless that is what you cannot move.`,
-    why: [almanacReason(m, intent, kind), chartReason(m, natal), { source: "time", mark: reason.mark, text: `${reason.text} ${lead.sign}` }],
+    why: [almanacReason(m, intent, kind), chartReason(m, natal), { source: "time", mark: reason.mark, text: `${reason.text} ${hourBasis(m.hours[time.index]!)} ${lead.sign}` }],
+    theme: TEN_GOD_THEME[m.transit.tenGod].theme,
   };
 }
 
@@ -134,8 +141,30 @@ function chartReason({ almanac, signals }: TodayModel, natal: Natal): DayAnswer[
   };
 }
 
-function timeReason(best: AnswerTime | null): DayAnswer["why"][number] {
-  if (!best) return { source: "time", mark: "no", text: "No good time is left today for this." };
+/** Why an hour is strong or not, from the same three checks as its colour (DOMAIN §8). */
+function hourBasis(h: HourEvaluation): string {
+  if (h.qimen.signal === "red") return QIMEN_REASON_PLAIN[h.qimen.reasons[0]!];
+  const against = [
+    ...(h.huangDao ? [] : ["the traditional calendar counts the hour as less lucky"]),
+    ...(h.clashesNatalDay ? ["the hour is at odds with your birth day"] : []),
+  ];
+  return `${DOOR_SIGN[h.matterDoor!]} sits with your topic, ${against.length ? `but ${against.join(" and ")}` : "and nothing stands in its way"}.`;
+}
+
+function timeReason(m: TodayModel, best: AnswerTime | null): DayAnswer["why"][number] {
+  if (!best) {
+    const signLeft = m.hours.slice(m.currentIndex).some((h) => h.qimen.signal === "green");
+    return {
+      source: "time", mark: "no",
+      text: `No good time is left today for this. ${signLeft ? "Where a helpful sign sits with your topic, the traditional calendar and your birth day are both against the hour."
+        : "In the hours left, no helpful sign sits clearly with your topic."}`,
+    };
+  }
+  const reason = timeVerdict(best);
+  return { ...reason, text: `${reason.text} ${hourBasis(m.hours[best.index]!)}` };
+}
+
+function timeVerdict(best: AnswerTime): DayAnswer["why"][number] {
   if (best.outside) return {
     source: "time", mark: "partly",
     text: best.now ? `This time is ${best.strength === "strong" ? "strong" : "usable"} but ${best.outside}, and no good daytime is left today.`

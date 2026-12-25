@@ -152,8 +152,10 @@ Each state carries a four-character phrase on a `<Seal>` next to the title, with
 Both modes start with the header and a topic picker (`TopicSelect.tsx`; default `general`, remembered per profile), because every result depends on the topic. Both name the same best window (DOMAIN §8). `TopicOverview.tsx` (every intent at a glance; fixed row order, no score) opens on request at the end.
 
 ### 3.1 Advisor
-1. **Answer card** (`AnswerCard.tsx`, text from `dayAnswer.ts` and `dayAnswerCopy.ts`): headline; best time left with direction; **What the charts say**, three reasons in the order the day, you, the time; then **Practical suggestions** (Do, Avoid), labelled as the app's own words. No Chinese or technical terms.
+1. **Answer card** (`AnswerCard.tsx`, text from `dayAnswer.ts` and `dayAnswerCopy.ts`): headline; best time left with direction; **What the charts say**, three reasons in the order the day, you, the time, then the day's theme; then **Practical suggestions** (Do, Avoid), labelled as the app's own words. No Chinese or technical terms.
    - The almanac and BaZi signals decide the kind of day (good, gentle, quiet, rest, or clearing out), so it never changes with the hour. Only the time and the wording around it do.
+   - The time reason says why: the lucky door on the topic in plain words (`DOOR_SIGN`), and what counts against the hour. When no time is left, it says what is missing.
+   - The theme comes from the Ten God of the day stem (`TEN_GOD_THEME`). It is background only, carries no mark, and never changes the answer.
    - On a day that is not good, the time is offered as "If it cannot wait".
    - **Is your time already fixed?** lists today's windows that have not ended. Choosing one makes the card answer for that time: strong, usable, mixed (amber without favourable Qimen) or weak, and whether it favours moving first or responding (DOMAIN §4.8). The kind of day does not change. It is kept in `localStorage` per profile, lapses when the window ends, and is not asked for medical.
    - Medical never advises waiting for care.

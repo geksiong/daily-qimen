@@ -2,6 +2,7 @@
  * Plain wording for Advisor's answer on Today (UI_UX §3.1). The app's own wording: no Chinese or technical terms, no promised
  * results, and nothing that suggests delaying medical care. VERIFY: V6.7
  */
+import type { QimenDoor } from "@/engine/glossary";
 import type { Intent } from "@/engine/intents";
 
 /** `act` and `prepare` read as instructions; `hold` reads after "Avoid". */
@@ -26,6 +27,9 @@ export const DAY_KIND_COPY: Record<Exclude<DayKind, "good">, { headline: string 
   quiet: { headline: "Better for quiet work" },
   rest: { headline: "Rest and finish things off" },
 };
+
+/** The three lucky doors in plain words. Reads before "sits with your topic". */
+export const DOOR_SIGN: Partial<Record<QimenDoor, string>> = { kai: "The sign of opening", xiu: "The sign of rest and ease", sheng: "The sign of growth" };
 
 /** When the time is fixed: what the hour favours (V2.16), then this app's reading of it. `with` is for topics with another side. */
 export const LEAD_COPY = {
