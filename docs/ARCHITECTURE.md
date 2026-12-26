@@ -5,7 +5,7 @@
 - **Language:** TypeScript (Strict mode).
 - **Styling & UI:** Tailwind CSS (theme tokens mapped to the CSS variables in UI_UX §0.3), Lucide Icons at stroke 1.5, and custom SVG for BaZi interaction lines and the compass ring.
 - **Fonts:** `next/font/google` for Inter, Noto Sans SC and Noto Serif SC. The fonts are downloaded at build time and self-hosted, so they work offline and send no requests to Google at runtime. CJK fonts load with `preload: false`, keep to 2 weights each, and are cached by the service worker.
-- **Bilingual primitives:** `src/components/ui/Term.tsx`, `Zh.tsx` and `Seal.tsx`, driven by `src/engine/glossary.ts`.
+- **Bilingual primitives:** `src/components/ui/Term.tsx`, `Zh.tsx`, `Seal.tsx` and `ZodiacSeal.tsx`, driven by `src/engine/glossary.ts`.
 - **Metaphysics Core (`tyme4ts` v1.5+):**
   - **CRITICAL AGENT INSTRUCTION:** Use `tyme4ts` strictly via its object-oriented API (`SolarTime`, `LunarHour`, `EightChar`, `SixtyCycle`, `HeavenStem`, `EarthBranch`, `ChildLimit`, `DecadeFortune`). Do **NOT** use legacy `lunar-javascript` method names (such as `Lunar.fromDate()` or `getDayPositionXi()`). Inspect `node_modules/tyme4ts/dist/index.d.ts` before writing engine adapters.
   - Supplement `tyme4ts` with deterministic TypeScript lookup tables in `src/engine/lookupTables.ts` for Qimen Dunjia layouts, *Shen Sha* (*Gui Ren*, *Yi Ma*, *Tao Hua*, *Kong Wang*), and Hour-level Joy/Wealth God directions.
@@ -87,4 +87,4 @@
       ├── Onboarding.tsx, ProfileForm.tsx, CitySearch.tsx, LocationPicker.tsx
       ├── CopyForAI.tsx            # Clipboard prompt + JSON preview dialog
       ├── learn/                   # TopicPage, LearnBody, topics/*, FiveElementsDiagram, SolarTermTable, GlossaryBrowser
-      └── ui/                      # Term, Seal, Zh, PageHeader, form primitives
+      └── ui/                      # Term, Seal, ZodiacSeal, Zh, PageHeader, form primitives

@@ -45,6 +45,7 @@ Radius: 4px on cards and 2px on seals; no pill shapes except status chips. Shado
 
 ### 0.5 Signature components
 - **`<Seal>` (印章):** a square cinnabar block with 1–4 white hanzi in Noto Serif SC, slightly inset. Used for the logo, banner state titles (§2.1) and journal outcomes (准 accurate · 半 partial · 误 inaccurate). Also available as an outline variant.
+- **`<ZodiacSeal>` (生肖印):** the twelve animals as pictorial cinnabar seals (`public/zodiac-seals.svg`). Used where the animal is the subject: the Zodiac page, the year-star heading of the annual forecast and the branch table in Learn. Not used on pillars, where Five-Element colour carries the meaning. Decorative (`aria-hidden`), so the animal's name always sits beside it.
 - **`<Term>`:** a bilingual term (§0.6) with a tooltip giving hanzi, pinyin, English and a one-line meaning from `glossary.ts`.
 - **Compass ring (罗盘):** concentric hairline rings; trigram glyphs (☵ ☶ ☳ ☴ ☲ ☷ ☱ ☰) on the inner ring and directions in English plus hanzi (北 东北 东 东南 南 西南 西 西北) on the outer ring.
 - **Pillar cards:** a vertical stack of stem over branch in large serif hanzi with Five-Element tint; the Ten God sits above in small text and hidden stems below.
@@ -73,7 +74,7 @@ App setting `chinese_labels`: `with_pinyin` (default) or `hanzi_only`, which dro
 
 **Where Chinese stays out:** buttons, form labels, errors, settings explanations and body sentences stay in English, so a non-reader is never blocked. Chinese is additive, never the only label.
 
-**Accessibility:** a `<Term>` gets `aria-label` in English with the pinyin, e.g. "Open Door, Kāi Mén". Seals get `role="img"` and an English `aria-label`.
+**Accessibility:** a `<Term>` gets `aria-label` in English with the pinyin, e.g. "Open Door, Kāi Mén". Seals get `role="img"` and an English `aria-label`; zodiac seals are `aria-hidden` because the name is next to them.
 
 ### 0.7 What each mode shows
 Advisor answers "what should I do, when, and why?": one combined answer, organised by decision. Practitioner answers "what is the evidence?": every factor in the order it is weighed, with the app's verdict last. They are different layouts over the same calculations, not one page with more or less detail. Advisor can always open the basis. Today (§3.1, §3.2), the annual forecast (§3.3, §3.4), Qimen (§3.5, §3.6), the BaZi chart (§3.7, §3.8) and Date Finder (§3.9, §3.10) all follow this.

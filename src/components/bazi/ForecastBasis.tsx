@@ -8,6 +8,7 @@ import type { Natal } from "@/engine/natal";
 import { reasonText, refName } from "@/lib/forecastText";
 import { Bilingual } from "../ui/Bilingual";
 import { Zh } from "../ui/Zh";
+import { ZodiacSeal } from "../ui/ZodiacSeal";
 import { Heading, OutlookChip, PillarGlyph, type FormatDate } from "./ForecastParts";
 import { PersonalStars } from "./PersonalStars";
 import { YearPillars } from "./YearPillars";
@@ -105,7 +106,7 @@ export function ForecastBasis({ forecast: f, natal, date, onPick }: { forecast: 
         {f.taiSui.length === 0 ? <p className="text-sm text-ink-soft">Your birth-year animal has no conflict with Tai Sui this year.</p> : (
           <TaiSuiList relations={f.taiSui} />
         )}
-        <h3 className="mb-3 mt-6 flex items-baseline gap-2"><Zh serif className="text-lg">流年神煞</Zh><span className="text-sm text-ink-soft">Stars of the year for the {BRANCH_INFO[natal.pillars.year.branch].animal}</span></h3>
+        <h3 className="mb-3 mt-6 flex items-center gap-2"><ZodiacSeal branch={natal.pillars.year.branch} /><Zh serif className="text-lg">流年神煞</Zh><span className="text-sm text-ink-soft">Stars of the year for the {BRANCH_INFO[natal.pillars.year.branch].animal}</span></h3>
         <YearStars stars={f.stars} year={f.pillar} />
         <p className="mt-3 text-xs text-ink-soft">
           Everyone born in the year of the {BRANCH_INFO[natal.pillars.year.branch].animal} shares these stars, and they do not change the outlook above. The animal year starts at Li Chun, so January and February birthdays may differ from Lunar New Year lists. Star positions follow classical tables, except Purple Star (<Zh>紫微</Zh>), which follows modern practice; the advice is this app&rsquo;s own.{" "}
