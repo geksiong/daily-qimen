@@ -24,17 +24,17 @@ export function HanziPinyin({ hanzi, pinyin, size = "md" }: { hanzi: string; pin
   );
 }
 
-export function RefTable({ caption, head, children }: { caption?: string; head: ReactNode[]; children: ReactNode }) {
+export function RefTable({ caption, head, compact = false, children }: { caption?: string; head: ReactNode[]; compact?: boolean; children: ReactNode }) {
   return (
     <div className="overflow-x-auto rounded-[var(--radius-card)] border border-hairline bg-paper-raised">
-      <table className="w-full min-w-[34rem] border-collapse text-sm">
-        {caption && <caption className="px-4 pt-3 text-left text-xs text-ink-soft">{caption}</caption>}
+      <table className={`w-full border-collapse text-sm ${compact ? "" : "min-w-[34rem]"}`}>
+        {caption && <caption className={`${compact ? "px-3" : "px-4"} pt-3 text-left text-xs text-ink-soft`}>{caption}</caption>}
         <thead>
           <tr className="border-b border-hairline text-left text-xs text-ink-soft">
-            {head.map((h, i) => <th key={i} scope="col" className="px-4 py-2 font-medium">{h}</th>)}
+            {head.map((h, i) => <th key={i} scope="col" className={`${compact ? "px-3" : "px-4"} py-2 font-medium`}>{h}</th>)}
           </tr>
         </thead>
-        <tbody className="divide-y divide-hairline [&_td]:px-4 [&_td]:py-2 [&_td]:align-middle">{children}</tbody>
+        <tbody className={`divide-y divide-hairline [&_td]:py-2 [&_td]:align-middle ${compact ? "[&_td]:px-3" : "[&_td]:px-4"}`}>{children}</tbody>
       </table>
     </div>
   );

@@ -133,14 +133,14 @@ export function Qimen() {
             );
           })}
         </RefTable>
-        <div className="grid gap-4 md:grid-cols-2">
-          <RefTable head={["Star", "English", "Element", "Home"]}>
+        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
+          <RefTable compact head={["Star", "English", "Element", "Home"]}>
             {QIMEN_STARS.map((st) => (
               <tr key={st}><td><HanziPinyin hanzi={QIMEN_STAR_INFO[st].hanzi} pinyin={QIMEN_STAR_INFO[st].pinyin} /></td><td>{QIMEN_STAR_INFO[st].english}</td>
                 <td><ElementTag el={QIMEN_STAR_INFO[st].element}>{QIMEN_STAR_INFO[st].element}</ElementTag></td><td className="tabular-nums">{QIMEN_STAR_INFO[st].home}</td></tr>
             ))}
           </RefTable>
-          <RefTable head={["Deity", "English", "Meaning"]}>
+          <RefTable compact head={["Deity", "English", "Meaning"]}>
             {[...DEITY_ORDER, "gou_chen_deity" as const, "zhu_que_deity" as const].map((d) => (
               <tr key={d}><td><HanziPinyin hanzi={QIMEN_DEITY_INFO[d].hanzi} pinyin={QIMEN_DEITY_INFO[d].pinyin} /></td><td>{QIMEN_DEITY_INFO[d].english}</td><td className="text-ink-soft">{QIMEN_DEITY_INFO[d].meaning}</td></tr>
             ))}

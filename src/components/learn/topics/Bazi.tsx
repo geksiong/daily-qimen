@@ -95,28 +95,28 @@ export function Bazi() {
           as arcs on your BaZi page: green for combinations, red for clashes and punishments, dashed when only part of a group is present.
         </p>
         <div className="grid gap-4 md:grid-cols-2">
-          <RefTable caption="Stem combinations 天干五合 (combined element)" head={["Pair", "Becomes"]}>
+          <RefTable compact caption="Stem combinations 天干五合 (combined element)" head={["Pair", "Becomes"]}>
             {STEM_COMBOS.map(([x, y, e]) => <tr key={x}><td><Zh serif>{s(x)}{s(y)}</Zh></td><td>{el(e)}</td></tr>)}
           </RefTable>
-          <RefTable caption="Stem clashes 天干相冲" head={["Pair"]}>
+          <RefTable compact caption="Stem clashes 天干相冲" head={["Pair"]}>
             {STEM_CLASHES.map(([x, y]) => <tr key={x}><td><Zh serif>{s(x)} ↔ {s(y)}</Zh></td></tr>)}
           </RefTable>
-          <RefTable caption="Six combinations 六合" head={["Pair", "Becomes"]}>
+          <RefTable compact caption="Six combinations 六合" head={["Pair", "Becomes"]}>
             {SIX_COMBOS.map(([x, y, e]) => <tr key={x}><td><Zh serif>{b(x)}{b(y)}</Zh></td><td>{el(e)}</td></tr>)}
           </RefTable>
-          <RefTable caption="Six clashes 六冲 (opposite branches)" head={["Pair"]}>
+          <RefTable compact caption="Six clashes 六冲 (opposite branches)" head={["Pair"]}>
             {SIX_CLASHES.map(([x, y]) => <tr key={x}><td><Zh serif>{b(x)} ↔ {b(y)}</Zh> <span className="text-ink-soft">{BRANCH_INFO[x].animal} ↔ {BRANCH_INFO[y].animal}</span></td></tr>)}
           </RefTable>
-          <RefTable caption="Three harmony 三合 (two of three = half)" head={["Group", "Element"]}>
+          <RefTable compact caption="Three harmony 三合 (two of three = half)" head={["Group", "Element"]}>
             {THREE_HARMONY.map(([x, y, z, e]) => <tr key={x}><td><Zh serif>{b(x)}{b(y)}{b(z)}</Zh></td><td>{el(e)}</td></tr>)}
           </RefTable>
-          <RefTable caption="Directional 三会 (a full season)" head={["Group", "Element"]}>
+          <RefTable compact caption="Directional 三会 (a full season)" head={["Group", "Element"]}>
             {DIRECTIONAL.map(([x, y, z, e]) => <tr key={x}><td><Zh serif>{b(x)}{b(y)}{b(z)}</Zh></td><td>{el(e)}</td></tr>)}
           </RefTable>
-          <RefTable caption="Six harms 六害" head={["Pair"]}>
+          <RefTable compact caption="Six harms 六害" head={["Pair"]}>
             {SIX_HARMS.map(([x, y]) => <tr key={x}><td><Zh serif>{b(x)} – {b(y)}</Zh></td></tr>)}
           </RefTable>
-          <RefTable caption="Punishments 刑" head={["Group", "Kind"]}>
+          <RefTable compact caption="Punishments 刑" head={["Group", "Kind"]}>
             {PUNISH_GROUPS.map((g) => <tr key={g.kind}><td><Zh serif>{g.members.map(b).join("")}</Zh></td><td className="text-ink-soft capitalize">{g.kind}</td></tr>)}
             <tr><td><Zh serif>{SELF_PUNISH.map((x) => b(x) + b(x)).join(" ")}</Zh></td><td className="text-ink-soft">Self</td></tr>
           </RefTable>
