@@ -11,6 +11,7 @@ import { computeNatal } from "@/engine/natal";
 import { useData } from "../DataProvider";
 import { PageHeader } from "../ui/PageHeader";
 import { Zh } from "../ui/Zh";
+import { ZodiacSeal } from "../ui/ZodiacSeal";
 import { BaziTabs } from "./BaziTabs";
 import { TaiSuiList, YearStars } from "./YearStars";
 
@@ -66,7 +67,8 @@ export function ZodiacView() {
         <nav aria-label="Animals" className="grid grid-cols-4 gap-2 sm:grid-cols-6 lg:grid-cols-12">
           {BRANCHES.map((b) => (
             <a key={b} href={`#${b}`} className={`rounded-[var(--radius-card)] border bg-paper-raised px-1 py-2 text-center hover:border-ink-faint ${b === mine ? "border-ink" : "border-hairline"}`}>
-              <Zh serif className="block text-xl">{ANIMAL_HANZI[b]}</Zh>
+              <ZodiacSeal branch={b} className="mx-auto mb-1" />
+              <Zh serif className="block text-lg">{ANIMAL_HANZI[b]}</Zh>
               <span className="text-xs text-ink-soft">{BRANCH_INFO[b].animal}{b === mine && <span className="sr-only"> (yours)</span>}</span>
             </a>
           ))}
@@ -81,14 +83,17 @@ export function ZodiacView() {
         const relations = taiSuiRelations(b, pillar.branch);
         return (
           <section key={b} id={b} aria-labelledby={`${b}-title`} className="scroll-mt-28 space-y-4 lg:scroll-mt-20">
-            <div>
-              <h2 id={`${b}-title`} className="flex flex-wrap items-baseline gap-2">
-                <Zh serif className="text-2xl">{ANIMAL_HANZI[b]}</Zh>
-                <span className="text-lg">{BRANCH_INFO[b].animal}</span>
-                <Zh className="text-sm text-ink-soft">{BRANCH_INFO[b].hanzi}</Zh>
-                {b === mine && <span className="rounded-full border border-ink px-2 py-0.5 text-xs">Your animal</span>}
-              </h2>
-              <p className="mt-1 text-xs tabular-nums text-ink-soft">Born {birthYears(b, thisYear).join(", ")}</p>
+            <div className="flex items-center gap-4">
+              <ZodiacSeal branch={b} size="lg" />
+              <div>
+                <h2 id={`${b}-title`} className="flex flex-wrap items-baseline gap-2">
+                  <Zh serif className="text-2xl">{ANIMAL_HANZI[b]}</Zh>
+                  <span className="text-lg">{BRANCH_INFO[b].animal}</span>
+                  <Zh className="text-sm text-ink-soft">{BRANCH_INFO[b].hanzi}</Zh>
+                  {b === mine && <span className="rounded-full border border-ink px-2 py-0.5 text-xs">Your animal</span>}
+                </h2>
+                <p className="mt-1 text-xs tabular-nums text-ink-soft">Born {birthYears(b, thisYear).join(", ")}</p>
+              </div>
             </div>
             {relations.length > 0 && <TaiSuiList relations={relations} />}
             <YearStars stars={annualStars(b, pillar)} year={pillar} heading="h3" />

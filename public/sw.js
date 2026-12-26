@@ -2,8 +2,8 @@
 // - /_next/static/* is content-hashed: cache-first.
 // - Everything else same-origin (pages, RSC payloads, wasm, cities.json): network-first, falling back to cache.
 // - App routes are precached on install so the app opens offline after the first visit.
-const VERSION = "dq-v3";
-const ROUTES = ["", "bazi/", "bazi/forecast/", "bazi/zodiac/", "qimen/", "date-finder/", "journal/", "settings/", "welcome/", "wasm/sql-wasm-browser.wasm", "manifest.webmanifest", "icon.svg"];
+const VERSION = "dq-v4";
+const ROUTES = ["", "bazi/", "bazi/forecast/", "bazi/zodiac/", "qimen/", "date-finder/", "journal/", "settings/", "welcome/", "wasm/sql-wasm-browser.wasm", "manifest.webmanifest", "icon.svg", "zodiac-seals.svg"];
 
 const scopeUrl = (p) => new URL(p, self.registration.scope).toString();
 

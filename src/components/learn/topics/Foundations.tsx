@@ -2,6 +2,7 @@ import { BRANCHES, BRANCH_INFO, ELEMENTS, ELEMENT_INFO, STEMS, STEM_INFO } from 
 import { XUN_YI, kongWangOfXun } from "@/engine/lookupTables";
 import { hiddenStemsOf, pillarFromIndex } from "@/engine/tymeAdapter";
 import { Zh } from "../../ui/Zh";
+import { ZodiacSeal } from "../../ui/ZodiacSeal";
 import { FiveElementsDiagram } from "../FiveElementsDiagram";
 import { ElementTag, HanziPinyin, LearnSection, Note, RefTable } from "../primitives";
 
@@ -74,7 +75,7 @@ export function Foundations() {
             <tr key={b}>
               <td className="tabular-nums text-ink-faint">{i + 1}</td>
               <td><HanziPinyin hanzi={BRANCH_INFO[b].hanzi} pinyin={BRANCH_INFO[b].pinyin} /></td>
-              <td>{BRANCH_INFO[b].animal}</td>
+              <td><span className="flex items-center gap-2"><ZodiacSeal branch={b} size="sm" />{BRANCH_INFO[b].animal}</span></td>
               <td><ElementTag el={BRANCH_INFO[b].element}>{ELEMENT_INFO[BRANCH_INFO[b].element].english}</ElementTag></td>
               <td>
                 {hiddenStemsOf(b).map((h) => (
