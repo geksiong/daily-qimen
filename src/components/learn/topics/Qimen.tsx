@@ -6,14 +6,18 @@ import {
 import { INTENTS, INTENT_INFO } from "@/engine/intents";
 import { JI_XING_PALACE, XUN_YI } from "@/engine/lookupTables";
 import { earthPlate } from "@/engine/qimenCommon";
+import type { JuResult } from "@/engine/qimenJu";
 import { FORMATION_LABEL } from "@/lib/format";
 import { symbolText } from "@/lib/format";
+import { juExample } from "@/lib/juExample";
 import { Zh } from "../../ui/Zh";
 import { ElementTag, HanziPinyin, LearnSection, Note, RefTable } from "../primitives";
 import { QimenSteps } from "../QimenSteps";
 
 const LUO_SHU: PalaceNumber[] = [4, 9, 2, 3, 5, 7, 8, 1, 6];
 const DEITY_ORDER: QimenDeity[] = ["zhi_fu_deity", "teng_she", "tai_yin", "liu_he", "bai_hu", "xuan_wu", "jiu_di", "jiu_tian"];
+
+const juName = (j: JuResult) => `${j.dun === "yang" ? "阳遁" : "阴遁"}${"一二三四五六七八九"[j.ju - 1]}局`;
 
 /** Small 3×3 Luo Shu table of one value per palace. */
 function MiniGrid({ cell, label }: { cell: (p: PalaceNumber) => React.ReactNode; label: string }) {
@@ -84,11 +88,63 @@ export function Qimen() {
           starts. Every term&rsquo;s three Ju numbers are listed in the <a href="../calendar/#solar-terms" className="underline">solar-term table</a>.
         </p>
         <p>
-          Five-day periods don&rsquo;t divide evenly into solar terms, so schools reconcile them in two ways. <strong>Split and patch (拆补)</strong>
-          always uses the actual current term. <strong>Intercalation (置闰)</strong>, this app&rsquo;s default, keeps fixed fifteen-day blocks tied to the
-          Fu Tou. When the blocks run more than nine days ahead of the solstice, it repeats Grain in Ear or Major Snow as a leap (闰) block to catch up.
+          The Yuan and the solar term don&rsquo;t change on the same day, so there is more than one way to match them. That is the next section.
         </p>
-        <Note kind="provisional">The intercalation rule implemented here produces the classical rhythm (a leap roughly every 2½–3 years) but has not yet been checked against a reference almanac.</Note>
+      </LearnSection>
+
+      <LearnSection id="ju-method" title="Choosing the Ju: Zhi Run and Chai Bu" hanzi="置闰 · 拆补" pinyin="Zhìrùn · Chāibǔ">
+        <p>
+          Three Yuan make fifteen days, but a solar term lasts slightly longer, about 15.2 days. So the Fu Tou that opens an upper Yuan slowly
+          moves ahead of the term it belongs to. The two methods deal with that gap differently, and can give different charts for the same moment.
+        </p>
+        <ul className="ml-5 list-disc space-y-2 max-w-prose">
+          <li><strong>Intercalation, Zhi Run (置闰)</strong>, this app&rsquo;s default, keeps the fifteen days whole. Each block starts on an upper Fu Tou and
+            uses one term for all three Yuan, even if that term starts a few days earlier or later. When the gap grows too large, a block is repeated to catch up.</li>
+          <li><strong>Split and patch, Chai Bu (拆补)</strong>, always uses the term in force at that moment. The Ju changes as soon as the term does, so a
+            term can begin partway through its Yuan and return to the missing part at the end.</li>
+        </ul>
+        <p>Under Zhi Run, a block can stand in three positions. In Practitioner mode, the Qimen page shows which one applies and by how many days:</p>
+        <RefTable compact head={["Position", "Meaning"]}>
+          <tr><td><HanziPinyin hanzi="超神" pinyin="Chāoshén" /></td><td>The block starts <strong>before</strong> its term.</td></tr>
+          <tr><td><HanziPinyin hanzi="正授" pinyin="Zhèngshòu" /></td><td>The block and its term start on the <strong>same day</strong>.</td></tr>
+          <tr><td><HanziPinyin hanzi="接气" pinyin="Jiēqì" /></td><td>The block starts <strong>after</strong> its term, as it does following a leap.</td></tr>
+        </RefTable>
+        <p>
+          <strong>The leap (闰):</strong> this app counts the days from the upper Fu Tou to the solstice. If there are more than nine, it repeats the
+          block before the solstice: Grain in Ear (芒种) in summer, or Major Snow (大雪) in winter. This happens roughly every 2½ to 3 years.
+        </p>
+        <p>The leap of December 2024 shows the change from 超神 to 接气. Each row is the first day of a Zhi Run block, at noon China time:</p>
+        <RefTable head={["Date", "Actual term", "Zhi Run block", "Position", "Zhi Run Ju", "Chai Bu Ju"]}>
+          {juExample().map(({ date, zhiRun, chaiBu }) => {
+            const off = zhiRun.zhiRunOffsetDays!, same = zhiRun.dun === chaiBu.dun && zhiRun.ju === chaiBu.ju;
+            return (
+              <tr key={date}>
+                <td className="whitespace-nowrap tabular-nums">{new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }).format(Date.parse(date))}</td>
+                <td><Zh>{zhiRun.termName}</Zh></td>
+                <td><Zh>{zhiRun.isIntercalary && "闰"}{zhiRun.labelName}</Zh></td>
+                <td>{zhiRun.isIntercalary ? <><Zh>闰</Zh> leap</> : <><Zh>{off < 0 ? "超神" : off > 0 ? "接气" : "正授"}</Zh> {Math.abs(off)} days</>}</td>
+                <td><Zh>{juName(zhiRun)}</Zh></td>
+                <td className={same ? "text-ink-soft" : ""}><Zh>{juName(chaiBu)}</Zh>{same && " (same)"}</td>
+              </tr>
+            );
+          })}
+        </RefTable>
+        <p>
+          The upper Fu Tou on 11 December came ten days before the solstice on the 21st. That is over the limit, so Major Snow ran a second time and the Winter
+          Solstice block waited until the 26th.
+        </p>
+        <Note kind="provisional">
+          <p>
+            Sources disagree on where to count the nine days. Some old texts count to the start of Grain in Ear or Major Snow, others to the solstice as
+            this app does, and some examples leap a day or two sooner. The choice rarely matters, but it changes Zhi Run charts from 11 June to early
+            December in 1996 and 2016, and from 12 December 2021 to early June 2022. This app&rsquo;s leap dates have not yet been checked against a reference almanac.
+          </p>
+        </Note>
+        <p>
+          Neither method is the agreed standard, so use the one your teacher or books use, and keep to it. You can switch in{" "}
+          <Link href="/settings/" className="underline">Settings</Link>. A third method, Mao Shan (茅山), starts the upper Yuan at the exact moment the
+          term begins and ignores the Fu Tou. This app doesn&rsquo;t offer it.
+        </p>
       </LearnSection>
 
       <LearnSection id="earth-plate" title="The earth plate" hanzi="地盘" pinyin="Dìpán">

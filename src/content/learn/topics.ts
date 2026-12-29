@@ -56,7 +56,7 @@ export const TOPICS: readonly LearnTopic[] = [
     slug: "qimen", hanzi: "奇门", pinyin: "Qímén", english: "Qimen Dunjia",
     summary: "The nine palaces, how a chart is built from the solar term and the hour, the stars, doors and deities, and how to read one for a question.",
     sections: [
-      { id: "palaces", title: "The nine palaces" }, { id: "dun-ju", title: "Dun, Yuan and Ju" }, { id: "earth-plate", title: "The earth plate" },
+      { id: "palaces", title: "The nine palaces" }, { id: "dun-ju", title: "Dun, Yuan and Ju" }, { id: "ju-method", title: "Zhi Run and Chai Bu" }, { id: "earth-plate", title: "The earth plate" },
       { id: "lead", title: "The lead: Zhi Fu and Zhi Shi" }, { id: "components", title: "Stars, doors and deities" },
       { id: "markers", title: "Void, Travelling Horse and formations" }, { id: "layouts", title: "Rotating and flying plates" },
       { id: "reading", title: "Reading a chart" }, { id: "example", title: "Build a chart step by step" },

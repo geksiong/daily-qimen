@@ -5,6 +5,7 @@ import { LEARN_SLUGS } from "@/components/learn/LearnBody";
 import { extrasExample } from "@/components/learn/topics/QimenExtras";
 import { buildPlate } from "@/engine/qimenEngine";
 import { DEFAULT_SCHOOL_CONFIG } from "@/engine/schoolConfig";
+import { juExample } from "@/lib/juExample";
 import { solarTermsInYear } from "@/engine/tymeAdapter";
 import { GLOSSARY, foldPinyin, searchGlossary } from "../glossaryIndex";
 import { TOPICS, topicBySlug } from "../topics";
@@ -63,6 +64,19 @@ describe("worked example (Learn → Qimen) matches the engine", () => {
     expect(p.palaces[7].door).toBe("sheng");
     expect([2, 7, 6, 1, 8, 3, 4].map((n) => p.palaces[n as 2].deity)).toEqual(["teng_she", "tai_yin", "liu_he", "gou_chen_deity", "zhu_que_deity", "jiu_di", "jiu_tian"]);
     expect(p.palaces[6].kongWang && p.palaces[6].yiMa).toBe(true);
+  });
+});
+
+describe("Zhi Run and Chai Bu example (Learn → Qimen) matches the engine", () => {
+  it("states the facts the prose claims", () => {
+    expect(juExample().map(({ date, zhiRun: z, chaiBu: c }) => [date, z.termName, z.labelName, z.isIntercalary, z.zhiRunOffsetDays, z.dun, z.ju, c.dun, c.ju])).toEqual([
+      ["2024-11-11", "立冬", "小雪", false, -11, "yin", 5, "yin", 6],
+      ["2024-11-26", "小雪", "大雪", false, -10, "yin", 4, "yin", 5],
+      ["2024-12-11", "大雪", "大雪", true, 5, "yin", 4, "yin", 4],
+      ["2024-12-26", "冬至", "冬至", false, 5, "yang", 1, "yang", 1],
+    ]);
+    const solstice = solarTermsInYear(2024).at(-1)!;
+    expect(new Date(solstice.startEpochMs + 8 * 3_600_000).toISOString().slice(0, 10)).toBe("2024-12-21");
   });
 });
 
