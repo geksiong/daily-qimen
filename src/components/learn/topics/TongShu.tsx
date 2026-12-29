@@ -78,9 +78,10 @@ export function TongShu() {
         </RefTable>
         <Note kind="provisional">
           <p>
-            Using Three Killings to choose which way a person faces is this app&rsquo;s own choice. The imperial almanac manual 《协纪辨方书》 places it by the
-            year and month, and warns against digging, building or moving there. It also discusses which side a building backs onto or faces, and reports a view
-            that facing Three Killings is acceptable but backing onto it is not (宜向不宜坐). That is about buildings, so the app does not apply it to people.
+            Old date-selection books place Three Killings by the year, month or day, and mostly apply it to building and burial. 《选择纪要》 (1867) also uses
+            the day&rsquo;s Three Killings for a person: it tells the chief mourner at a funeral which side to avoid. Using it to choose which way to face for
+            any activity goes further than that, and is this app&rsquo;s own choice. The well-known rule that you may face Three Killings but not back onto it
+            (可向不可坐) is about buildings and graves, so the app does not apply it to people.
           </p>
         </Note>
         <p>
