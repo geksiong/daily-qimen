@@ -203,6 +203,7 @@ Two columns from 1280px, one below that.
 3. **Evidence** (参断): the same Qimen rows as Today (`qimenEvidence`). Selecting a row marks its palaces.
 4. **The app's reading** (参考断语), then **own reading** (自断), saved as the journal entry's notes. A saved entry can be updated until the chart changes.
 5. The panel sits beside the plate from 1400px. On narrower screens it opens as a sheet (§0.8). Below 768px the plate shows the main symbols first, because the full plate shrinks to about a third; "Full plate" is one tap away.
+6. **Hour search** (择时, `HourSearch.tsx`, `DOMAIN_ENGINE_SPEC.md` §9a): closed by default, above the plate, for moment charts only. It lists hours when one palace meets every chosen condition, grouped by day, 20 at a time. Selecting a palace loads that hour with the palace open. Changing a condition clears the results. It says that a match is a starting point, not a verdict.
 
 ### 3.7 BaZi chart, Advisor
 `AdvisorChart.tsx`, text from `natalAnswer.ts` and `natalAnswerCopy.ts`.
@@ -253,8 +254,8 @@ Two columns from 1280px, one below that.
 - Terms in tables use ruby pinyin above the hanzi, whatever the display mode, because learners need it.
 - Notes are typed `note`, `simplified` or `provisional`. The last two use the amber status colour and point to items in VERIFICATION.md.
 - Tables have a 34rem minimum width: on desktop they wrap, and on phones they scroll sideways inside their own frame.
-- Glossary search folds tones and spacing ("kaimen" = "kāi mén" = 开门) and also matches English and meanings.
 - The Qimen worked example (`QimenSteps.tsx`, `src/lib/qimenSteps.ts`) builds a chart in six steps: earth plate, lead, stars, doors, deities, then Void and Horse. The learner chooses the Dun, Ju and hour pillar. Every fact in the text comes from the engine, on the default settings.
+- Glossary search folds tones and spacing ("kaimen" = "kāi mén" = 开门) and also matches English and meanings.
 - Navigation: 学习 Learn sits in the desktop sidebar and the mobile More menu.
 
 ## 4. Copy-for-AI Clipboard Template (`src/engine/aiExporter.ts`)

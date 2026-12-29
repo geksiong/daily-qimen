@@ -436,3 +436,12 @@ For each of the next `N ∈ {30, 60, 90}` days × 12 Shi Chen, at `current_locat
 **Window score:** `+20` hour is huang_dao AND Qimen signal green (§4.9); `+10` hour branch is a natal Gui Ren branch.
 
 **Total** = day score + best window score. Output top 10 days, and the rest as `others` (ties → earlier date), each with its top 3 windows and the §7 direction per window. A day with no remaining windows is dropped.
+
+## 9a. Hour Search (`src/engine/hourSearch.ts`)
+For each of the next `N ∈ {7, 14, 30}` days, cast every Shi Chen at its middle (§8 windows, the profile's school settings) and keep the hours where **one** outer palace meets every condition:
+- its door is one of the chosen doors (none chosen: any);
+- one of its heaven stems, the borrowed center stem included, is a chosen 三奇 (none chosen: any);
+- it is the chosen palace, if there is one;
+- it has none of the chosen faults: Kong Wang, Men Po, Ji Xing. Star Fu Yin / Fan Yin rules out the whole hour.
+
+The center is never offered, because it has no direction. Hours already over are dropped, and by default those whose middle is outside 07:00–21:00. It is a filter: nothing is scored, and the intent, the almanac and the birth chart are not used.

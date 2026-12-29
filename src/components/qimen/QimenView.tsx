@@ -29,6 +29,7 @@ import { BirthChartAnalysis } from "./BirthChartAnalysis";
 import { BirthChartInterpretation } from "./BirthChartInterpretation";
 import { BottomSheet, keepInView } from "../ui/BottomSheet";
 import { BarAction, ContextBar } from "../ui/ContextBar";
+import { HourSearch } from "./HourSearch";
 import { MiniPlate } from "./MiniPlate";
 import { EvidenceTable } from "../today/EvidenceTable";
 import { PalacePanel } from "./PalacePanel";
@@ -150,6 +151,12 @@ export function QimenView() {
     const open = palace;
     setWhen(toLocalInput(epochMs + by * 7_200_000, location.tz)); resetSaved(); setPalace(open);
   };
+  /** Loads an hour from the search with the matching palace open. */
+  const loadHour = (at: number, p: PalaceNumber) => {
+    setWhen(toLocalInput(at, location.tz)); resetSaved(); setPalace(p);
+    // Wait for the new chart, then bring it into view: the results sit above it.
+    requestAnimationFrame(() => plateRef.current?.scrollIntoView({ block: "start" }));
+  };
   const verdict = !useBirth && r?.analysis ? (
     <div className="space-y-6 text-sm">
       <div className={`rounded-[var(--radius-card)] p-4 ${r.analysis.signal === "green" ? "st-green" : "st-red"}`}>
@@ -251,6 +258,8 @@ export function QimenView() {
         </div>}
       </div>
 
+      {practitioner && !useBirth && <HourSearch key={JSON.stringify([activeProfile.schoolConfig, location.tz, location.lng])} config={activeProfile.schoolConfig} onPick={loadHour} />}
+
       {r && ju && practitioner && (
         <div className="mt-8 space-y-8">
           {!useBirth && epochMs !== null && (
@@ -260,7 +269,7 @@ export function QimenView() {
             </ContextBar>
           )}
           <div className="grid gap-6 min-[1400px]:grid-cols-[minmax(0,1fr)_24rem] min-[1400px]:items-start">
-            <div ref={plateRef} className="min-w-0 space-y-3">
+            <div ref={plateRef} className="min-w-0 scroll-mt-28 space-y-3">
               {phone && <Segmented<"main" | "full"> name="Plate" value={fullPlate ? "full" : "main"} onChange={(v) => setFullPlate(v === "full")} options={[{ value: "main", label: "Main symbols" }, { value: "full", label: "Full plate" }]} />}
               {phone && !fullPlate ? <>
                 <p className="text-sm">
