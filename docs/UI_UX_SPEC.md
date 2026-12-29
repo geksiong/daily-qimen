@@ -254,6 +254,7 @@ Two columns from 1280px, one below that.
 - Notes are typed `note`, `simplified` or `provisional`. The last two use the amber status colour and point to items in VERIFICATION.md.
 - Tables have a 34rem minimum width: on desktop they wrap, and on phones they scroll sideways inside their own frame.
 - Glossary search folds tones and spacing ("kaimen" = "kāi mén" = 开门) and also matches English and meanings.
+- The Qimen worked example (`QimenSteps.tsx`, `src/lib/qimenSteps.ts`) builds a chart in six steps: earth plate, lead, stars, doors, deities, then Void and Horse. The learner chooses the Dun, Ju and hour pillar. Every fact in the text comes from the engine, on the default settings.
 - Navigation: 学习 Learn sits in the desktop sidebar and the mobile More menu.
 
 ## 4. Copy-for-AI Clipboard Template (`src/engine/aiExporter.ts`)

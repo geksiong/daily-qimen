@@ -59,7 +59,7 @@ export const TOPICS: readonly LearnTopic[] = [
       { id: "palaces", title: "The nine palaces" }, { id: "dun-ju", title: "Dun, Yuan and Ju" }, { id: "earth-plate", title: "The earth plate" },
       { id: "lead", title: "The lead: Zhi Fu and Zhi Shi" }, { id: "components", title: "Stars, doors and deities" },
       { id: "markers", title: "Void, Travelling Horse and formations" }, { id: "layouts", title: "Rotating and flying plates" },
-      { id: "reading", title: "Reading a chart" }, { id: "example", title: "Worked example" },
+      { id: "reading", title: "Reading a chart" }, { id: "example", title: "Build a chart step by step" },
     ],
   },
   {

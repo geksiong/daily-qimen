@@ -42,6 +42,7 @@ A privacy-first, 100% static browser application (`output: 'export'`) that unifi
    - Seven topics in reading order: Foundations, Calendar and time, BaZi, Tong Shu, Qimen Dunjia, How the daily guide works, and a searchable Glossary.
    - Reference tables are generated from the engine's own data (hidden stems, Ju table, interactions, intent mappings, scoring weights), so the material always matches what the app calculates.
    - Pinyin is always shown on Learn pages. Simplified or unverified methods are labelled as such (VERIFICATION.md).
+   - The Qimen topic builds a chart step by step, for any Dun, Ju and hour pillar.
    - Contextual "learn more" links from the banner, the Qimen plate, BaZi and Settings.
 
 ## 4. Non-Goals (v1)

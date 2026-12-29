@@ -1,3 +1,4 @@
+import Link from "next/link";
 import {
   PALACE_INFO, PALACE_RING, QIMEN_DEITY_INFO, QIMEN_DOORS, QIMEN_DOOR_INFO, QIMEN_STARS, QIMEN_STAR_INFO, STEM_INFO,
   type PalaceNumber, type QimenDeity,
@@ -5,13 +6,11 @@ import {
 import { INTENTS, INTENT_INFO } from "@/engine/intents";
 import { JI_XING_PALACE, XUN_YI } from "@/engine/lookupTables";
 import { earthPlate } from "@/engine/qimenCommon";
-import { buildPlate } from "@/engine/qimenEngine";
-import { DEFAULT_SCHOOL_CONFIG } from "@/engine/schoolConfig";
 import { FORMATION_LABEL } from "@/lib/format";
 import { symbolText } from "@/lib/format";
-import { AdvisorQimenPlate } from "../../qimen/AdvisorQimenPlate";
 import { Zh } from "../../ui/Zh";
 import { ElementTag, HanziPinyin, LearnSection, Note, RefTable } from "../primitives";
+import { QimenSteps } from "../QimenSteps";
 
 const LUO_SHU: PalaceNumber[] = [4, 9, 2, 3, 5, 7, 8, 1, 6];
 const DEITY_ORDER: QimenDeity[] = ["zhi_fu_deity", "teng_she", "tai_yin", "liu_he", "bai_hu", "xuan_wu", "jiu_di", "jiu_tian"];
@@ -31,7 +30,6 @@ function MiniGrid({ cell, label }: { cell: (p: PalaceNumber) => React.ReactNode;
 }
 
 export function Qimen() {
-  const example = buildPlate({ dun: "yang", ju: 1, hourIndex: 1, dayIndex: 1, config: DEFAULT_SCHOOL_CONFIG }); // 乙丑 hour and day
   const exampleEarth = earthPlate("yang", 1);
 
   return (
@@ -112,6 +110,7 @@ export function Qimen() {
           <li>The Zhi Shi door moves one palace per hour elapsed in the xun, counted in number order. The other doors rotate with it.</li>
           <li>The eight deities start with 值符 on the Zhi Fu star&rsquo;s new palace and run clockwise in Yang Dun, counter-clockwise in Yin Dun: <Zh>{DEITY_ORDER.map((d) => QIMEN_DEITY_INFO[d].hanzi).join(" ")}</Zh>. In Yang Dun, 勾陈 and 朱雀 take the place of 白虎 and 玄武 by default. Schools differ on this, so you can change it in School Settings.</li>
         </ol>
+        <p><a href="#example" className="underline">Build a chart step by step</a> to watch each of these happen.</p>
       </LearnSection>
 
       <LearnSection id="components" title="Stars, doors and deities" hanzi="星 · 门 · 神" pinyin="Xīng · Mén · Shén">
@@ -203,21 +202,14 @@ export function Qimen() {
         <Note kind="simplified">These intent mappings and the favourable rule are this app&rsquo;s defaults and are awaiting practitioner review. Real readings weigh many more factors.</Note>
       </LearnSection>
 
-      <LearnSection id="example" title="Worked example: Yang Dun Ju 1, 乙丑 hour" hanzi="例" pinyin="Lì">
-        <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-          <AdvisorQimenPlate plate={example} />
-          <ol className="ml-5 list-decimal space-y-2 text-sm">
-            <li>Earth plate for Yang Ju 1: 戊 in 1, then 己 2, 庚 3 … 乙 9 (shown above).</li>
-            <li>The 乙丑 hour belongs to the 甲子 xun, which hides behind 戊. 戊 sits in palace 1, so the lead palace is 1: Zhi Fu is <Zh>天蓬</Zh> and Zhi Shi is <Zh>休门</Zh>.</li>
-            <li>The hour stem 乙 sits in palace 9 on the earth plate, so 天蓬 moves from 1 to 9. That is four steps round the ring, so every star lands opposite home: <strong>Reversal (反吟)</strong>.</li>
-            <li>One hour has passed in the xun, so 休门 moves one palace from 1 to 2. The other doors rotate with it, putting 生门 in 7.</li>
-            <li>Deities start with 值符 in palace 9 and run clockwise: 腾蛇 2, 太阴 7, 六合 6, 勾陈 1, 朱雀 8, 九地 3, 九天 4.</li>
-            <li>Void for the 甲子 xun is 戌亥, palace 6 (marked 空). The Travelling Horse for 丑 is 亥, also palace 6 (马).</li>
-          </ol>
-        </div>
+      <LearnSection id="example" title="Worked example: build a chart step by step" hanzi="演局" pinyin="Yǎn Jú">
+        <p>
+          This starts on Yang Dun Ju 1 at a 乙丑 hour, whose earth plate is shown above. Go through the six steps, then change the Ju or the hour
+          to see what moves. It uses the rotating plate and this app&rsquo;s default settings.
+        </p>
+        <QimenSteps />
         <p className="text-sm text-ink-soft">
-          You can cast this exact chart in the app: Yang Dun Ju 1 falls, for example, in the upper Yuan of the Winter Solstice. Use the Qimen page
-          to see the same nine-palace layout. In Practitioner mode you can select any palace to read everything in it in words.
+          To see a real moment, cast it on the <Link href="/qimen/" className="underline">Qimen page</Link>. In Practitioner mode you can select any palace to read everything in it in words.
         </p>
       </LearnSection>
     </>
