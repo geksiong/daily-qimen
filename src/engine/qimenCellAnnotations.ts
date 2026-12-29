@@ -18,6 +18,14 @@ const TOMB_PALACE: Partial<Record<Stem, PalaceNumber>> = {
 };
 const THREE_WONDERS: readonly Stem[] = ["yi", "bing", "ding"];
 
+/**
+ * 五不遇时: the hour whose stem controls the day stem with the same polarity (甲 day, 庚午 hour).
+ * One hour a day: 《奇门宝鉴》 skips 戌 and 亥, so 乙亥 on a 己 day and 丙戌 on a 庚 day do not count. VERIFY: V3.17.
+ */
+export function isWuBuYuShi(dayIndex: number, hourIndex: number): boolean {
+  return (hourIndex - dayIndex + 60) % 10 === 6 && hourIndex % 12 < 10;
+}
+
 export function qimenCellAnnotations(plate: QimenPlate, palace: PalaceNumber): QimenCellAnnotation[] {
   if (palace === 5) return [];
   const cell = plate.palaces[palace];
@@ -56,6 +64,9 @@ export function qimenCellAnnotations(plate: QimenPlate, palace: PalaceNumber): Q
   add("ren_jia", "人假", "favourable", door === "jing_fear" && deity === "jiu_tian" && has("ren"));
   // VERIFY: V3.15. 生 over 丁 or 戊 is classical; 開 over 丙 rests on one sample.
   add("tian_dun", "天遁", "favourable", has("bing") && ((door === "kai" && earth === "bing") || (door === "sheng" && (earth === "ding" || earth === "wu"))));
+  // Named in the old texts, not printed on any sample. VERIFY: V3.17.
+  add("di_dun", "地遁", "favourable", door === "kai" && has("yi") && earth === "ji");
+  add("ren_dun", "人遁", "favourable", door === "xiu" && has("ding") && deity === "tai_yin");
   add("niao_xue", "飛鳥跌穴", "favourable", has("bing") && earth === "wu");
   add("yu_nv", "玉女", "favourable", has("ding") && door === plate.zhiShiDoor && leadDoorHere);
   add("yu_nv_shou_men", "玉女守門", "favourable", leadDoorHere && earth === "ding");

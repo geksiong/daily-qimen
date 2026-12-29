@@ -5,7 +5,7 @@ import { XUN_YI } from "@/engine/lookupTables";
 import { starWithHome } from "@/engine/qimenCommon";
 import { qimenAgeRanges } from "@/engine/qimenAgeRanges";
 import { battleTitle } from "@/engine/qimenBattleTitles";
-import { qimenCellAnnotations } from "@/engine/qimenCellAnnotations";
+import { isWuBuYuShi, qimenCellAnnotations } from "@/engine/qimenCellAnnotations";
 import { qimenHexagram, qimenMovingLine } from "@/engine/qimenHexagrams";
 import { stemPairMarker, STEM_PAIR_MARKER_GLYPH, STEM_PAIR_MARKER_MEANING } from "@/engine/qimenStemPairMarkers";
 import { qimenLifeTopics } from "@/engine/qimenLifeTopics";
@@ -118,7 +118,7 @@ export function QimenMingPan({ chart, source, title, currentEpochMs, analysis, h
             </dd>
           </div>
           <div><dt>符首 · Hidden stem</dt><dd><Zh>{STEM_INFO[plate.xunShou.hiddenYi].hanzi}</Zh></dd></div>
-          <div><dt>格局 · Formation</dt><dd><Zh>{[plate.starFanYin && "星反吟", plate.starFuYin && "星伏吟", plate.doorFanYin && "门反吟", plate.doorFuYin && "门伏吟"].filter(Boolean).join("、") || "无"}</Zh></dd></div>
+          <div><dt>格局 · Formation</dt><dd><Zh>{[plate.starFanYin && "星反吟", plate.starFuYin && "星伏吟", plate.doorFanYin && "门反吟", plate.doorFuYin && "门伏吟", source === "moment" && isWuBuYuShi(chart.pillars.day.index, chart.pillars.hour.index) && "五不遇时"].filter(Boolean).join("、") || "无"}</Zh></dd></div>
         </dl>
       </div>
       <QimenChartZoom>

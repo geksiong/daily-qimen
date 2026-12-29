@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { qimenCellAnnotations } from "../qimenCellAnnotations";
+import { isWuBuYuShi, qimenCellAnnotations } from "../qimenCellAnnotations";
 import { buildPlate, castQimen } from "../qimenEngine";
 import { DEFAULT_SCHOOL_CONFIG } from "../schoolConfig";
 import { wallToInstant } from "../solarTime";
+import { pillarFromIndex } from "../tymeAdapter";
 import type { PalaceNumber, QimenDeity, QimenDoor, Stem } from "../glossary";
 
 function fixture(palace: PalaceNumber, heaven: Stem[], earth: Stem, door: QimenDoor, deity: QimenDeity, hiddenYi: Stem = "gui") {
@@ -49,6 +50,24 @@ describe("moment chart cell annotations", () => {
     for (const [heaven, earth, name] of [["yi", "ji", "乙奇得使"], ["bing", "wu", "丙奇得使"], ["ding", "ren", "丁奇得使"]] as const) {
       expect(at(heaven, earth, leadPalace)).toContain(name);
       expect(at(heaven, earth, elsewhere)).not.toContain(name);
+    }
+  });
+
+  it("names 地遁 and 人遁 only when every part is there", () => {
+    expect(fixture(3, ["yi"], "ji", "kai", "jiu_tian")).toContain("地遁");
+    expect(fixture(3, ["yi"], "ji", "xiu", "jiu_tian")).not.toContain("地遁");
+    expect(fixture(3, ["yi"], "geng", "kai", "jiu_tian")).not.toContain("地遁");
+    expect(fixture(3, ["ding"], "ji", "xiu", "tai_yin")).toEqual(expect.arrayContaining(["人遁", "真詐"]));
+    expect(fixture(3, ["ding"], "ji", "xiu", "liu_he")).not.toContain("人遁");
+    expect(fixture(3, ["ding"], "ji", "kai", "tai_yin")).not.toContain("人遁");
+  });
+
+  it("finds one 五不遇时 hour on every day", () => {
+    const expected = ["庚午", "辛巳", "壬辰", "癸卯", "甲寅", "乙丑", "丙子", "丁酉", "戊申", "己未"]; // 甲 day to 癸 day
+    for (let day = 0; day < 60; day++) {
+      const first = ((day % 5) * 12) % 60; // 甲 and 己 days start at 甲子
+      const hours = Array.from({ length: 12 }, (_, h) => (first + h) % 60).filter((h) => isWuBuYuShi(day, h));
+      expect(hours.map((h) => pillarFromIndex(h).hanzi)).toEqual([expected[day % 10]]);
     }
   });
 

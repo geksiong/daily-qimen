@@ -216,6 +216,16 @@ export function Qimen() {
           <tr><td><Zh>{FORMATION_LABEL.ji_xing.hanzi}</Zh></td><td>{FORMATION_LABEL.ji_xing.english}</td><td className="text-ink-soft">A Yi stem sits in the palace that punishes it; friction and injury.</td>
             <td className="text-ink-soft"><Zh>{Object.entries(JI_XING_PALACE).map(([st, p]) => `${STEM_INFO[st as keyof typeof STEM_INFO].hanzi}→${p}`).join(" ")}</Zh></td></tr>
         </RefTable>
+        <p>Practitioner mode also names patterns on moment charts. These three follow the old texts but are not on the sample charts we checked:</p>
+        <ul className="ml-5 list-disc space-y-2 max-w-prose">
+          <li><strong><HanziPinyin hanzi="地遁" pinyin="Dì Dùn" /> Earth Escape:</strong> the Open door with 乙 over 己. A lucky pattern.</li>
+          <li><strong><HanziPinyin hanzi="人遁" pinyin="Rén Dùn" /> Human Escape:</strong> the Rest door with 丁 and the deity 太阴. A lucky pattern.</li>
+          <li>
+            <strong><HanziPinyin hanzi="五不遇时" pinyin="Wǔ Bù Yù Shí" />:</strong> an unlucky hour whose stem controls the day stem, both Yang or both Yin. Each
+            day has one, such as 庚午 on a 甲 day. It is shown beside the chart&rsquo;s formation, because it belongs to the hour and not to a palace.
+          </li>
+        </ul>
+        <Note kind="simplified">These names are for reference. They do not change whether the app calls a chart favourable, or which direction it advises.</Note>
       </LearnSection>
 
       <LearnSection id="layouts" title="Rotating and flying plates" hanzi="转盘 · 飞盘" pinyin="Zhuànpán · Fēipán">
