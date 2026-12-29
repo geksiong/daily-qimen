@@ -80,6 +80,18 @@ describe("Zhi Run and Chai Bu example (Learn → Qimen) matches the engine", () 
   });
 });
 
+describe("borrowed centre table (Learn → Qimen) matches the engine", () => {
+  it.each([["kun_2", "yang", "rui", "si_door"], ["kun_2", "yin", "rui", "si_door"], ["gen_8", "yang", "ren_star", "sheng"], ["gen_8", "yin", "ren_star", "sheng"],
+    ["by_dun", "yang", "ren_star", "sheng"], ["by_dun", "yin", "rui", "si_door"]] as const)("%s in %s Dun", (borrow, dun, star, door) => {
+    // Ju 5 puts 戊, the lead of the 甲子 xun, in the centre.
+    const p = buildPlate({ dun, ju: 5, hourIndex: 1, config: { ...DEFAULT_SCHOOL_CONFIG, qimen_center_borrow: borrow } });
+    expect([p.leadPalace, p.zhiFuStar, p.zhiShiDoor]).toEqual([5, "qin", door]);
+    const shared = Object.values(p.palaces).find((c) => c.stars.includes("qin"))!;
+    expect(shared.stars).toContain(star);
+    expect(shared.heavenStems).toHaveLength(2);
+  });
+});
+
 describe("worked example (Learn → Qimen extras) matches the engine", () => {
   it("states the facts the prose claims", () => {
     const ex = extrasExample();

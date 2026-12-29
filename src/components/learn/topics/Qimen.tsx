@@ -207,7 +207,7 @@ export function Qimen() {
       <LearnSection id="markers" title="Void, Travelling Horse and formations" hanzi="空亡 · 驿马 · 格局" pinyin="Kōngwáng · Yìmǎ · Géjú">
         <ul className="ml-5 list-disc space-y-2 max-w-prose">
           <li><strong>空 Void (Kong Wang):</strong> the two branches missing from the selected hour or day pillar&rsquo;s xun. Their palaces are &ldquo;empty&rdquo;: what is promised there tends not to arrive, or arrives late.</li>
-          <li><strong>马 Travelling Horse (Yi Ma):</strong> the travel and movement palace, from the selected hour or day branch&rsquo;s three-harmony group. By default both use the day pillar on a birth chart and the hour pillar on a moment chart; you can change each in School Settings.</li>
+          <li><strong>马 Travelling Horse (Yi Ma):</strong> the travel and movement palace, from the selected hour or day branch&rsquo;s three-harmony group. By default both use the day pillar on a birth chart and the hour pillar on a moment chart; you can change each in School Settings. Changing the Void basis does more than move the marker: a void matter palace is never favourable, and Void directions are never advised.</li>
         </ul>
         <RefTable head={["Formation", "English", "What it means", "How it is detected"]}>
           <tr><td><Zh>{FORMATION_LABEL.fu_yin.hanzi}</Zh></td><td>{FORMATION_LABEL.fu_yin.english}</td><td className="text-ink-soft">Everything sits at home; matters stall or repeat.</td><td className="text-ink-soft">Stars at their home palaces</td></tr>
@@ -221,10 +221,24 @@ export function Qimen() {
       <LearnSection id="layouts" title="Rotating and flying plates" hanzi="转盘 · 飞盘" pinyin="Zhuànpán · Fēipán">
         <p>
           <strong>Rotating (转盘)</strong>, the more common school and this app&rsquo;s default, turns the eight outer palaces like a dial and
-          leaves the centre empty. Tian Qin travels with the star of the palace the centre borrows (Kun 2 by default).
+          leaves the centre empty, so the centre has to borrow an outer palace (see below).
           <strong> Flying (飞盘)</strong> moves every component through all nine palaces in number order, like the flying stars, so the centre is
-          occupied. It also uses nine deities, adding 太常 and others.
+          occupied. It also uses nine deities, adding 太常 and others. By default Yin Dun charts fly backward (阳顺阴逆); Settings can make both fly forward.
         </p>
+        <p>
+          <strong>The borrowed centre (中五寄宫):</strong> on a rotating plate, the palace the centre borrows decides three things:
+        </p>
+        <ul className="ml-5 list-disc space-y-2 max-w-prose">
+          <li>Which star 天禽 travels with. That star&rsquo;s palace also gets a second heaven stem, the one from the centre.</li>
+          <li>Which door leads when the hour&rsquo;s lead stem is in the centre, because the centre has no door of its own.</li>
+          <li>Where the lead star or door goes when its count ends in the centre.</li>
+        </ul>
+        <RefTable head={["Setting", "Borrows", "天禽 travels with", "Lead door from the centre"]}>
+          <tr><td><Zh>寄坤</Zh> Kun 2 (default)</td><td>Palace 2 all year</td><td><Zh>天芮</Zh></td><td><Zh>死门</Zh></td></tr>
+          <tr><td><Zh>寄艮</Zh> Gen 8</td><td>Palace 8 all year</td><td><Zh>天任</Zh></td><td><Zh>生门</Zh></td></tr>
+          <tr><td><Zh>阴阳分寄</Zh> By Dun</td><td>Palace 8 in Yang Dun, 2 in Yin Dun</td><td><Zh>天任</Zh> or <Zh>天芮</Zh></td><td><Zh>生门</Zh> or <Zh>死门</Zh></td></tr>
+        </RefTable>
+        <p>The last column matters most: 死门 is an unlucky door and 生门 a lucky one, so the same hour can read quite differently.</p>
         <Note kind="provisional">Fei Pan, the alternative centre-borrowing rules and the versions that switch deities with the Dun are implemented as described in the spec but still await checking against reference software.</Note>
       </LearnSection>
 

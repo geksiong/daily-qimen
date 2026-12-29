@@ -69,7 +69,8 @@ export function Bazi() {
         <p>
           A chart is judged by balance. If the Day Master is <strong>strong</strong> (well supported by its own element and by the element that
           produces it), it benefits from being drained or disciplined: Output, Wealth and Officer elements are favourable. If it is <strong>weak</strong>,
-          it benefits from support: Resource and Companion elements. The chosen favourable element is called the <em>Yong Shen</em> (用神).
+          it benefits from support: Resource and Companion elements. In between, the chart is <strong>balanced</strong>, and the app favours its
+          lightest element and the element that produces it. The chosen favourable element is called the <em>Yong Shen</em> (用神).
         </p>
         <p>The app offers four methods, set per profile in Settings:</p>
         <ul className="ml-5 list-disc space-y-1 max-w-prose">
@@ -81,7 +82,7 @@ export function Bazi() {
         <Note kind="simplified">
           <p>
             Strength uses fixed weights (stems 1, hidden stems 1 · ½ · 0.3, month ×{STRENGTH.monthMultiplier}). It calls a chart strong above
-            {" "}{STRENGTH.strongAbove * 100}% support and weak below {STRENGTH.weakBelow * 100}%. Climate adjustment uses only the season, not the
+            {" "}{STRENGTH.strongAbove * 100}% support, weak below {STRENGTH.weakBelow * 100}%, and balanced in between. Climate adjustment uses only the season, not the
             full 穷通宝鉴 table. Follow-the-strong and other special structures (从格) are flagged but not handled. Treat the result as a starting
             point for your own judgement.
           </p>

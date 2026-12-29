@@ -67,7 +67,8 @@ export function TongShu() {
       <LearnSection id="directions" title="Directions to avoid" hanzi="煞方" pinyin="Shà fāng">
         <p>
           <strong>Three Killings (三煞)</strong> sit opposite the direction of a branch&rsquo;s three-harmony group. The app uses the day&rsquo;s
-          branch by default; Settings can switch to the year or both.
+          branch by default, because it advises on which way to face for a few hours. The annual forecast uses the year&rsquo;s branch, because it is about
+          sectors to leave undisturbed all year. So the two can name different directions. Settings can switch the daily advice to the year or both.
         </p>
         <RefTable head={["When the branch is", "Avoid"]}>
           {TRIADS.map((t) => {
@@ -75,6 +76,13 @@ export function TongShu() {
             return <tr key={t[0]}><td><Zh serif>{t.map((x) => BRANCH_INFO[x].hanzi).join(" ")}</Zh></td><td>{DIRECTION_NAME[PALACE_INFO[p].direction]} <Zh>{PALACE_INFO[p].directionHanzi}</Zh></td></tr>;
           })}
         </RefTable>
+        <Note kind="provisional">
+          <p>
+            Using Three Killings to choose which way a person faces is this app&rsquo;s own choice. The imperial almanac manual 《协纪辨方书》 places it by the
+            year and month, and warns against digging, building or moving there. It also discusses which side a building backs onto or faces, and reports a view
+            that facing Three Killings is acceptable but backing onto it is not (宜向不宜坐). That is about buildings, so the app does not apply it to people.
+          </p>
+        </Note>
         <p>
           <strong>Five Yellow (五黄)</strong> is the flying star 5 of the Nine Stars. It is considered the most troublesome direction to face or
           disturb. Each year&rsquo;s centre star drops by one, changing at Start of Spring, so the Five Yellow moves around the compass every year:
@@ -86,7 +94,9 @@ export function TongShu() {
             return <tr key={y}><td className="tabular-nums">{y}</td><td className="tabular-nums">{c}</td><td>{p ? <>{DIRECTION_NAME[PALACE_INFO[p].direction]} <Zh>{PALACE_INFO[p].directionHanzi}</Zh></> : "Centre (no direction)"}</td></tr>;
           })}
         </RefTable>
-        <Note>Monthly and daily Five Yellow follow the same flying-star rules. Settings lets you avoid those too.</Note>
+        <p>
+          By default the app avoids the yearly Five Yellow. Settings can add the monthly one, or use the daily one <em>instead of</em> the yearly. All three follow the same flying-star rules.
+        </p>
         <p>
           The annual forecast also lists four sectors that are traditionally left undisturbed for the whole year: the yearly Five Yellow and Three Killings, <strong>Tai Sui</strong> (太岁),
           the direction of the year&rsquo;s own branch, and the <strong>Year Breaker</strong> (岁破), directly opposite it. The last two cover only 15° each. The concern is disturbing them with building work,

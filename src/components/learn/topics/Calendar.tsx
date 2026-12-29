@@ -61,6 +61,11 @@ export function Calendar() {
           <li><strong>Unified (子初换日):</strong> the new day begins at 23:00, so both the day and hour pillars change then.</li>
         </ul>
         <p>For anyone born between 23:00 and midnight this changes the Day Master itself, so check which convention your teacher uses. Settings lets you choose.</p>
+        <p>The choice also reaches Qimen. Under Unified, the chart&rsquo;s day moves on at 23:00, so on some nights the Ju changes then instead of at midnight.</p>
+        <Note>
+          &ldquo;Timeline day starts&rdquo; in Settings is a different choice. It only decides which Zi hour is listed under a date: the one that began the night
+          before, or one split at midnight. It does not change when the day pillar changes.
+        </Note>
       </LearnSection>
     </>
   );
