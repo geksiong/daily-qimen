@@ -199,6 +199,24 @@ describe("Ju methods", () => {
     expect(pillarFromIndex(r.fuTouIndex).hanzi).toBe("甲辰");
   });
 
+  it("Zhi Run: under `unified`, the Ju advances with the day pillar at 23:00", () => {
+    const at = (local: string, zi: SchoolConfig["bazi_zi_hour"]) =>
+      castQimen({ epochMs: Date.parse(`${local}+08:00`), zone: "Asia/Shanghai", longitude: null, config: cfg({ qimen_ju_method: "zhi_run", bazi_zi_hour: zi }) });
+    let changed = 0;
+    for (let i = 0; i < 365; i++) {
+      const day = (n: number) => new Date(Date.UTC(2026, 0, 1 + n)).toISOString().slice(0, 10);
+      const before = at(`${day(i)}T22:30`, "unified");
+      const late = at(`${day(i)}T23:30`, "unified");
+      const next = at(`${day(i + 1)}T00:30`, "unified");
+      expect(late.pillars.day.hanzi).toBe(next.pillars.day.hanzi);
+      expect(late.ju).toEqual({ ...next.ju, termIndex: late.ju.termIndex, termName: late.ju.termName });
+      // `split` keeps the old day, and so the old Ju, until midnight.
+      const split = at(`${day(i)}T23:30`, "split");
+      expect([split.ju.dun, split.ju.ju, split.ju.yuan]).toEqual([before.ju.dun, before.ju.ju, before.ju.yuan]);
+      if (late.ju.yuan !== before.ju.yuan) changed++;
+    }
+    expect(changed).toBe(73);
+  });
   it("Zhi Run: 15-day blocks, Yuan agrees with Fu Tou, offsets within the rule, 闰 only at 芒种/大雪", () => {
     let prevLabel = -1;
     let blockLen = 0;

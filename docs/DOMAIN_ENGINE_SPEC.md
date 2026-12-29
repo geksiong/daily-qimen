@@ -247,7 +247,7 @@ Both methods produce `(termLabel, yuan)`. The Ju comes from §4.3, and the **Dun
 `termLabel` = the astronomical solar term containing the instant (§4.1). `yuan` from the Fu Tou. No intercalation.
 
 #### 4.2.2 `zhi_run` (default, 置閏)
-Blocks of 15 days start on **upper-Yuan Fu Tou days**: day pillars 甲子, 己卯, 甲午, 己酉 (sixty-cycle indices 0, 15, 30, 45). Day counts use local dates at `current_location`.
+Blocks of 15 days start on **upper-Yuan Fu Tou days**: day pillars 甲子, 己卯, 甲午, 己酉 (sixty-cycle indices 0, 15, 30, 45). Day counts use local dates at `current_location`; the chart's own day is that of its day pillar, so under `bazi_zi_hour: unified` it advances at 23:00.
 1. **Anchor per solstice `S`** (冬至 or 夏至 local date): let `f` = the latest upper Fu Tou day ≤ `S`. If `S − f ≤ 9` days, `A(S) = f` (超神 within limit, or 正授 when 0). Otherwise `A(S) = f + 15` (接气, the effect of the intercalation).
 2. **Labelling:** from `A(S)`, successive blocks take the 12 term labels of that half-year in order (冬至…芒种 or 夏至…大雪).
 3. **Intercalation (闰):** the half-year spans `A(S_next) − A(S)` days, always 180 or 195. When it is 195, the 13th block repeats the last label (芒种 or 大雪): this is the 闰 block. Expose `isIntercalary: true`.

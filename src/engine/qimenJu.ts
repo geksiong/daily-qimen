@@ -15,7 +15,7 @@ export interface JuInput {
   epochMs: number;
   /** Zone used to turn solar-term instants into local dates (Zhi Run). */
   zone: string;
-  /** Local date of the chart's day pillar (TST date when TST applies). */
+  /** Local civil date of the chart (TST date when TST applies). From 23:00 under `unified`, the day pillar is one day ahead. */
   date: CivilDate;
   /** Sixty-cycle index of the chart's day pillar. */
   dayIndex: number;
@@ -76,7 +76,9 @@ function anchorFor(solsticeDay: number): number {
 
 export function zhiRun(input: JuInput): JuResult {
   const term = solarTermAt(input.epochMs);
-  const D = dayNumber(input.date);
+  // Count from the day pillar's own day, which is the next civil day after 23:00 under `unified`.
+  const { year, month, day } = input.date;
+  const D = dayNumber(input.date) + ((input.dayIndex - daySixtyIndex(year, month, day) + 60) % 60);
 
   const anchors: Anchor[] = [];
   for (let y = input.date.year - 1; y <= input.date.year + 1; y++) {
