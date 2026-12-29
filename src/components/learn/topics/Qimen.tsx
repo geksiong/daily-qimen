@@ -212,7 +212,7 @@ export function Qimen() {
         <RefTable head={["Formation", "English", "What it means", "How it is detected"]}>
           <tr><td><Zh>{FORMATION_LABEL.fu_yin.hanzi}</Zh></td><td>{FORMATION_LABEL.fu_yin.english}</td><td className="text-ink-soft">Everything sits at home; matters stall or repeat.</td><td className="text-ink-soft">Stars at their home palaces</td></tr>
           <tr><td><Zh>{FORMATION_LABEL.fan_yin.hanzi}</Zh></td><td>{FORMATION_LABEL.fan_yin.english}</td><td className="text-ink-soft">Everything is flipped; reversals and back-and-forth.</td><td className="text-ink-soft">Stars opposite their home palaces</td></tr>
-          <tr><td><Zh>{FORMATION_LABEL.men_po.hanzi}</Zh></td><td>{FORMATION_LABEL.men_po.english}</td><td className="text-ink-soft">The door is hemmed in by its palace; even a good door underperforms.</td><td className="text-ink-soft">Door element controls palace element</td></tr>
+          <tr><td><Zh>{FORMATION_LABEL.men_po.hanzi}</Zh></td><td>{FORMATION_LABEL.men_po.english}</td><td className="text-ink-soft">The door presses on its palace; even a good door underperforms.</td><td className="text-ink-soft">Door element controls palace element</td></tr>
           <tr><td><Zh>{FORMATION_LABEL.ji_xing.hanzi}</Zh></td><td>{FORMATION_LABEL.ji_xing.english}</td><td className="text-ink-soft">A Yi stem sits in the palace that punishes it; friction and injury.</td>
             <td className="text-ink-soft"><Zh>{Object.entries(JI_XING_PALACE).map(([st, p]) => `${STEM_INFO[st as keyof typeof STEM_INFO].hanzi}→${p}`).join(" ")}</Zh></td></tr>
         </RefTable>

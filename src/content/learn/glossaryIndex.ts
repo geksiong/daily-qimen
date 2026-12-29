@@ -26,7 +26,7 @@ const EXTRA: TermInfo[] = [
   { id: "si_li", hanzi: "四离", pinyin: "Sìlí", english: "Four Separations", meaning: "The day before each solstice and equinox." },
   { id: "fu_yin", hanzi: "伏吟", pinyin: "Fúyín", english: "Stagnation", meaning: "Qimen: everything at home; matters stall." },
   { id: "fan_yin", hanzi: "反吟", pinyin: "Fǎnyín", english: "Reversal", meaning: "Qimen: everything opposite home; reversals." },
-  { id: "men_po", hanzi: "门迫", pinyin: "Ménpò", english: "Door Oppression", meaning: "Qimen: the palace controls its door." },
+  { id: "men_po", hanzi: "门迫", pinyin: "Ménpò", english: "Door Oppression", meaning: "Qimen: the door controls its palace; even a good door underperforms." },
   { id: "ji_xing", hanzi: "六仪击刑", pinyin: "Liùyí Jīxíng", english: "Punishment Strike", meaning: "Qimen: a Yi stem in its punishment palace." },
   { id: "zhi_fu", hanzi: "值符", pinyin: "Zhífú", english: "Duty Chief", meaning: "Qimen: the star that leads the chart this hour." },
   { id: "zhi_shi", hanzi: "值使", pinyin: "Zhíshǐ", english: "Duty Envoy", meaning: "Qimen: the door that leads the chart this hour." },
