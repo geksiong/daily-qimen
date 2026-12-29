@@ -1,4 +1,4 @@
-/** Zhuan Pan (转盘) heaven plate (DOMAIN §4.5). VERIFY: V3.7 for `by_dun` borrowing. */
+/** Zhuan Pan (转盘) heaven plate (DOMAIN §4.5). VERIFY: V3.7 for borrowing by Dun. */
 import { PALACE_RING, QIMEN_DOOR_INFO, type PalaceNumber, type QimenDeity } from "./glossary";
 import {
   doorWithHome, earthPlate, emptyRecord, fly, hourFacts, palaceOfEarthStem, ringAt, ringIndex, starWithHome,
@@ -11,6 +11,7 @@ const DEITIES_GOU_CHEN: readonly QimenDeity[] = ["zhi_fu_deity", "teng_she", "ta
 export function borrowPalaceFor(params: PlateParams): PalaceNumber {
   switch (params.config.qimen_center_borrow) {
     case "gen_8": return 8;
+    case "yang_2_yin_8": return params.dun === "yang" ? 2 : 8;
     case "by_dun": return params.dun === "yang" ? 8 : 2;
     default: return 2;
   }

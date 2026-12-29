@@ -72,7 +72,7 @@ Reference used: `__________`
 | Q15 | Fei Pan, Yang Dun ordinary hour | | | | | | | | todo |
 | Q16 | Fei Pan, Yin Dun ordinary hour (tests `follow_dun`) | | | | | | | | todo |
 | Q17 | Fei Pan, lead Yi in palace 5 (Zhi Shi door borrowing) | | | | | | | | todo |
-| Q18 | Zhuan Pan, `gen_8` and `by_dun` borrowing, using Q05's instant | | | | | | | | todo |
+| Q18 | Zhuan Pan, `gen_8`, `yang_2_yin_8` and `by_dun` borrowing, using Q05's instant | | | | | | | | todo |
 | Q19 | Zhuan Pan Yin Dun, `yin_gou_chen_zhu_que` deities | | | | | | | | todo |
 
 "Full palaces" = per palace: earth stem, heaven stem(s), star, door, deity, markers (空 / 马). Every Qimen row records the config it was taken with (layout, Ju method, borrowing, deity set).

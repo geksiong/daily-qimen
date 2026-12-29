@@ -12,7 +12,7 @@ Config keys live in the profile's `school_config_json` (DOMAIN §2.1) unless mar
 | D1 | Qimen chart type | Hour chart (時家, *Shi Jia*) | Day / year / month charts (not offered) | — | Engine §4 | default |
 | D2 | Qimen layout | Zhuan Pan | `zhuan_pan`, `fei_pan`; **both ship in v1** | `qimen_layout` | Engine §4.5, §4.6 | confirmed |
 | D3 | Ju method | Zhi Run (changed from Chai Bu on 2026-12-02) | `zhi_run`, `chai_bu`; **both ship in v1** | `qimen_ju_method` | Engine §4.2 | confirmed |
-| D4 | Center palace borrowing | `kun_2` | `kun_2`, `gen_8`, `by_dun` (Yang→8, Yin→2) | `qimen_center_borrow` | Engine §4.5 | configurable |
+| D4 | Center palace borrowing | `kun_2` | `kun_2`, `gen_8`, `yang_2_yin_8`, `by_dun` (Yang→8, Yin→2) | `qimen_center_borrow` | Engine §4.5 | configurable |
 | D5 | Zhuan Pan fifth and sixth deities | `yang_gou_chen_zhu_que` (changed from 白虎 玄武 all year on 2026-12-24) | `yang_gou_chen_zhu_que`, `always_bai_hu_xuan_wu`, `yin_gou_chen_zhu_que` | `qimen_deity_pair` | Engine §4.5 | configurable |
 | D6 | BaZi Yong Shen method | `strength` (扶抑) | `strength`, `tiao_hou` (simplified), `ge_ju` (simplified), `manual` | `bazi_yong_shen_method` | Engine §3.3 | configurable |
 | D7 | Element transformations | `display_only` | `display_only`, `evaluate` | `bazi_transformations` | Engine §3.4 | configurable |

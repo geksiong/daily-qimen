@@ -53,8 +53,11 @@ export const SCHOOL_SETTINGS = [
   }),
   spec({
     key: "qimen_center_borrow", group: "qimen", label: "Center palace", hanzi: "中五寄宫",
-    help: "Which palace stands in for the center (5).",
-    options: { kun_2: { label: "Kun 2", hanzi: "寄坤" }, gen_8: { label: "Gen 8", hanzi: "寄艮" }, by_dun: { label: "By Dun (Yang 8, Yin 2)", hanzi: "阴阳分寄", status: "provisional" } },
+    help: "Which palace stands in for the center (5). Two versions change with the Dun; the older books read so far describe Yang 2, Yin 8.",
+    options: {
+      kun_2: { label: "Kun 2", hanzi: "寄坤" }, gen_8: { label: "Gen 8", hanzi: "寄艮" },
+      yang_2_yin_8: { label: "By Dun (Yang 2, Yin 8)", hanzi: "阳寄坤 阴寄艮", status: "provisional" }, by_dun: { label: "By Dun (Yang 8, Yin 2)", hanzi: "阳寄艮 阴寄坤", status: "provisional" },
+    },
   }),
   spec({
     key: "qimen_deity_pair", group: "qimen", label: "Fifth and sixth deities", hanzi: "八神",

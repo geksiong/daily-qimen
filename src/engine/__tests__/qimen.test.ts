@@ -114,6 +114,10 @@ describe("Zhuan Pan", () => {
 
     const byDun = buildPlate({ dun: "yang", ju: 1, hourIndex: idx("甲辰"), config: cfg({ qimen_center_borrow: "by_dun" }) });
     expect(byDun.borrowPalace).toBe(8);
+
+    const borrowed = (dun: "yang" | "yin", qimen_center_borrow: "yang_2_yin_8" | "by_dun") =>
+      buildPlate({ dun, ju: 1, hourIndex: idx("甲辰"), config: cfg({ qimen_center_borrow }) }).borrowPalace;
+    expect([borrowed("yang", "yang_2_yin_8"), borrowed("yin", "yang_2_yin_8"), borrowed("yang", "by_dun"), borrowed("yin", "by_dun")]).toEqual([2, 8, 8, 2]);
   });
 });
 

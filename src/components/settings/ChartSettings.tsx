@@ -25,7 +25,7 @@ function chartSettingsSummary(page: "bazi" | "qimen", cfg: SchoolConfig): string
   return [
     cfg.qimen_layout === "zhuan_pan" ? "转盘" : "飞盘",
     cfg.qimen_ju_method === "zhi_run" ? "置闰" : "拆补",
-    { kun_2: "寄坤", gen_8: "寄艮", by_dun: "阴阳寄" }[cfg.qimen_center_borrow],
+    { kun_2: "寄坤", gen_8: "寄艮", yang_2_yin_8: "阳坤阴艮", by_dun: "阳艮阴坤" }[cfg.qimen_center_borrow],
     cfg.qimen_layout === "zhuan_pan"
       ? { always_bai_hu_xuan_wu: "白虎玄武", yang_gou_chen_zhu_que: "阳勾陈朱雀", yin_gou_chen_zhu_que: "阴勾陈朱雀" }[cfg.qimen_deity_pair]
       : cfg.qimen_fei_pan_direction === "follow_dun" ? "阳顺阴逆" : "皆顺",

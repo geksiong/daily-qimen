@@ -12,7 +12,8 @@ const OPTIONS = {
   bazi_transformations: ["display_only", "evaluate"],
   qimen_layout: ["zhuan_pan", "fei_pan"],
   qimen_ju_method: ["zhi_run", "chai_bu"],
-  qimen_center_borrow: ["kun_2", "gen_8", "by_dun"],
+  /** `by_dun` is Yang 8, Yin 2. `yang_2_yin_8` is the version in the old texts (VERIFICATION V3.7). */
+  qimen_center_borrow: ["kun_2", "gen_8", "yang_2_yin_8", "by_dun"],
   /**
    * Slots 4–5 of the Zhuan Pan deities: which Dun, if any, uses 勾陈 朱雀 instead of 白虎 玄武.
    * The old default, `bai_hu_xuan_wu`, is no longer an option, so stored profiles that hold it move to the new default.

@@ -236,9 +236,14 @@ export function Qimen() {
         <RefTable head={["Setting", "Borrows", "天禽 travels with", "Lead door from the centre"]}>
           <tr><td><Zh>寄坤</Zh> Kun 2 (default)</td><td>Palace 2 all year</td><td><Zh>天芮</Zh></td><td><Zh>死门</Zh></td></tr>
           <tr><td><Zh>寄艮</Zh> Gen 8</td><td>Palace 8 all year</td><td><Zh>天任</Zh></td><td><Zh>生门</Zh></td></tr>
-          <tr><td><Zh>阴阳分寄</Zh> By Dun</td><td>Palace 8 in Yang Dun, 2 in Yin Dun</td><td><Zh>天任</Zh> or <Zh>天芮</Zh></td><td><Zh>生门</Zh> or <Zh>死门</Zh></td></tr>
+          <tr><td><Zh>阳寄坤 阴寄艮</Zh> By Dun</td><td>Palace 2 in Yang Dun, 8 in Yin Dun</td><td><Zh>天芮</Zh> or <Zh>天任</Zh></td><td><Zh>死门</Zh> or <Zh>生门</Zh></td></tr>
+          <tr><td><Zh>阳寄艮 阴寄坤</Zh> By Dun</td><td>Palace 8 in Yang Dun, 2 in Yin Dun</td><td><Zh>天任</Zh> or <Zh>天芮</Zh></td><td><Zh>生门</Zh> or <Zh>死门</Zh></td></tr>
         </RefTable>
         <p>The last column matters most: 死门 is an unlucky door and 生门 a lucky one, so the same hour can read quite differently.</p>
+        <p>
+          《奇门遁甲统宗》 borrows Kun 2 all year and gives Yang 2, Yin 8 as another version; 《奇门宝鉴》 describes that version too. Yang 8, Yin 2 is
+          taught today, but we have not found it in an old text.
+        </p>
         <Note kind="provisional">Fei Pan, the alternative centre-borrowing rules and the versions that switch deities with the Dun are implemented as described in the spec but still await checking against reference software.</Note>
       </LearnSection>
 

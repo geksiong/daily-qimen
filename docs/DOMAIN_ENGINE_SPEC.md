@@ -55,7 +55,7 @@ Stored per profile in `school_config_json`. All options ship in v1. Defaults are
   "bazi_transformations": "display_only",     // display_only | evaluate              (D7, §3.4)
   "qimen_layout": "zhuan_pan",                // zhuan_pan | fei_pan                  (D2, §4.5 / §4.6)
   "qimen_ju_method": "zhi_run",               // zhi_run | chai_bu                    (D3, §4.2)
-  "qimen_center_borrow": "kun_2",             // kun_2 | gen_8 | by_dun               (D4, §4.5)
+  "qimen_center_borrow": "kun_2",             // kun_2 | gen_8 | yang_2_yin_8 | by_dun (D4, §4.5)
   "qimen_deity_pair": "yang_gou_chen_zhu_que", // yang_gou_chen_zhu_que | always_bai_hu_xuan_wu | yin_gou_chen_zhu_que (D5, Zhuan Pan only)
   "qimen_fei_pan_direction": "follow_dun",    // follow_dun | always_forward          (§4.6)
   "qimen_void_basis": "by_chart",              // by_chart | always_day | hour           (§4.7)
@@ -278,7 +278,8 @@ Sequence `[wu, ji, geng, xin, ren, gui, ding, bing, yi]`. Place `wu` in palace =
 **Center borrowing (D4, `qimen_center_borrow`):** `B` = the palace that stands in for 5:
 - `kun_2` (default): `B = 2`
 - `gen_8`: `B = 8`
-- `by_dun`: Yang Dun → 8, Yin Dun → 2
+- `yang_2_yin_8`: Yang Dun → 2, Yin Dun → 8 (the version in the old texts, V3.7)
+- `by_dun`: Yang Dun → 8, Yin Dun → 2 (modern)
 
 `r(p) = (p === 5 ? B : p)`.
 
