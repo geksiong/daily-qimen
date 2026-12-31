@@ -13,15 +13,16 @@ export const YEAR_CYCLE_STARS = [
 ] as const;
 export type YearCycleStar = (typeof YEAR_CYCLE_STARS)[number];
 
-/** Further stars placed by the year branch: 红鸾 天喜 驿马 桃花 将星 华盖 孤辰 寡宿, 岁合 天德 月德 紫微, the 三煞 (劫煞 灾煞 岁煞), and 天哭. */
+/** Further stars placed by the year branch: 红鸾 天喜 驿马 桃花 将星 华盖 孤辰 寡宿, 岁合 天德 月德 紫微, the 三煞 (劫煞 灾煞 岁煞), 天哭, and 五鬼 八座 as the main modern source places them. 八座 is provisional: its 2022 and 2023 forecasts do not have it. */
 export const YEAR_EXTRA_STARS = [
   "hong_luan", "tian_xi", "yi_ma", "tao_hua", "jiang_xing", "hua_gai", "gu_chen", "gua_su",
   "sui_he", "tian_de", "yue_de", "zi_wei", "jie_sha", "zai_sha", "sui_sha", "tian_ku",
+  "wu_gui", "ba_zuo",
 ] as const;
 export type YearExtraStar = (typeof YEAR_EXTRA_STARS)[number];
 
-/** Stars placed by the year stem: 禄勋 文昌 天厨 唐符 国印. */
-export const YEAR_STEM_STARS = ["lu_xun", "wen_chang", "tian_chu", "tang_fu", "guo_yin"] as const;
+/** Stars placed by the year stem: 禄勋 文昌 天厨 唐符 国印 飞刃. 飞刃 is provisional: other sources differ. */
+export const YEAR_STEM_STARS = ["lu_xun", "wen_chang", "tian_chu", "tang_fu", "guo_yin", "fei_ren"] as const;
 export type YearStemStar = (typeof YEAR_STEM_STARS)[number];
 export type YearStar = YearCycleStar | YearExtraStar | YearStemStar;
 
@@ -58,6 +59,8 @@ export function extraStarBranches(year: Branch): Record<YearExtraStar, Branch> {
     zai_sha: branchOfIndex(afterTrio + 1),
     sui_sha: branchOfIndex(afterTrio + 2),
     tian_ku: branchOfIndex(6 - i), // 午 in a 子 year, then backward
+    wu_gui: branchOfIndex(i + 4), // with 官符
+    ba_zuo: branchOfIndex(i + 10), // with 吊客
   };
 }
 
@@ -72,7 +75,8 @@ const STEM_TABLE: Record<Stem, readonly [lu: Branch, wenChang: Branch, tianChu: 
 export function stemStarBranches(stem: Stem): Record<YearStemStar, Branch> {
   const [lu, wen_chang, tian_chu] = STEM_TABLE[stem];
   const fromLu = BRANCHES.indexOf(lu);
-  return { lu_xun: lu, wen_chang, tian_chu, tang_fu: branchOfIndex(fromLu + 7), guo_yin: branchOfIndex(fromLu + 8) }; // 禄前八位号唐符，第九名为国印宫
+  const tang_fu = branchOfIndex(fromLu + 7); // 禄前八位号唐符，第九名为国印宫; 飞刃 shares 唐符's branch
+  return { lu_xun: lu, wen_chang, tian_chu, tang_fu, guo_yin: branchOfIndex(fromLu + 8), fei_ren: tang_fu };
 }
 
 /** Stars on a birth-year branch in a given year. */

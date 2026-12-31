@@ -119,7 +119,7 @@ export const STAR_TONE: Record<StarTone, { label: string; tone: string }> = {
 
 /**
  * Annual stars. Only the placements (紫微 from modern sources only) and, for the twelve-star cycle, which four are favourable (太阳 太阴 龙德 福德)
- * come from the sources in VERIFICATION V2.10. The wording is this app's own. VERIFY: V6.3
+ * come from the sources in VERIFICATION V2.10. Labels follow the main modern source's 2024 and 2026 lists, except 太岁. The wording is this app's own. VERIFY: V6.3
  */
 export const STAR_COPY: Record<YearStar, { hanzi: string; english: string; tone: StarTone; meaning: string; suggestion: string }> = {
   tai_sui: { hanzi: "太岁", english: "Tai Sui", tone: "care", meaning: "The year's ruling star sits on your own animal, so its themes feel closer to home.", suggestion: "Use the attention for a few priorities, pace yourself, and let small quarrels go." },
@@ -128,18 +128,18 @@ export const STAR_COPY: Record<YearStar, { hanzi: string; english: string; tone:
   tai_yin: { hanzi: "太阴", english: "Moon", tone: "helpful", meaning: "Quiet support, patience and behind-the-scenes help.", suggestion: "Build slowly, save steadily and listen to trusted advice." },
   guan_fu: { hanzi: "官符", english: "Official Charm", tone: "care", meaning: "Traditionally about rules, paperwork and disputes.", suggestion: "Get your paperwork in order early, read contracts closely, and ask an expert when unsure." },
   si_fu: { hanzi: "死符", english: "Death Charm", tone: "care", meaning: "An old name for energy at its low point. Read here as things slowing down, not a prediction.", suggestion: "Clear space for something new: finish or let go of what has stalled, and trim small expenses." },
-  sui_po: { hanzi: "岁破", english: "Year Breaker", tone: "care", meaning: "Your animal sits opposite the year, which points to change. It is also called 大耗, the star of large expenses.", suggestion: "Start a change you already want, in stages, and set a budget before big purchases." },
+  sui_po: { hanzi: "岁破", english: "Year Breaker", tone: "care", meaning: "Your animal sits opposite the year, which points to change and to friction with people in charge. It is also called 大耗, the star of large expenses.", suggestion: "Start a change you already want, in stages, choose your words with bosses and clients, and set a budget before big purchases." },
   long_de: { hanzi: "龙德", english: "Dragon Virtue", tone: "helpful", meaning: "Goodwill and help in smoothing out difficulties.", suggestion: "Reach out to mentors, and return favours." },
   bai_hu: { hanzi: "白虎", english: "White Tiger", tone: "care", meaning: "Traditionally a fierce star of haste and conflict. Read here as strong drive that needs direction, not a prediction.", suggestion: "Put the drive into one demanding goal. Don't rush, take normal safety precautions, and cool off before replying." },
   fu_de: { hanzi: "福德", english: "Fortune Virtue", tone: "helpful", meaning: "Good fortune that comes through kindness and good conduct.", suggestion: "Be generous with time and credit; steady goodwill pays back." },
-  diao_ke: { hanzi: "吊客", english: "Condolence Guest", tone: "care", meaning: "Traditionally a star of worry and mourning. Read here as a theme of care, not a prediction.", suggestion: "Talk worries over early with someone you trust, offer support to others, and keep your routines steady." },
+  diao_ke: { hanzi: "吊客", english: "Condolence Guest", tone: "care", meaning: "Traditionally a star of worry and mourning. Read here as a theme of care, not a prediction.", suggestion: "Talk worries over early with someone you trust, be patient with people close to you, and take normal care when travelling or outdoors." },
   bing_fu: { hanzi: "病符", english: "Illness Charm", tone: "care", meaning: "Last year's ruling star, now fading. Read here as leftover tiredness, not a prediction.", suggestion: "Clear old tasks, then rebuild good habits around rest and routine." },
   hong_luan: { hanzi: "红鸾", english: "Red Phoenix", tone: "helpful", meaning: "Romance, celebrations and new relationships.", suggestion: "Say yes to invitations, or plan something special with a partner." },
   tian_xi: { hanzi: "天喜", english: "Heavenly Joy", tone: "helpful", meaning: "Happy occasions and lighter moods.", suggestion: "Mark good news and bring people together." },
-  yi_ma: { hanzi: "驿马", english: "Travelling Horse", tone: "mixed", meaning: "Movement: travel, moving home or a change of role.", suggestion: "Choose your moves on purpose, and leave time to settle." },
-  tao_hua: { hanzi: "桃花", english: "Peach Blossom", tone: "mixed", meaning: "Charm, attention and attraction.", suggestion: "Good for meeting people; keep boundaries clear." },
+  yi_ma: { hanzi: "驿马", english: "Travelling Horse", tone: "helpful", meaning: "Movement: travel, moving home or a change of role, with room to grow.", suggestion: "Choose your moves on purpose, and leave time to settle." },
+  tao_hua: { hanzi: "桃花", english: "Peach Blossom", tone: "care", meaning: "Charm, attention and attraction. Useful if you are single, but it can test an existing relationship.", suggestion: "If you are single, go out and meet people. If you have a partner, keep boundaries clear." },
   jiang_xing: { hanzi: "将星", english: "General Star", tone: "helpful", meaning: "Leadership and authority.", suggestion: "Take the lead where you are ready, and share the credit." },
-  hua_gai: { hanzi: "华盖", english: "Canopy Star", tone: "mixed", meaning: "Art, study and reflection, with a liking for solitude.", suggestion: "Use quiet time for learning or creative work, and stay in touch with friends." },
+  hua_gai: { hanzi: "华盖", english: "Canopy Star", tone: "helpful", meaning: "Insight, creativity and study, with a liking for solitude.", suggestion: "Use quiet time for learning or creative work, and stay in touch with friends." },
   gu_chen: { hanzi: "孤辰", english: "Solitary Star", tone: "care", meaning: "A more independent mood; you may feel on your own at times.", suggestion: "Enjoy time alone, but keep regular plans with others." },
   gua_su: { hanzi: "寡宿", english: "Lonesome Star", tone: "care", meaning: "A quieter, more private mood.", suggestion: "Say what you need instead of withdrawing." },
   sui_he: { hanzi: "岁合", english: "Year Harmony", tone: "helpful", meaning: "Your animal pairs with the year's animal, which points to cooperation and goodwill.", suggestion: "Work with partners, and settle agreements you have been discussing." },
@@ -147,24 +147,27 @@ export const STAR_COPY: Record<YearStar, { hanzi: string; english: string; tone:
   yue_de: { hanzi: "月德", english: "Monthly Virtue", tone: "helpful", meaning: "Gentle support that eases everyday problems.", suggestion: "Mend a strained relationship, and thank the people who steady you." },
   zi_wei: { hanzi: "紫微", english: "Purple Star", tone: "helpful", meaning: "Support from people in senior positions, and a steadier standing.", suggestion: "Ask someone experienced for advice, and take on a responsibility you are ready for." },
   jie_sha: { hanzi: "劫煞", english: "Robbery Sha", tone: "care", meaning: "Traditionally a star of loss and theft. Read here as a reminder to protect what you have, not a prediction.", suggestion: "Check your security and passwords, and be careful with loans and guarantees." },
-  zai_sha: { hanzi: "灾煞", english: "Calamity Sha", tone: "care", meaning: "Traditionally a star of sudden trouble. Read here as a reminder to prepare, not a prediction.", suggestion: "Keep insurance and backups up to date, and leave room in your plans." },
-  sui_sha: { hanzi: "岁煞", english: "Year Sha", tone: "care", meaning: "Traditionally a star of obstacles. Read here as slower progress, not a prediction.", suggestion: "Allow extra time, and avoid forcing big changes." },
+  zai_sha: { hanzi: "灾煞", english: "Calamity Sha", tone: "care", meaning: "Traditionally a star of sudden trouble and loss. Read here as a reminder to prepare, not a prediction.", suggestion: "Keep insurance and backups up to date, and check offers and investments carefully before you commit." },
+  sui_sha: { hanzi: "岁煞", english: "Year Sha", tone: "care", meaning: "Traditionally a star of obstacles, read by some as a drain on money. Read here as a reason to go steadily, not a prediction.", suggestion: "Allow extra time, keep a reserve, and put money into skills before risky plans." },
   tian_ku: { hanzi: "天哭", english: "Heavenly Weeping", tone: "care", meaning: "Traditionally a star of tears. Read here as feelings closer to the surface, not a prediction.", suggestion: "Talk to someone you trust when you feel low, and make time for what cheers you." },
+  wu_gui: { hanzi: "五鬼", english: "Five Ghosts", tone: "care", meaning: "Traditionally a star of gossip and people who do not mean well. Read here as a reminder to choose your company, not a prediction.", suggestion: "Share plans with people you trust, keep agreements in writing, and let good work answer gossip." },
+  ba_zuo: { hanzi: "八座", english: "Eight Seats", tone: "helpful", meaning: "Steadiness and a respected place among others.", suggestion: "Build on what is already stable, and put blunt opinions kindly." },
   lu_xun: { hanzi: "禄勋", english: "Merit and Reward", tone: "helpful", meaning: "Traditionally about position and pay: effort that gets recognised.", suggestion: "Keep a record of results, and raise pay or role when you have them to show." },
   wen_chang: { hanzi: "文昌", english: "Literary Star", tone: "helpful", meaning: "Study, writing and clear thinking.", suggestion: "Take a course or exam, or start the piece of writing you have put off." },
   tian_chu: { hanzi: "天厨", english: "Heavenly Kitchen", tone: "helpful", meaning: "Good food, hospitality and comfort.", suggestion: "Meet people over a meal, and enjoy it in moderation." },
   tang_fu: { hanzi: "唐符", english: "Tang Charm", tone: "helpful", meaning: "Traditionally a token of authority: people take your lead more readily.", suggestion: "Take charge where you are responsible, and be fair about it." },
   guo_yin: { hanzi: "国印", english: "Seal of State", tone: "helpful", meaning: "Traditionally the official seal: trust, responsibility and formal approval.", suggestion: "Put yourself forward for a formal role, and handle documents with care." },
+  fei_ren: { hanzi: "飞刃", english: "Flying Blade", tone: "care", meaning: "Traditionally a star of cuts and accidents. Read here as a reminder to slow down, not a prediction.", suggestion: "Take normal care with sharp tools and on the road, and don't rush practical jobs." },
 };
 
 /**
  * Personal stars (DOMAIN §3.7), read by the year or month whose branch the natal chart gives the star. Placements and the
- * 贵人 and 驿马 readings are sourced (VERIFICATION V2.11); the wording is this app's own. VERIFY: V6.3
+ * 贵人 and 驿马 readings are sourced (VERIFICATION V2.11); the 驿马 and 桃花 labels match the annual stars above. The wording is this app's own. VERIFY: V6.3
  */
 export const PERSONAL_STAR_COPY: Record<PersonalStar, { hanzi: string; english: string; tone: StarTone; meaning: string; suggestion: string }> = {
   gui_ren: { hanzi: "贵人", english: "Nobleman", tone: "helpful", meaning: "Helpful people and timely support are easier to find.", suggestion: "Ask for advice, introductions or backing." },
-  yi_ma: { hanzi: "驿马", english: "Travelling Horse", tone: "mixed", meaning: "Movement: travel, moving home or a change of role.", suggestion: "Plan the moves you want, and leave time to settle." },
-  tao_hua: { hanzi: "桃花", english: "Peach Blossom", tone: "mixed", meaning: "Charm, attention and attraction.", suggestion: "Good for meeting people; keep boundaries clear." },
+  yi_ma: { hanzi: "驿马", english: "Travelling Horse", tone: "helpful", meaning: "Movement: travel, moving home or a change of role, with room to grow.", suggestion: "Plan the moves you want, and leave time to settle." },
+  tao_hua: { hanzi: "桃花", english: "Peach Blossom", tone: "care", meaning: "Charm, attention and attraction. Useful if you are single, but it can test an existing relationship.", suggestion: "If you are single, go out and meet people. If you have a partner, keep boundaries clear." },
   kong_wang: { hanzi: "空亡", english: "Void", tone: "mixed", meaning: "Traditionally an empty place, where both helpful and difficult influences carry less weight.", suggestion: "Confirm promises in writing, and use the time to plan, rest or clear up." },
 };
 

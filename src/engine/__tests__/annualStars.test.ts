@@ -21,13 +21,52 @@ describe("annual stars", () => {
     // The main modern source's 2026 chart (DOMAIN §3.6, VERIFICATION V2.10). Only the stars the engine places.
     // The chart prints 文昌 under 巳; the verse and two other 2026 lists give 申, which the engine follows.
     const chart: Record<Branch, string[]> = {
-      zi: ["sui_po", "zai_sha", "tian_ku", "tian_chu", "tang_fu"], chou: ["long_de", "zi_wei", "sui_sha", "guo_yin"], yin: ["bai_hu"], mao: ["fu_de", "tian_xi", "tao_hua", "tian_de"],
-      chen: ["diao_ke", "gua_su"], si: ["bing_fu", "lu_xun"], wu_branch: ["tai_sui", "jiang_xing"], wei: ["tai_yang", "sui_he"],
-      shen: ["sang_men", "yi_ma", "gu_chen", "wen_chang"], you: ["tai_yin", "hong_luan"], xu: ["guan_fu", "hua_gai"], hai: ["si_fu", "yue_de", "jie_sha"],
+      zi: ["sui_po", "zai_sha", "tian_ku", "tian_chu", "tang_fu", "fei_ren"], chou: ["long_de", "zi_wei", "sui_sha", "guo_yin"], yin: ["bai_hu"], mao: ["fu_de", "tian_xi", "tao_hua", "tian_de"],
+      chen: ["diao_ke", "gua_su", "ba_zuo"], si: ["bing_fu", "lu_xun"], wu_branch: ["tai_sui", "jiang_xing"], wei: ["tai_yang", "sui_he"],
+      shen: ["sang_men", "yi_ma", "gu_chen", "wen_chang"], you: ["tai_yin", "hong_luan"], xu: ["guan_fu", "hua_gai", "wu_gui"], hai: ["si_fu", "yue_de", "jie_sha"],
     };
     for (const b of BRANCHES) {
       const { cycle, extras } = annualStars(b, BING_WU);
       expect([cycle, ...extras], b).toEqual(chart[b]);
+    }
+  });
+
+  it("matches a published 2024 甲辰 list for all twelve animals", () => {
+    // The main modern source, as reported in English articles (January 2024; VERIFICATION V2.10). Only the stars the engine places.
+    // Two differences: 太岁 is given as 坐太岁, not as a star; and 吊客 is listed under both 寅 and 卯. Its 2026 chart has it once,
+    // in the place that matches 寅, so the engine does not follow the second one.
+    const list: Record<Branch, YearStar[]> = {
+      zi: ["bai_hu", "jiang_xing"], chou: ["fu_de", "gua_su", "tian_de"], yin: ["diao_ke", "yi_ma", "tian_ku", "ba_zuo", "lu_xun"], mao: ["bing_fu"],
+      chen: ["tai_sui", "hua_gai"], si: ["tai_yang", "tian_xi", "gu_chen", "jie_sha", "wen_chang", "tian_chu"], wu_branch: ["sang_men", "zai_sha"], wei: ["tai_yin", "sui_sha"],
+      shen: ["guan_fu", "wu_gui"], you: ["si_fu", "tao_hua", "sui_he", "yue_de", "tang_fu", "fei_ren"], xu: ["sui_po", "guo_yin"], hai: ["long_de", "hong_luan", "zi_wei"],
+    };
+    for (const b of BRANCHES) {
+      const { cycle, extras } = annualStars(b, { stem: "jia", branch: "chen" });
+      expect([cycle, ...extras], b).toEqual(list[b]);
+    }
+  });
+
+  it("matches published 2022 壬寅 and 2023 癸卯 forecasts, which leave some stars out", () => {
+    // The main modern source, as reported in English articles (VERIFICATION V2.10). `named` is what the article puts on that animal; `unnamed` is what the engine
+    // places there and the article does not name on any animal. 太岁 and 岁破 are covered as Tai Sui clashes, and 桃花 in 2023 as 咸池.
+    // 八座 is more than an omission: it says 子 in 2022 and 丑 in 2023 have no good stars at all.
+    type Row = [named: YearStar[], unnamed?: YearStar[]];
+    const forecasts: [StarYear, Record<Branch, Row>][] = [
+      [{ stem: "ren", branch: "yin" }, {
+        zi: [["diao_ke", "zai_sha"], ["ba_zuo"]], chou: [["bing_fu", "hong_luan", "gua_su", "sui_sha"]], yin: [["wen_chang"], ["tai_sui"]], mao: [["tai_yang", "tao_hua"]],
+        chen: [["sang_men", "tian_ku"]], si: [["tai_yin", "gu_chen"]], wu_branch: [["guan_fu", "jiang_xing", "wu_gui", "tang_fu", "fei_ren"]], wei: [["si_fu", "tian_xi", "yue_de", "guo_yin"]],
+        shen: [["yi_ma"], ["sui_po"]], you: [["long_de", "zi_wei", "tian_chu"]], xu: [["bai_hu", "hua_gai"]], hai: [["sui_he", "jie_sha", "lu_xun"], ["fu_de", "tian_de"]],
+      }],
+      [{ stem: "gui", branch: "mao" }, {
+        zi: [["fu_de", "hong_luan", "tian_de", "lu_xun"], ["tao_hua"]], chou: [["gua_su"], ["diao_ke", "ba_zuo"]], yin: [["bing_fu"]], mao: [["jiang_xing", "tian_ku", "wen_chang"], ["tai_sui"]],
+        chen: [["tai_yang"]], si: [["yi_ma"], ["sang_men", "gu_chen"]], wu_branch: [["tai_yin", "tian_xi"]], wei: [["guan_fu", "hua_gai", "wu_gui", "tang_fu"], ["fei_ren"]],
+        shen: [["si_fu", "yue_de", "jie_sha", "guo_yin"]], you: [["zai_sha"], ["sui_po"]], xu: [["long_de", "sui_he", "zi_wei"], ["sui_sha"]], hai: [["bai_hu", "tian_chu"]],
+      }],
+    ];
+    for (const [year, rows] of forecasts) for (const b of BRANCHES) {
+      const { cycle, extras } = annualStars(b, year);
+      const [named, unnamed = []] = rows[b];
+      expect([cycle, ...extras].sort(), `${year.branch} ${b}`).toEqual([...named, ...unnamed].sort());
     }
   });
 
@@ -59,7 +98,7 @@ describe("annual stars", () => {
   it("follows the stem verses in 《古今图书集成》 艺术典 卷568 for every stem", () => {
     // Rows of its 天干吉凶星例 table, 甲 to 癸, typed separately from the engine's table.
     const HANZI = "子丑寅卯辰巳午未申酉戌亥";
-    const rows = { lu_xun: "寅卯巳午巳午申酉亥子", wen_chang: "巳午申酉申酉亥戌寅卯", tian_chu: "巳午子巳午申寅午酉亥", tang_fu: "酉戌子丑子丑卯辰午未", guo_yin: "戌亥丑寅丑寅辰巳未申" };
+    const rows = { lu_xun: "寅卯巳午巳午申酉亥子", wen_chang: "巳午申酉申酉亥戌寅卯", tian_chu: "巳午子巳午申寅午酉亥", tang_fu: "酉戌子丑子丑卯辰午未", guo_yin: "戌亥丑寅丑寅辰巳未申", fei_ren: "酉戌子丑子丑卯辰午未" };
     STEMS.forEach((s: Stem, i) => {
       const want = Object.fromEntries(Object.entries(rows).map(([star, row]) => [star, BRANCHES[HANZI.indexOf(row[i]!)]]));
       expect(stemStarBranches(s), s).toEqual(want);
@@ -81,10 +120,10 @@ describe("annual stars", () => {
       hong_luan: "shen", tian_xi: "yin", yi_ma: "si", tao_hua: "zi",
       jiang_xing: "mao", hua_gai: "wei", gu_chen: "shen", gua_su: "chen",
       sui_he: "wu_branch", tian_de: "chen", yue_de: "zi", zi_wei: "yin",
-      jie_sha: "shen", zai_sha: "you", sui_sha: "xu", tian_ku: "hai",
+      jie_sha: "shen", zai_sha: "you", sui_sha: "xu", tian_ku: "hai", wu_gui: "hai", ba_zuo: "si",
     });
     expect(annualStars("shen", DING_WEI).extras).toEqual(["hong_luan", "gu_chen", "jie_sha"]);
-    expect(annualStars("chou", DING_WEI).extras).toEqual(["tang_fu"]);
+    expect(annualStars("chou", DING_WEI).extras).toEqual(["tang_fu", "fei_ren"]);
   });
 
   it("follows the 孤辰寡宿歌 for every year", () => {

@@ -184,7 +184,7 @@ Interactions are computed natal↔natal, and natal↔transit (Da Yun, Liu Nian, 
 
 ### 3.6 Annual stars (`src/engine/annualStars.ts`)
 Placement by the year pillar (its branch, or its stem where stated), compared with the birth-year branch (VERIFICATION V2.10). Shown on the annual forecast under Tai Sui and included in Copy-for-AI; the main star also appears on Today (`yearStar`, by the Li Chun year); not an input to the outlook (§3.5) or the Today signals (§5).
-- **Twelve-star cycle**, one branch each, forward from the year branch: 太岁, 太阳, 丧门, 太阴, 官符, 死符, 岁破, 龙德, 白虎, 福德, 吊客, 病符. 五鬼 is not shown, because sources differ: 《張果星宗》 gives it as another name for 官符, while 《协纪辨方书》 卷三 runs it backward from 辰 in a 子 year, so that the two meet only in 子 and 午 years.
+- **Twelve-star cycle**, one branch each, forward from the year branch: 太岁, 太阳, 丧门, 太阴, 官符, 死符, 岁破, 龙德, 白虎, 福德, 吊客, 病符.
 - **红鸾** is 卯 in a 子 year and moves backward; **天喜** is opposite it. (《三命通会》 卷三 also has a seasonal 天喜, not used.)
 - **驿马, 桃花, 将星, 华盖** come from the year branch's trio: the opposite of its first branch, its 沐浴 branch, its middle and its storage branch.
 - **孤辰 / 寡宿** are the branches just after / just before the year's seasonal group (巳午未 → 申 / 辰).
@@ -192,6 +192,7 @@ Placement by the year pillar (its branch, or its stem where stated), compared wi
 - **天德, 月德, 紫微** share a branch with 福德 (+9), 死符 (+5) and 龙德 (+7). These are the yearly stars, not the month-based 天德 / 月德 of a natal chart, nor the 紫微 of Zi Wei Dou Shu.
 - **三煞** (劫煞, 灾煞, 岁煞) are the three branches after the year's trio ends (寅午戌 → 亥, 子, 丑).
 - **天哭** is 午 in a 子 year and moves backward.
+- **五鬼** shares a branch with 官符 (+4) and **八座** with 吊客 (+10), following the main modern source. 五鬼 is there in all four of its years read (2022, 2023, 2024, 2026). 八座 is provisional: it is there in 2024 and 2026, but in 2022 and 2023 it says that animal has no good stars. Sources differ on 五鬼: 《张果星宗》 also gives 五鬼 as another name for 官符, while 《协纪辨方书》 卷三 runs it backward from 辰 in a 子 year, so that the two meet only in 子 and 午 years.
 - **Year-stem stars**, 甲 to 癸, from the tables in 《古今图书集成》 艺术典 卷568:
 
 | Star | 甲 | 乙 | 丙 | 丁 | 戊 | 己 | 庚 | 辛 | 壬 | 癸 |
@@ -202,7 +203,8 @@ Placement by the year pillar (its branch, or its stem where stated), compared wi
 | 唐符 (8th from 禄, counting 禄 as 1) | 酉 | 戌 | 子 | 丑 | 子 | 丑 | 卯 | 辰 | 午 | 未 |
 | 国印 (9th from 禄) | 戌 | 亥 | 丑 | 寅 | 丑 | 寅 | 辰 | 巳 | 未 | 申 |
 
-- **Not placed, because sources differ (V2.10):** 飞刃, 羊刃, 八座, 玉堂.
+- **飞刃** shares a branch with 唐符. Provisional: the main modern source's 2022, 2024 and 2026 lists and 卷568 agree, its 2023 one does not name it, and two 2027 lists differ.
+- **Not placed, because sources differ (V2.10):** 羊刃, 玉堂.
 
 ### 3.7 Personal stars (`src/engine/personalStars.ts`)
 Stars the natal chart places on a branch, reported when the year or month branch matches (VERIFICATION V2.11). Shown on the annual forecast and in Copy-for-AI; not an input to the outlook (§3.5).
@@ -231,7 +233,7 @@ The year by area of life (VERIFICATION V2.15). Shown on the annual forecast and 
 
 - **Effects** come only from the stem, branch and clash reasons of §3.5. A full group uses its element's relation to the Day Master. A stem with little effect counts 0.
 - **Status:** `mixed` if something helps and something hinders, else `helped` or `care`; with neither, `active` if there is a star or neutral contact, else `quiet`.
-- **Rest and pace** is general advice by outlook, not a reading. 紫微 is left out (no source as a yearly star), as are 天哭 and the year-stem stars (§3.6; no source ties them to an area) and the gender-based spouse star.
+- **Rest and pace** is general advice by outlook, not a reading. 紫微 is left out (no source as a yearly star), as are 天哭, 五鬼, 八座 and the year-stem stars (§3.6; no source ties them to an area) and the gender-based spouse star.
 
 ## 4. Qimen Dunjia Engine (`src/engine/qimenEngine.ts`) — Shi Jia hour chart (D1)
 ### 4.1 Solar term & Dun

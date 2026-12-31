@@ -38,10 +38,13 @@ export function starRule(star: YearStar, { stem, branch: year }: StarYear): stri
     case "zai_sha": return `Second of the 三煞, 2 branches after the year's 三合 trio ends: ${trioText} → ${target}.`;
     case "sui_sha": return `Third of the 三煞, 3 branches after the year's 三合 trio ends: ${trioText} → ${target}.`;
     case "tian_ku": return `Starts at 午 in a 子 year and moves back one branch each year: ${zh(year)} year → ${target}.`;
+    case "wu_gui": return `Shares the branch of 官符, 4 forward from the year branch: ${zh(year)} → ${target}.`;
+    case "ba_zuo": return `Provisional, as sources differ. Shares the branch of 吊客, 10 forward from the year branch: ${zh(year)} → ${target}.`;
     case "lu_xun": return `The 禄 of the year stem: ${stemZh} → ${target}.`;
     case "wen_chang": case "tian_chu": return `Set by the year stem: ${stemZh} → ${target}.`;
     case "tang_fu": return `Set by the year stem ${stemZh}, 8th counting from its 禄 as 1: ${zh(at.lu_xun)} → ${target}.`;
     case "guo_yin": return `Set by the year stem ${stemZh}, 9th counting from its 禄 as 1: ${zh(at.lu_xun)} → ${target}.`;
+    case "fei_ren": return `Provisional, as sources differ. Shares the branch of 唐符, set by the year stem: ${stemZh} → ${target}.`;
   }
 }
 
