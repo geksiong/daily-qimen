@@ -192,18 +192,20 @@ Placement by the year pillar (its branch, or its stem where stated), compared wi
 - **天德, 月德, 紫微** share a branch with 福德 (+9), 死符 (+5) and 龙德 (+7). These are the yearly stars, not the month-based 天德 / 月德 of a natal chart, nor the 紫微 of Zi Wei Dou Shu.
 - **三煞** (劫煞, 灾煞, 岁煞) are the three branches after the year's trio ends (寅午戌 → 亥, 子, 丑).
 - **天哭** is 午 in a 子 year and moves backward.
-- **五鬼** shares a branch with 官符 (+4) and **八座** with 吊客 (+10), following the main modern source. 五鬼 is there in all four of its years read (2022, 2023, 2024, 2026). 八座 is provisional: it is there in 2024 and 2026, but in 2022 and 2023 it says that animal has no good stars. Sources differ on 五鬼: 《张果星宗》 also gives 五鬼 as another name for 官符, while 《协纪辨方书》 卷三 runs it backward from 辰 in a 子 year, so that the two meet only in 子 and 午 years.
+- **五鬼** shares a branch with 官符 (+4) and **八座** with 吊客 (+10), following the main modern source. 五鬼 is there in all five of its years read (2022 to 2026). 八座 is there in 2024, 2025 and 2026, is not named in 2022 or 2023, and is provisional because other 2027 lists differ. Sources differ on 五鬼: 《张果星宗》 also gives 五鬼 as another name for 官符, while 《协纪辨方书》 卷三 runs it backward from 辰 in a 子 year, so that the two meet only in 子 and 午 years.
 - **Year-stem stars**, 甲 to 癸, from the tables in 《古今图书集成》 艺术典 卷568:
 
 | Star | 甲 | 乙 | 丙 | 丁 | 戊 | 己 | 庚 | 辛 | 壬 | 癸 |
 |---|---|---|---|---|---|---|---|---|---|---|
 | 禄勋 | 寅 | 卯 | 巳 | 午 | 巳 | 午 | 申 | 酉 | 亥 | 子 |
-| 文昌 | 巳 | 午 | 申 | 酉 | 申 | 酉 | 亥 | 戌 | 寅 | 卯 |
+| 文昌* | 巳 | 午 | 巳 | 午 | 申 | 酉 | 亥 | 子 | 寅 | 卯 |
 | 天厨 | 巳 | 午 | 子 | 巳 | 午 | 申 | 寅 | 午 | 酉 | 亥 |
 | 唐符 (8th from 禄, counting 禄 as 1) | 酉 | 戌 | 子 | 丑 | 子 | 丑 | 卯 | 辰 | 午 | 未 |
 | 国印 (9th from 禄) | 戌 | 亥 | 丑 | 寅 | 丑 | 寅 | 辰 | 巳 | 未 | 申 |
 
-- **飞刃** shares a branch with 唐符. Provisional: the main modern source's 2022, 2024 and 2026 lists and 卷568 agree, its 2023 one does not name it, and two 2027 lists differ.
+\* The 禄 of the stem's 食神, following the main modern source, not the verse, which gives 申, 酉 and 戌 for 丙, 丁 and 辛. 文昌 is marked provisional in those years, because sources differ (V2.10).
+
+- **飞刃** shares a branch with 唐符. Provisional: the main modern source's 2022, 2024, 2025 and 2026 lists and 卷568 agree, its 2023 one does not name it, and two 2027 lists differ.
 - **Not placed, because sources differ (V2.10):** 羊刃, 玉堂.
 
 ### 3.7 Personal stars (`src/engine/personalStars.ts`)

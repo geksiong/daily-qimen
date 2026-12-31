@@ -1,11 +1,14 @@
 /** Plain statement of how a year star reached an animal, for Practitioner mode (DOMAIN §3.6). */
 import { YEAR_CYCLE_STARS, extraStarBranches, stemStarBranches, type StarYear, type YearExtraStar, type YearStar, type YearStemStar } from "@/engine/annualStars";
 import { THREE_HARMONY } from "@/engine/baziEngine";
-import { BRANCHES, BRANCH_INFO, STEM_INFO, type Branch } from "@/engine/glossary";
+import { BRANCHES, BRANCH_INFO, STEM_INFO, type Branch, type Stem } from "@/engine/glossary";
 import type { Natal } from "@/engine/natal";
 import { personalStarBranches, type PersonalStar } from "@/engine/personalStars";
 
 const zh = (b: Branch) => BRANCH_INFO[b].hanzi;
+
+/** Year stems where the verse and the 食神 rule put 文昌 on different branches (VERIFICATION V2.10). */
+const UNSETTLED_WEN_CHANG: readonly Stem[] = ["bing", "ding", "xin"];
 
 export function starRule(star: YearStar, { stem, branch: year }: StarYear): string {
   const step = (YEAR_CYCLE_STARS as readonly string[]).indexOf(star);
@@ -41,7 +44,8 @@ export function starRule(star: YearStar, { stem, branch: year }: StarYear): stri
     case "wu_gui": return `Shares the branch of 官符, 4 forward from the year branch: ${zh(year)} → ${target}.`;
     case "ba_zuo": return `Provisional, as sources differ. Shares the branch of 吊客, 10 forward from the year branch: ${zh(year)} → ${target}.`;
     case "lu_xun": return `The 禄 of the year stem: ${stemZh} → ${target}.`;
-    case "wen_chang": case "tian_chu": return `Set by the year stem: ${stemZh} → ${target}.`;
+    case "wen_chang": return `${UNSETTLED_WEN_CHANG.includes(stem) ? "Provisional, as sources differ. " : ""}Set by the year stem: ${stemZh} → ${target}.`;
+    case "tian_chu": return `Set by the year stem: ${stemZh} → ${target}.`;
     case "tang_fu": return `Set by the year stem ${stemZh}, 8th counting from its 禄 as 1: ${zh(at.lu_xun)} → ${target}.`;
     case "guo_yin": return `Set by the year stem ${stemZh}, 9th counting from its 禄 as 1: ${zh(at.lu_xun)} → ${target}.`;
     case "fei_ren": return `Provisional, as sources differ. Shares the branch of 唐符, set by the year stem: ${stemZh} → ${target}.`;

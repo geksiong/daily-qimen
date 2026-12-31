@@ -119,7 +119,7 @@ export const STAR_TONE: Record<StarTone, { label: string; tone: string }> = {
 
 /**
  * Annual stars. Only the placements (紫微 from modern sources only) and, for the twelve-star cycle, which four are favourable (太阳 太阴 龙德 福德)
- * come from the sources in VERIFICATION V2.10. Labels follow the main modern source's 2024 and 2026 lists, except 太岁. The wording is this app's own. VERIFY: V6.3
+ * come from the sources in VERIFICATION V2.10. Labels follow the main modern source's 2024 to 2026 lists, except 太岁; 八座 follows its two books (bad). The wording is this app's own. VERIFY: V6.3
  */
 export const STAR_COPY: Record<YearStar, { hanzi: string; english: string; tone: StarTone; meaning: string; suggestion: string }> = {
   tai_sui: { hanzi: "太岁", english: "Tai Sui", tone: "care", meaning: "The year's ruling star sits on your own animal, so its themes feel closer to home.", suggestion: "Use the attention for a few priorities, pace yourself, and let small quarrels go." },
@@ -151,7 +151,7 @@ export const STAR_COPY: Record<YearStar, { hanzi: string; english: string; tone:
   sui_sha: { hanzi: "岁煞", english: "Year Sha", tone: "care", meaning: "Traditionally a star of obstacles, read by some as a drain on money. Read here as a reason to go steadily, not a prediction.", suggestion: "Allow extra time, keep a reserve, and put money into skills before risky plans." },
   tian_ku: { hanzi: "天哭", english: "Heavenly Weeping", tone: "care", meaning: "Traditionally a star of tears. Read here as feelings closer to the surface, not a prediction.", suggestion: "Talk to someone you trust when you feel low, and make time for what cheers you." },
   wu_gui: { hanzi: "五鬼", english: "Five Ghosts", tone: "care", meaning: "Traditionally a star of gossip and people who do not mean well. Read here as a reminder to choose your company, not a prediction.", suggestion: "Share plans with people you trust, keep agreements in writing, and let good work answer gossip." },
-  ba_zuo: { hanzi: "八座", english: "Eight Seats", tone: "helpful", meaning: "Steadiness and a respected place among others.", suggestion: "Build on what is already stable, and put blunt opinions kindly." },
+  ba_zuo: { hanzi: "八座", english: "Eight Seats", tone: "care", meaning: "A respected place among others, with a risk of speaking too bluntly.", suggestion: "Build on what is already stable, and put blunt opinions kindly." },
   lu_xun: { hanzi: "禄勋", english: "Merit and Reward", tone: "helpful", meaning: "Traditionally about position and pay: effort that gets recognised.", suggestion: "Keep a record of results, and raise pay or role when you have them to show." },
   wen_chang: { hanzi: "文昌", english: "Literary Star", tone: "helpful", meaning: "Study, writing and clear thinking.", suggestion: "Take a course or exam, or start the piece of writing you have put off." },
   tian_chu: { hanzi: "天厨", english: "Heavenly Kitchen", tone: "helpful", meaning: "Good food, hospitality and comfort.", suggestion: "Meet people over a meal, and enjoy it in moderation." },
