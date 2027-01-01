@@ -17,8 +17,8 @@ export function TongShu() {
         <blockquote className="border-l-2 border-cinnabar pl-4">
           <Zh serif className="block text-lg tracking-wider">建满平收黑，除危定执黄，成开皆可用，破闭不相当。</Zh>
           <p className="text-sm text-ink-soft">
-            Establish, Full, Balance and Receive are black; Remove, Danger, Stable and Initiate are yellow; Success and Open are both usable;
-            Destruction and Close are unsuitable.
+            Establish (建), Full (满), Balance (平) and Receive (收) are black; Remove (除), Danger (危), Stable (定) and Initiate (执) are yellow; Success (成) and Open (开) are both usable;
+            Destruction (破) and Close (闭) are unsuitable.
           </p>
         </blockquote>
         <RefTable head={["Officer", "English", "In the verse", "Meaning"]}>
@@ -56,8 +56,8 @@ export function TongShu() {
 
       <LearnSection id="special-days" title="Days to avoid" hanzi="忌日" pinyin="Jì rì">
         <ul className="ml-5 list-disc space-y-2 max-w-prose">
-          <li><strong>Four Extinctions (四绝):</strong> the day before Start of Spring, Summer, Autumn and Winter, when one season&rsquo;s energy is exhausted.</li>
-          <li><strong>Four Separations (四离):</strong> the day before each equinox and solstice, when the old and new halves of the year part.</li>
+          <li><strong>Four Extinctions (四绝):</strong> the day before Start of Spring (立春), Summer (立夏), Autumn (立秋) and Winter (立冬), when one season&rsquo;s energy is exhausted.</li>
+          <li><strong>Four Separations (四离):</strong> the day before each equinox (春分, 秋分) and solstice (夏至, 冬至), when the old and new halves of the year part.</li>
           <li><strong>Year Breaker (岁破):</strong> a day whose branch clashes the year&rsquo;s branch.</li>
           <li><strong>Personal clash (日冲):</strong> a day whose branch clashes your own day or year branch. This is the personal check the app runs for you.</li>
         </ul>
@@ -66,7 +66,7 @@ export function TongShu() {
 
       <LearnSection id="directions" title="Directions to avoid" hanzi="煞方" pinyin="Shà fāng">
         <p>
-          <strong>Three Killings (三煞)</strong> sit opposite the direction of a branch&rsquo;s three-harmony group. The app uses the day&rsquo;s
+          <strong>Three Killings (三煞)</strong> sit opposite the direction of a branch&rsquo;s three-harmony group (三合). The app uses the day&rsquo;s
           branch by default, because it advises on which way to face for a few hours. The annual forecast uses the year&rsquo;s branch, because it is about
           sectors to leave undisturbed all year. So the two can name different directions. Settings can switch the daily advice to the year or both.
         </p>
@@ -85,14 +85,14 @@ export function TongShu() {
           </p>
         </Note>
         <p>
-          <strong>Five Yellow (五黄)</strong> is the flying star 5 of the Nine Stars. It is considered the most troublesome direction to face or
-          disturb. Each year&rsquo;s centre star drops by one, changing at Start of Spring, so the Five Yellow moves around the compass every year:
+          <strong>Five Yellow (五黄)</strong> is the flying star 5 of the Nine Stars (九星). It is considered the most troublesome direction to face or
+          disturb. Each year&rsquo;s centre star (中宫) drops by one, changing at Start of Spring, so the Five Yellow moves around the compass every year:
         </p>
         <RefTable head={["Year (from 立春)", "Centre star", "Five Yellow"]}>
           {YEARS.map((y) => {
             const c = annualCenter(y);
             const p = fiveYellowPalace(c);
-            return <tr key={y}><td className="tabular-nums">{y}</td><td className="tabular-nums">{c}</td><td>{p ? <>{DIRECTION_NAME[PALACE_INFO[p].direction]} <Zh>{PALACE_INFO[p].directionHanzi}</Zh></> : "Centre (no direction)"}</td></tr>;
+            return <tr key={y}><td className="tabular-nums">{y}</td><td className="tabular-nums">{c}</td><td>{p ? <>{DIRECTION_NAME[PALACE_INFO[p].direction]} <Zh>{PALACE_INFO[p].directionHanzi}</Zh></> : <>Centre <Zh>中</Zh> (no direction)</>}</td></tr>;
           })}
         </RefTable>
         <p>
@@ -107,8 +107,8 @@ export function TongShu() {
 
       <LearnSection id="yi-ji" title="Suitable and avoid lists" hanzi="宜忌" pinyin="Yí Jì">
         <p>
-          Printed almanacs list, for each day, activities that are suitable (宜) and to be avoided (忌): weddings, moving house, signing
-          contracts, starting construction and so on. Practitioner mode shows these in Chinese on the Today page.
+          Printed almanacs list, for each day, activities that are suitable (宜) and to be avoided (忌): weddings (嫁娶), moving house (移徙), signing
+          contracts (立券), starting construction (动土) and so on. Practitioner mode shows these in Chinese on the Today page.
         </p>
         <Note kind="provisional">English translations of the activity names are not available yet.</Note>
       </LearnSection>

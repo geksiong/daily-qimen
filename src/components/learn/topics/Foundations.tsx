@@ -19,9 +19,9 @@ export function Foundations() {
     <>
       <LearnSection id="yin-yang" title="Yin and Yang" hanzi="阴阳" pinyin="Yīn Yáng">
         <p>
-          Every quantity in these systems is either Yang (active, outward, odd) or Yin (receptive, inward, even). Polarity matters most when two
+          Every quantity in these systems is either Yang (阳: active, outward, odd) or Yin (阴: receptive, inward, even). Polarity matters most when two
           things share an element: a Yang stem meeting a Yang stem of the same element is a peer (比肩), while a Yin one is a rival (劫财).
-          You will see this distinction throughout the Ten Gods.
+          You will see this distinction throughout the Ten Gods (十神).
         </p>
       </LearnSection>
 
@@ -29,7 +29,7 @@ export function Foundations() {
         <p>
           The Five Elements are better thought of as five phases of change than as substances. Two cycles connect them. In the
           producing cycle (生) each phase feeds the next. In the controlling cycle (克) each phase restrains the one two steps ahead.
-          Almost every judgement in BaZi, the almanac and Qimen reduces to asking which of these relationships is at work.
+          Almost every judgement in BaZi (八字), the almanac (通书) and Qimen (奇门) reduces to asking which of these relationships is at work.
         </p>
         <div className="space-y-6">
           <FiveElementsDiagram />
@@ -37,8 +37,8 @@ export function Foundations() {
             {ELEMENTS.map((e) => (
               <tr key={e}>
                 <td><ElementTag el={e}><Zh>{ELEMENT_INFO[e].hanzi}</Zh> {ELEMENT_INFO[e].english}</ElementTag></td>
-                <td>{ELEMENT_INFO[ELEMENT_INFO[e].produces].english}</td>
-                <td>{ELEMENT_INFO[ELEMENT_INFO[e].controls].english}</td>
+                <td><Zh>{ELEMENT_INFO[ELEMENT_INFO[e].produces].hanzi}</Zh> {ELEMENT_INFO[ELEMENT_INFO[e].produces].english}</td>
+                <td><Zh>{ELEMENT_INFO[ELEMENT_INFO[e].controls].hanzi}</Zh> {ELEMENT_INFO[ELEMENT_INFO[e].controls].english}</td>
                 <td className="text-ink-soft">{SEASON[e]}</td>
                 <td className="text-ink-soft">{QUALITY[e]}</td>
               </tr>
@@ -46,7 +46,7 @@ export function Foundations() {
           </RefTable>
         </div>
         <p>
-          A useful memory aid for production: wood feeds fire, fire leaves ash (earth), earth bears metal, metal gathers dew (water), water
+          A useful memory aid for production: wood (木) feeds fire (火), fire leaves ash, which is earth (土), earth bears metal (金), metal gathers dew, which is water (水), and water
           nourishes wood. For control: wood&rsquo;s roots break earth, earth dams water, water quenches fire, fire melts metal, metal cuts wood.
         </p>
       </LearnSection>
@@ -67,7 +67,7 @@ export function Foundations() {
 
       <LearnSection id="branches" title="The twelve Earthly Branches" hanzi="地支" pinyin="Dìzhī">
         <p>
-          The branches carry the zodiac animals and mark the two-hour periods of the day and the months of the year. Each branch also
+          The branches carry the zodiac animals (生肖) and mark the two-hour periods (时辰) of the day and the months of the year. Each branch also
           contains one to three hidden stems (藏干): the main one gives the branch its element, and the others add secondary influences.
         </p>
         <RefTable head={["#", "Branch", "Animal", "Element", "Hidden stems (main first)", "Hours", "Month begins"]}>
@@ -107,7 +107,7 @@ export function Foundations() {
             </tr>
           ))}
         </RefTable>
-        <Note>The last column matters only in Qimen, where the 甲 of each xun hides behind one of the six Yi stems. See <a href="../qimen/#lead" className="underline">the lead</a>.</Note>
+        <Note>The last column matters only in Qimen, where the 甲 of each xun hides behind one of the six Yi stems (六仪). See <a href="../qimen/#lead" className="underline">the lead</a> (值符 · 值使).</Note>
       </LearnSection>
     </>
   );

@@ -73,7 +73,7 @@ export function QimenExtras() {
   return (
     <>
       <p className="max-w-prose text-ink-soft">
-        In Practitioner mode, the Qimen chart carries more than the standard stems, stars, doors and deities. Select a palace on the chart to read its marks in words. Some of the extra marks are
+        In Practitioner mode, the Qimen chart carries more than the standard stems (干), stars (星), doors (门) and deities (神). Select a palace on the chart to read its marks in words. Some of the extra marks are
         shorthand for traditional ideas. Others are borrowed from neighbouring systems, or belong to one school&rsquo;s way of drawing a chart.
         If the standard parts are new to you, start with <Link href="../qimen/" className="underline">Qimen Dunjia</Link>.
       </p>
@@ -84,14 +84,14 @@ export function QimenExtras() {
           <tr><td><a href="#star-strength" className="underline">One to five dots</a></td><td>Above the star</td><td>Both</td><td className="text-ink-soft">Traditional idea, judged by palace</td></tr>
           <tr><td><a href="#stem-strength" className="underline">One to five dots</a></td><td>Above the heaven stem</td><td>Both</td><td className="text-ink-soft">One school&rsquo;s scoring rule</td></tr>
           <tr><td><a href="#battle-titles" className="underline">Battle title, <Zh>战</Zh></a></td><td>Beside the deity</td><td>Moment</td><td className="text-ink-soft">Borrowed from a military classic</td></tr>
-          <tr><td><a href="#hexagrams" className="underline">Hexagram and red dot</a></td><td>Outer border</td><td>Both</td><td className="text-ink-soft">Borrowed from the Yijing and Plum Blossom numerology</td></tr>
-          <tr><td><a href="#flying-stars" className="underline">Number from 1 to 9</a></td><td>Bottom right of a palace</td><td>Moment</td><td className="text-ink-soft">Borrowed from flying-star feng shui</td></tr>
+          <tr><td><a href="#hexagrams" className="underline">Hexagram <Zh>卦</Zh> and red dot</a></td><td>Outer border</td><td>Both</td><td className="text-ink-soft">Borrowed from the Yijing (易经) and Plum Blossom numerology (梅花易数)</td></tr>
+          <tr><td><a href="#flying-stars" className="underline">Number from 1 to 9</a></td><td>Bottom right of a palace</td><td>Moment</td><td className="text-ink-soft">Borrowed from flying-star feng shui (飞星风水)</td></tr>
           <tr><td><a href="#outer-plate" className="underline">Grey corner</a></td><td>Top right of a palace</td><td>Both</td><td className="text-ink-soft">Traditional inner and outer plates</td></tr>
           <tr><td><a href="#birth-charts" className="underline">Life topics, ages, <Zh>命</Zh></a></td><td>Bottom of a palace; beside the heaven stem</td><td>Birth</td><td className="text-ink-soft">Uses Qimen to read a life, not a moment</td></tr>
         </RefTable>
         <p>
           Treat all of these as commentary on the main reading. None of them affects the app&rsquo;s favourable or unfavourable result, which
-          comes from the door, Void and the <Link href="../qimen/#markers" className="underline">standard formations</Link>.
+          comes from the door, Void (空亡) and the <Link href="../qimen/#markers" className="underline">standard formations</Link>.
         </p>
         <Note>
           Several of these marks follow one school&rsquo;s method, and some of its rules are unpublished, so the app uses our best reconstruction.
@@ -101,7 +101,7 @@ export function QimenExtras() {
 
       <LearnSection id="stem-pairs" title="Circles above the earth stem" hanzi="十干克应" pinyin="Shí Gān Kè Yìng">
         <p>
-          Each palace has a heaven stem sitting over an earth stem. Qimen tradition gives every such pair a verdict, often with a vivid name: 丙
+          Each palace has a heaven stem (天盘干) sitting over an earth stem (地盘干). Qimen tradition gives every such pair a verdict, often with a vivid name: 丙
           over 戊 is &ldquo;the bird falls into its nest&rdquo; (飞鸟跌穴), one of the best. The symbol sums up the verdict:
         </p>
         <RefTable head={["Symbol", "Verdict"]}>
@@ -140,12 +140,12 @@ export function QimenExtras() {
         </RefTable>
         <p>
           It may seem odd that giving energy away counts as strongest. The idea is that a star&rsquo;s job is to act on the palace below it, so it
-          is at its best when it feeds that palace. In the rotating layout, 天禽 in the centre takes the same dots as 天芮, the star it travels with.
+          is at its best when it feeds that palace. In the rotating layout (转盘), 天禽 in the centre takes the same dots as 天芮, the star it travels with.
         </p>
         <p>
           Strong doesn&rsquo;t mean good. A strong star makes its own nature more pronounced, whether that nature helps or harms.
         </p>
-        <Note>Strength is more often judged by the season, using the month branch. This chart style uses the palace alone, so its dots can disagree with other software.</Note>
+        <Note>Strength is more often judged by the season, using the month branch (月令). This chart style uses the palace alone, so its dots can disagree with other software.</Note>
       </LearnSection>
 
       <LearnSection id="stem-strength" title="Dots above the heaven stem" hanzi="天干旺衰" pinyin="Tiān Gān Wàng Shuāi">
@@ -189,7 +189,7 @@ export function QimenExtras() {
 
       <LearnSection id="hexagrams" title="Hexagrams and the moving line" hanzi="卦象 · 动爻" pinyin="Guàxiàng · Dòngyáo">
         <p>
-          Each outer palace also has a Yijing hexagram in the border. Every star and door has a home palace, and every outer palace has a trigram.
+          Each outer palace also has a Yijing (易经) hexagram in the border. Every star and door has a home palace, and every outer palace has a trigram (卦).
           The star&rsquo;s home trigram goes on top and the door&rsquo;s goes below. The two characters beside the hexagram are the
           stem-and-branch pillar assigned to it in a published table. There are 64 hexagrams but only 60 pillars, so four pillars are used twice.
         </p>
@@ -214,11 +214,11 @@ export function QimenExtras() {
       <LearnSection id="flying-stars" title="Hourly flying stars" hanzi="流时飞星" pinyin="Liú Shí Fēi Xīng">
         <p>
           The number at the bottom right of each palace on a moment chart is that hour&rsquo;s flying star. These nine stars come from feng shui and
-          are separate from Qimen&rsquo;s own Nine Stars, such as 天蓬 and 天英. They move to new palaces every two hours.
+          are separate from Qimen&rsquo;s own Nine Stars (九星), such as 天蓬 and 天英. They move to new palaces every two hours.
         </p>
         <p>
-          The day&rsquo;s branch and the Dun decide which number starts in the centre at the 子 hour. It then rises by one each two-hour period in
-          Yang Dun and falls by one in Yin Dun. The other palaces are filled in number order in the same direction. Birth charts don&rsquo;t show
+          The day&rsquo;s branch and the Dun (遁) decide which number starts in the centre at the 子 hour. It then rises by one each two-hour period in
+          Yang Dun (阳遁) and falls by one in Yin Dun (阴遁). The other palaces are filled in number order in the same direction. Birth charts don&rsquo;t show
           these numbers but still use them to place the moving line.
         </p>
       </LearnSection>
@@ -233,13 +233,13 @@ export function QimenExtras() {
           <tr><td>Yin <Zh>阴遁</Zh></td><td>9, 2, 7, 6 (south to northwest)</td><td>1, 8, 3, 4 (north to southeast)</td></tr>
         </RefTable>
         <p>
-          The inner plate is the half of the ring that matches the current half of the year. Palaces 1, 8, 3 and 4 cover the solar terms from the
-          winter solstice up to the summer solstice, when Yang Dun runs. Palaces 9, 2, 7 and 6 cover the rest, when Yin Dun runs.
+          The inner plate is the half of the ring that matches the current half of the year. Palaces 1, 8, 3 and 4 cover the solar terms (节气) from the
+          winter solstice (冬至) up to the summer solstice (夏至), when Yang Dun runs. Palaces 9, 2, 7 and 6 cover the rest, when Yin Dun runs.
         </p>
         <p>Readers use the split to judge distance and timing:</p>
         <RefTable head={["Plate", "Distance", "Timing", "People and places"]}>
-          <tr><td>Inner</td><td>Near</td><td>Fast</td><td className="text-ink-soft">Local, your own family or workplace</td></tr>
-          <tr><td>Outer</td><td>Far</td><td>Slow</td><td className="text-ink-soft">Elsewhere, outsiders or another organisation</td></tr>
+          <tr><td>Inner <Zh>内盘</Zh></td><td>Near</td><td>Fast</td><td className="text-ink-soft">Local, your own family or workplace</td></tr>
+          <tr><td>Outer <Zh>外盘</Zh></td><td>Far</td><td>Slow</td><td className="text-ink-soft">Elsewhere, outsiders or another organisation</td></tr>
         </RefTable>
         <p>
           For a lost item, for example, a key symbol on the inner plate suggests it is close by. A grey corner is not a bad sign in itself.
@@ -250,7 +250,7 @@ export function QimenExtras() {
       <LearnSection id="birth-charts" title="Extra marks on birth charts" hanzi="命盘" pinyin="Mìngpán">
         <p>Qimen was made for questions about a moment. Some modern schools also cast a chart for the time of birth and read it as a map of a life.</p>
         <ul className="ml-5 max-w-prose list-disc space-y-2">
-          <li><strong>命 Life Palace:</strong> the palace where the birth day&rsquo;s stem sits on the heaven plate. It stands for the person.</li>
+          <li><strong>命 Life Palace:</strong> the palace where the birth day&rsquo;s stem sits on the heaven plate (天盘). It stands for the person.</li>
           <li><strong>Age ranges:</strong> eight ten-year stages. Ages 1 to 10 start at the palace of the birth year&rsquo;s branch, and the stages move clockwise. Ages are nominal (虚岁), so you are 1 in your birth year. ★ marks the current stage.</li>
           <li><strong>Life topics:</strong> areas of life written at the bottom of each palace. Read a topic through the palace it lands in.</li>
         </ul>
@@ -276,7 +276,7 @@ export function QimenExtras() {
 
       <LearnSection id="example" title="Worked example: one palace, every mark" hanzi="例" pinyin="Lì">
         <p>
-          This is the southeast palace (4, {PALACE_INFO[4].element}) at 9pm on 2 March 2026 in Singapore, with True Solar Time off. It is a 寅 (wood) month.
+          This is the southeast palace (4, {PALACE_INFO[4].element}) at 9pm on 2 March 2026 in Singapore, with True Solar Time (真太阳时) off. It is a 寅 (wood) month.
         </p>
         <RefTable head={["Mark", "Worked out from", "Result"]}>
           <tr><td>Stem pair</td><td><Zh>{STEM_INFO[ex.heaven].hanzi}</Zh> over <Zh>{STEM_INFO[ex.earth].hanzi}</Zh></td><td>{STEM_PAIR_MARKER_GLYPH[ex.marker]} {STEM_PAIR_MARKER_MEANING[ex.marker]}</td></tr>
@@ -291,7 +291,7 @@ export function QimenExtras() {
         </RefTable>
         <p>
           The marks can pull in different directions. Here the heaven stem is at full strength, but its pairing is inauspicious, so one reading is a
-          capable actor in an awkward position. The title, Scouting, suggests finding out more before committing. Start with the door
+          capable actor in an awkward position. The title, Scouting (<Zh>{ex.title.hanzi}</Zh>), suggests finding out more before committing. Start with the door
           and the question, then use marks like these to add detail.
         </p>
       </LearnSection>

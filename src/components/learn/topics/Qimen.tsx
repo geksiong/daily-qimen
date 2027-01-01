@@ -40,15 +40,15 @@ export function Qimen() {
     <>
       <p className="max-w-prose text-ink-soft">
         Qimen Dunjia (奇门遁甲, &ldquo;mysterious gates, hidden Jia&rdquo;) builds a chart for a moment rather than a person. It lays the stems,
-        nine stars, eight doors and eight deities across the nine palaces of the Luo Shu square, then reads the palaces that stand for you and
+        nine stars (九星), eight doors (八门) and eight deities (八神) across the nine palaces (九宫) of the Luo Shu square (洛书), then reads the palaces that stand for you and
         for your question.
       </p>
 
       <LearnSection id="palaces" title="The nine palaces" hanzi="九宫" pinyin="Jiǔ Gōng">
         <p>
           The palaces follow the Luo Shu magic square, where every row, column and diagonal adds to 15. South is at the top, as on traditional
-          Chinese maps. Each outer palace has a trigram, a direction, an element and a home star and door. The centre (5) has no door, and its
-          star, Tian Qin, borrows a neighbouring palace.
+          Chinese maps. Each outer palace has a trigram (卦), a direction, an element and a home star and door. The centre (5) has no door, and its
+          star, Tian Qin (天禽), borrows a neighbouring palace.
         </p>
         <div className="flex flex-wrap items-start gap-6">
           <MiniGrid label="Luo Shu palaces" cell={(p) => <><Zh serif className="text-lg">{PALACE_INFO[p].trigramGlyph || "中"}</Zh><Zh className="text-xs">{PALACE_INFO[p].hanzi}</Zh></>} />
@@ -76,15 +76,15 @@ export function Qimen() {
 
       <LearnSection id="dun-ju" title="Dun, Yuan and Ju" hanzi="遁 · 元 · 局" pinyin="Dùn · Yuán · Jú">
         <p>
-          <strong>Dun:</strong> from the Winter Solstice to just before the Summer Solstice the chart is <em>Yang Dun</em> (阳遁) and runs forward.
+          <strong>Dun (遁):</strong> from the Winter Solstice (冬至) to just before the Summer Solstice (夏至) the chart is <em>Yang Dun</em> (阳遁) and runs forward.
           From the Summer Solstice onward it is <em>Yin Dun</em> (阴遁) and runs backward.
         </p>
         <p>
-          <strong>Yuan:</strong> each solar term is split into three five-day periods: upper, middle and lower (上中下元). The day that opens a period
+          <strong>Yuan (元):</strong> each solar term (节气) is split into three five-day periods: upper, middle and lower (上中下元). The day that opens a period
           is a <em>Fu Tou</em> (符头), the most recent 甲 or 己 day. Its branch decides the period: 子午卯酉 upper, 寅申巳亥 middle, 辰戌丑未 lower.
         </p>
         <p>
-          <strong>Ju:</strong> the term and the Yuan together give a number from 1 to 9, the Ju (局). That number fixes where the earth plate
+          <strong>Ju (局):</strong> the term and the Yuan together give a number from 1 to 9. That number fixes where the earth plate (地盘)
           starts. Every term&rsquo;s three Ju numbers are listed in the <a href="../calendar/#solar-terms" className="underline">solar-term table</a>.
         </p>
         <p>
@@ -159,10 +159,10 @@ export function Qimen() {
 
       <LearnSection id="lead" title="The lead: Zhi Fu and Zhi Shi" hanzi="值符 · 值使" pinyin="Zhífú · Zhíshǐ">
         <ol className="ml-5 list-decimal space-y-2 max-w-prose">
-          <li>Find the hour pillar&rsquo;s <em>xun</em> and the Yi that its 甲 hides behind:{" "}
+          <li>Find the <em>xun</em> (旬) of the hour pillar (时柱) and the Yi that its 甲 hides behind:{" "}
             <Zh>{XUN_YI.map((y, i) => `${["甲子", "甲戌", "甲申", "甲午", "甲辰", "甲寅"][i]}→${STEM_INFO[y].hanzi}`).join("  ")}</Zh>.</li>
           <li>That Yi&rsquo;s earth-plate palace is the lead palace. The star whose home is there becomes the <strong>Zhi Fu</strong> (值符, duty chief), and the door whose home is there becomes the <strong>Zhi Shi</strong> (值使, duty envoy).</li>
-          <li>The Zhi Fu star moves to the palace where the hour&rsquo;s stem sits on the earth plate. The other stars keep their order around the ring, and each carries its home earth stem with it, forming the heaven plate.</li>
+          <li>The Zhi Fu star moves to the palace where the hour&rsquo;s stem sits on the earth plate. The other stars keep their order around the ring, and each carries its home earth stem with it, forming the heaven plate (天盘).</li>
           <li>The Zhi Shi door moves one palace per hour elapsed in the xun, counted in number order. The other doors rotate with it.</li>
           <li>The eight deities start with 值符 on the Zhi Fu star&rsquo;s new palace and run clockwise in Yang Dun, counter-clockwise in Yin Dun: <Zh>{DEITY_ORDER.map((d) => QIMEN_DEITY_INFO[d].hanzi).join(" ")}</Zh>. In Yang Dun, 勾陈 and 朱雀 take the place of 白虎 and 玄武 by default. Schools differ on this, so you can change it in School Settings.</li>
         </ol>
@@ -173,7 +173,7 @@ export function Qimen() {
         <p>
           Roughly, the <strong>stars</strong> describe heaven&rsquo;s timing and people&rsquo;s character, the <strong>doors</strong> describe
           human affairs and what you can do, and the <strong>deities</strong> describe hidden help and hindrance. Doors usually carry the most
-          weight for practical questions. The three lucky doors (三吉门) are Open, Rest and Life.
+          weight for practical questions. The three lucky doors (三吉门) are Open (开门), Rest (休门) and Life (生门).
         </p>
         <RefTable head={["Door", "English", "Element", "Home", "Nature", "Meaning"]}>
           {QIMEN_DOORS.map((d) => {
@@ -206,20 +206,20 @@ export function Qimen() {
 
       <LearnSection id="markers" title="Void, Travelling Horse and formations" hanzi="空亡 · 驿马 · 格局" pinyin="Kōngwáng · Yìmǎ · Géjú">
         <ul className="ml-5 list-disc space-y-2 max-w-prose">
-          <li><strong>空 Void (Kong Wang):</strong> the two branches missing from the selected hour or day pillar&rsquo;s xun. Their palaces are &ldquo;empty&rdquo;: what is promised there tends not to arrive, or arrives late.</li>
-          <li><strong>马 Travelling Horse (Yi Ma):</strong> the travel and movement palace, from the selected hour or day branch&rsquo;s three-harmony group. By default both use the day pillar on a birth chart and the hour pillar on a moment chart; you can change each in School Settings. Changing the Void basis does more than move the marker: a void matter palace is never favourable, and Void directions are never advised.</li>
+          <li><strong>空 Void (空亡, Kong Wang):</strong> the two branches missing from the xun (旬) of the selected hour pillar (时柱) or day pillar (日柱). Their palaces are &ldquo;empty&rdquo;: what is promised there tends not to arrive, or arrives late.</li>
+          <li><strong>马 Travelling Horse (驿马, Yi Ma):</strong> the travel and movement palace, from the selected hour or day branch&rsquo;s three-harmony group (三合). By default both use the day pillar on a birth chart and the hour pillar on a moment chart; you can change each in School Settings. Changing the Void basis does more than move the marker: a void matter palace is never favourable, and Void directions are never advised.</li>
         </ul>
         <RefTable head={["Formation", "English", "What it means", "How it is detected"]}>
           <tr><td><Zh>{FORMATION_LABEL.fu_yin.hanzi}</Zh></td><td>{FORMATION_LABEL.fu_yin.english}</td><td className="text-ink-soft">Everything sits at home; matters stall or repeat.</td><td className="text-ink-soft">Stars at their home palaces</td></tr>
           <tr><td><Zh>{FORMATION_LABEL.fan_yin.hanzi}</Zh></td><td>{FORMATION_LABEL.fan_yin.english}</td><td className="text-ink-soft">Everything is flipped; reversals and back-and-forth.</td><td className="text-ink-soft">Stars opposite their home palaces</td></tr>
           <tr><td><Zh>{FORMATION_LABEL.men_po.hanzi}</Zh></td><td>{FORMATION_LABEL.men_po.english}</td><td className="text-ink-soft">The door presses on its palace; even a good door underperforms.</td><td className="text-ink-soft">Door element controls palace element</td></tr>
-          <tr><td><Zh>{FORMATION_LABEL.ji_xing.hanzi}</Zh></td><td>{FORMATION_LABEL.ji_xing.english}</td><td className="text-ink-soft">A Yi stem sits in the palace that punishes it; friction and injury.</td>
+          <tr><td><Zh>{FORMATION_LABEL.ji_xing.hanzi}</Zh></td><td>{FORMATION_LABEL.ji_xing.english}</td><td className="text-ink-soft">A Yi stem sits in the palace that punishes (刑) it; friction and injury.</td>
             <td className="text-ink-soft"><Zh>{Object.entries(JI_XING_PALACE).map(([st, p]) => `${STEM_INFO[st as keyof typeof STEM_INFO].hanzi}→${p}`).join(" ")}</Zh></td></tr>
         </RefTable>
         <p>Practitioner mode also names patterns on moment charts. These three follow the old texts but are not on the sample charts we checked:</p>
         <ul className="ml-5 list-disc space-y-2 max-w-prose">
-          <li><strong><HanziPinyin hanzi="地遁" pinyin="Dì Dùn" /> Earth Escape:</strong> the Open door with 乙 over 己. A lucky pattern.</li>
-          <li><strong><HanziPinyin hanzi="人遁" pinyin="Rén Dùn" /> Human Escape:</strong> the Rest door with 丁 and the deity 太阴. A lucky pattern.</li>
+          <li><strong><HanziPinyin hanzi="地遁" pinyin="Dì Dùn" /> Earth Escape:</strong> the Open door (开门) with 乙 over 己. A lucky pattern.</li>
+          <li><strong><HanziPinyin hanzi="人遁" pinyin="Rén Dùn" /> Human Escape:</strong> the Rest door (休门) with 丁 and the deity 太阴. A lucky pattern.</li>
           <li>
             <strong><HanziPinyin hanzi="五不遇时" pinyin="Wǔ Bù Yù Shí" />:</strong> an unlucky hour whose stem controls the day stem, both Yang or both Yin. Each
             day has one, such as 庚午 on a 甲 day. It is shown beside the chart&rsquo;s formation, because it belongs to the hour and not to a palace.
@@ -260,7 +260,7 @@ export function Qimen() {
       <LearnSection id="reading" title="Reading a chart" hanzi="取用神" pinyin="Qǔ Yòngshén">
         <p>
           Find two palaces. <strong>You</strong> are the palace holding your day stem on the heaven plate. <strong>The matter</strong> is the
-          palace of the symbol that represents your question, its Yong Shen. These are the symbols the app uses for each intent:
+          palace of the symbol that represents your question, its Yong Shen (用神). These are the symbols the app uses for each intent:
         </p>
         <RefTable head={["Intent", "Primary symbol", "Also highlighted"]}>
           {INTENTS.map((i) => (
@@ -272,8 +272,8 @@ export function Qimen() {
           ))}
         </RefTable>
         <p>
-          The matter palace reads as <strong>favourable</strong> when it holds one of the three lucky doors and is free of Void, Door Oppression and
-          Punishment Strike, and the chart as a whole is not in Stagnation or Reversal.
+          The matter palace reads as <strong>favourable</strong> when it holds one of the three lucky doors and is free of Void (空亡), Door Oppression (门迫) and
+          Punishment Strike (击刑), and the chart as a whole is not in Stagnation (伏吟) or Reversal (反吟).
         </p>
         <p>
           <strong>Host and guest (主客):</strong> the guest is the side that moves first, and the host is the side that responds. Classical texts

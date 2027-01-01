@@ -225,6 +225,7 @@ Placement by the year pillar (its branch, or its stem where stated), compared wi
 | 乙贵 (天乙, 昼贵) | 甲 to 癸: 未申酉亥丑子丑寅卯巳 |
 | 玉贵 (玉堂, 夜贵) | 甲 to 癸: 丑子亥酉未申未午巳卯. Provisional |
 
+- **The trio set of twelve (将前十二神):** the forecast places eleven of them (劫煞 灾煞 岁煞 指背 桃花 月煞 亡神 将星 扳鞍 驿马 华盖). 息神 / 六害, just before 华盖, is not placed; Learn lists it as not used (V6.13).
 - **Same star under another name, so not added:** 小耗 (死符), 大耗 栏杆 (岁破), 福星 (福德), 天狗 (吊客), 年符 飞符 (官符), 咸池 年煞 (桃花). 六害 is the Tai Sui harm relation.
 
 ### 3.7 Personal stars (`src/engine/personalStars.ts`)

@@ -254,6 +254,7 @@ Two columns from 1280px, one below that.
 ## 3c. Learn (`/learn/`, `/learn/<topic>/`)
 - Index of topic cards in reading order (`src/content/learn/topics.ts`). Topic pages are statically generated (`generateStaticParams`, `dynamicParams = false`).
 - Each topic page has a breadcrumb, title in hanzi + pinyin + English, an "On this page" list (sticky on wide screens), anchored sections, and previous/next links.
+- Each page gives the Chinese beside a term the first time its text uses it, including the summary at the top; later mentions may be English only.
 - Terms in tables use ruby pinyin above the hanzi, whatever the display mode, because learners need it.
 - Notes are typed `note`, `simplified` or `provisional`. The last two use the amber status colour and point to items in VERIFICATION.md.
 - Tables have a 34rem minimum width: on desktop they wrap, and on phones they scroll sideways inside their own frame.
