@@ -277,6 +277,12 @@ The Ten God and the pillar that stand for each relative (VERIFICATION V2.19). Sh
 
 Open = on a stem other than the day's; hidden = only in a branch. `favour` is whether the star's element is favourable, unfavourable or neither.
 
+### 3.12 General reading by birth-year animal (`src/lib/zodiacReading.ts`)
+For the Zodiac tab only. It restates the stars of §3.6 on one animal and judges nothing else; no outlook, score or personal forecast uses it.
+- **Overall label:** by helpful stars: three or more 大吉, two 吉, one or none 平; then one step lower for 值太岁 or 冲太岁, which the page says. Stars to take care with are counted beside it but do not change it. The app's own rule (V2.20).
+- **Topics:** money, health, career and love each list the stars that speak to them, strongest first (`ZODIAC_TOPIC_STARS`, V6.15). The first helpful and the first care star give the advice. Helpful, Take care or Mixed follows the labels of all the topic's stars, and a topic without a star says so.
+- **Year in a sentence and one thing to do:** by the animal's main star.
+
 ## 4. Qimen Dunjia Engine (`src/engine/qimenEngine.ts`) — Shi Jia hour chart (D1)
 ### 4.1 Solar term & Dun
 Find the solar term containing the UTC instant (§1.3). Yang Dun: 冬至 → 芒种 (forward). Yin Dun: 夏至 → 大雪 (backward).
