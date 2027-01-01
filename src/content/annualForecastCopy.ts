@@ -53,8 +53,16 @@ export const SLOT_AREA: Record<Slot, string> = {
 export const PILLAR_AREA: Record<Slot, string> = {
   year: "Friends, social circle and family background",
   month: "Career, parents and siblings",
-  day: "Partner and home",
+  day: "Yourself, your partner and home",
   hour: "Children, juniors, projects and assets",
+};
+
+/** Topic heading of each pillar on the annual forecast. `PILLAR_AREA` spells out what it covers. */
+export const PILLAR_TOPIC: Record<Slot, { hanzi: string; english: string }> = {
+  year: { hanzi: "社交", english: "Social circle" },
+  month: { hanzi: "事业", english: "Career" },
+  day: { hanzi: "自己与配偶", english: "Self and spouse" },
+  hour: { hanzi: "子女与财富", english: "Children, assets and wealth" },
 };
 
 /** The same areas inside a plain sentence. */
@@ -187,6 +195,11 @@ export const STAR_COPY: Record<YearStar, { hanzi: string; english: string; tone:
   yang_ren: { hanzi: "阳刃", english: "Goat Blade", tone: "care", meaning: "Traditionally a sharp, forceful star. Read here as impatience and quick temper, which can lead to quarrels or loss.", suggestion: "Learn to calm yourself with meditation, exercise or a change of scene." },
   tian_yi: { hanzi: "乙贵", english: "Heavenly Nobleman", tone: "helpful", meaning: "Traditionally the greatest of the helper stars: people of high standing share experience, contacts or support.", suggestion: "Seek out experienced people, join professional groups, and be grateful for small favours." },
   yu_tang: { hanzi: "玉贵", english: "Jade Hall", tone: "helpful", meaning: "Many helpers in different parts of life, above all when you help others first.", suggestion: "Be the helper: do small favours, and thank those who support you." },
+  // Added stars (`YEAR_ADDED_STARS`). Not in the main modern source; labels follow the classical texts (VERIFICATION V2.21).
+  jin_yu: { hanzi: "金舆", english: "Golden Carriage", tone: "helpful", meaning: "Traditionally a carriage of rank and comfort: good opportunities, and support from people close to you.", suggestion: "Prepare for the opening you want, and share what it brings." },
+  yue_kong: { hanzi: "月空", english: "Month Emptiness", tone: "helpful", meaning: "Always beside Year Breaker, and softer than it. Traditionally a good star for putting a request to someone senior.", suggestion: "Put an old problem or request forward calmly, and plan any big change in stages." },
+  tai_ji: { hanzi: "太极贵人", english: "Tai Ji Nobleman", tone: "helpful", meaning: "Traditionally a helper star of beginnings and endings. Read today as insight and an interest in deeper subjects.", suggestion: "Study something deeper, and see one thing through from start to finish." },
+  liu_xia: { hanzi: "流霞", english: "Flowing Clouds", tone: "care", meaning: "Traditionally a star of injury. Read here as a reminder to take care of yourself, not a prediction.", suggestion: "Put safety first, and deal calmly with old matters that come back." },
 };
 
 /**

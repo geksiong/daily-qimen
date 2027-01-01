@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { annualStars, extraStarBranches, furtherStarBranches, stemStarBranches, YEAR_CYCLE_STARS, YEAR_FURTHER_STARS, type YearFurtherStar, type StarYear, type YearStar } from "../annualStars";
+import { addedStarBranches, annualStars, extraStarBranches, furtherStarBranches, stemStarBranches, YEAR_CYCLE_STARS, YEAR_FURTHER_STARS, type YearFurtherStar, type StarYear, type YearStar } from "../annualStars";
 import { BRANCHES, STEMS, type Branch, type Stem } from "../glossary";
 import { clashes } from "../lookupTables";
 
@@ -221,6 +221,20 @@ describe("annual stars", () => {
       const { cycle, extras } = annualStars(BRANCHES[Z.indexOf(row[k]!)]!, year);
       expect([cycle, ...extras], `${name} ${year.branch}`).toContain(star);
     });
+  });
+
+  it("places the added stars by their classical rules (VERIFICATION V2.21)", () => {
+    const Z = "子丑寅卯辰巳午未申酉戌亥", at = (c: string) => BRANCHES[Z.indexOf(c)]!;
+    // 甲 to 癸, typed from the texts: 金舆 禄前二辰, 太极贵, 流霞煞歌 (辛 as 卯, see V2.21).
+    const jinYu = "辰巳未申未申戌亥丑寅", liuXia = "酉戌未申巳午辰卯亥寅", taiJi = ["子午", "子午", "卯酉", "卯酉", "丑辰未戌", "丑辰未戌", "寅亥", "寅亥", "巳申", "巳申"];
+    STEMS.forEach((stem, i) => {
+      const a = addedStarBranches({ stem, branch: "zi" });
+      expect([a.jin_yu, a.liu_xia, a.tai_ji], stem).toEqual([[at(jinYu[i]!)], [at(liuXia[i]!)], [...taiJi[i]!].map(at)]);
+    });
+    for (const y of BRANCHES) expect(annualStars(addedStarBranches(anyStem(y)).yue_kong[0]!, anyStem(y)).cycle).toBe("sui_po");
+    // 2024 甲辰, as in Joey Yap's forecasts.
+    const on = (b: Branch) => annualStars(b, { stem: "jia", branch: "chen" }).added;
+    expect([on("chen"), on("xu"), on("zi"), on("you"), on("mao")]).toEqual([["jin_yu"], ["yue_kong"], ["tai_ji"], ["liu_xia"], []]);
   });
 
   it("follows the tables and verses of 《古今图书集成》 艺术典 卷568 for every year", () => {

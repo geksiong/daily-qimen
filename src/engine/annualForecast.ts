@@ -401,8 +401,8 @@ export function forecastExport(f: AnnualForecast) {
     year: f.year,
     ...reading(f),
     tai_sui: f.taiSui,
-    annual_stars: { main: f.stars.cycle, others: f.stars.extras },
-    against_pillars: f.pillars.map((p) => ({ pillar: `natal.${p.slot}`, ten_god: p.tenGod, contacts: p.contacts, schools_differ: p.debated, annual_stars: { main: p.stars.cycle, others: p.stars.extras } })),
+    annual_stars: { main: f.stars.cycle, others: f.stars.extras, added: f.stars.added },
+    against_pillars: f.pillars.map((p) => ({ pillar: `natal.${p.slot}`, ten_god: p.tenGod, contacts: p.contacts, schools_differ: p.debated, annual_stars: { main: p.stars.cycle, others: p.stars.extras, added: p.stars.added } })),
     life_areas: f.areas.map((a) => ({
       area: a.area, status: a.status,
       reasons: a.reasons.map((x) => ({ effect: x.effect, reason: x.type === "ten_god" ? `${x.from}: ${x.god ?? `${x.family} group`}` : x.type === "contact" ? `natal.${x.slot}: ${x.contact.type}` : `star: ${x.star}` })),

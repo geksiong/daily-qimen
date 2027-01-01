@@ -111,7 +111,7 @@ export function ForecastBasis({ forecast: f, natal, date, onPick }: { forecast: 
       <section aria-labelledby="interactions">
         <Heading id="interactions" hanzi="岁运">The year against your pillars</Heading>
         <p className="mb-4 text-xs text-ink-soft">
-          Every combination and clash the year forms. How each falls on one of your four animals is under &ldquo;Your four animals this year&rdquo; above.{" "}
+          Every combination and clash the year forms. How each falls on one of your pillars is under &ldquo;Your year by topic&rdquo; above.{" "}
           <Link href="/learn/bazi/#annual-forecast" className="underline underline-offset-2">How this is read</Link>
         </p>
         {f.interactions.length + f.special.length === 0

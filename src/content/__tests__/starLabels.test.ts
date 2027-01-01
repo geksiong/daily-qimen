@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { YearStar } from "@/engine/annualStars";
+import { YEAR_ADDED_STARS, type YearStar } from "@/engine/annualStars";
 import { PERSONAL_STAR_COPY, STAR_COPY } from "../annualForecastCopy";
 
 describe("annual star labels", () => {
@@ -11,7 +11,11 @@ describe("annual star labels", () => {
       "zi_wei", "lu_xun", "wen_chang", "tian_chu", "tang_fu", "guo_yin",
       "san_tai", "tian_jie", "di_jie", "jin_kui", "tian_yi", "yu_tang",
     ];
-    for (const [star, { tone }] of Object.entries(STAR_COPY)) expect(tone, star).toBe(good.includes(star as YearStar) ? "helpful" : "care");
+    for (const [star, { tone }] of Object.entries(STAR_COPY)) if (!(YEAR_ADDED_STARS as readonly string[]).includes(star)) expect(tone, star).toBe(good.includes(star as YearStar) ? "helpful" : "care");
+  });
+
+  it("read the added stars as the classical texts do", () => {
+    expect(YEAR_ADDED_STARS.map((s) => STAR_COPY[s].tone)).toEqual(["helpful", "helpful", "helpful", "care"]);
   });
 
   it("are the same for a star from the birth chart", () => {

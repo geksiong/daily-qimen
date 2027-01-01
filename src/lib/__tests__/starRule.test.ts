@@ -19,6 +19,7 @@ describe("starRule", () => {
         const target = star === "tai_sui" ? /itself, (.)\./ : /→ (.)\.$/;
         expect(target.exec(text)?.[1], `${year.hanzi} ${star}`).toBe(BRANCH_INFO[birth].hanzi);
       }
+      for (const star of s.added) expect(starRule(star, year).split("→ ")[1], `${year.hanzi} ${star}`).toContain(BRANCH_INFO[birth].hanzi);
     }
   });
   it("states relations that hold: opposites, trio places and season neighbours", () => {

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { STAR_COPY } from "@/content/annualForecastCopy";
 import { NO_TOPIC_STAR, ZODIAC_TOPICS, ZODIAC_TOPIC_STARS, ZODIAC_YEAR } from "@/content/zodiacTopicCopy";
 import { yearPillarOf } from "@/engine/annualForecast";
-import type { YearStar } from "@/engine/annualStars";
+import { YEAR_ADDED_STARS, type YearStar } from "@/engine/annualStars";
 import { BRANCHES, type Branch } from "@/engine/glossary";
 import { zodiacReading } from "../zodiacReading";
 
@@ -24,9 +24,9 @@ describe("zodiacReading", () => {
     }
   });
 
-  it("gives every star at least one topic, and lists none twice in a topic", () => {
+  it("gives every star it counts at least one topic, and lists none twice in a topic", () => {
     const placed = new Set(Object.values(ZODIAC_TOPIC_STARS).flat().map(([s]) => s));
-    expect([...placed].sort()).toEqual(Object.keys(STAR_COPY).sort());
+    expect([...placed].sort()).toEqual(Object.keys(STAR_COPY).filter((s) => !(YEAR_ADDED_STARS as readonly string[]).includes(s)).sort());
     for (const list of Object.values(ZODIAC_TOPIC_STARS)) expect(new Set(list.map(([s]) => s)).size).toBe(list.length);
   });
 

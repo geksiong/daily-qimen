@@ -1,5 +1,5 @@
 /** Plain statement of how a year star reached an animal, for Practitioner mode (DOMAIN §3.6). */
-import { YEAR_CYCLE_STARS, YEAR_FURTHER_STARS, extraStarBranches, furtherStarBranches, stemStarBranches, type StarYear, type YearExtraStar, type YearFurtherStar, type YearStar, type YearStemStar } from "@/engine/annualStars";
+import { YEAR_ADDED_STARS, YEAR_CYCLE_STARS, YEAR_FURTHER_STARS, addedStarBranches, extraStarBranches, furtherStarBranches, stemStarBranches, type StarYear, type YearAddedStar, type YearExtraStar, type YearFurtherStar, type YearStar, type YearStemStar } from "@/engine/annualStars";
 import { THREE_HARMONY } from "@/engine/baziEngine";
 import { BRANCHES, BRANCH_INFO, STEM_INFO, type Branch, type Stem } from "@/engine/glossary";
 import type { Natal } from "@/engine/natal";
@@ -40,6 +40,13 @@ const FURTHER_RULE: Record<YearFurtherStar, string> = {
 };
 const BY_STEM: readonly YearFurtherStar[] = ["yang_ren", "tian_yi", "yu_tang"];
 
+const ADDED_RULE: Record<YearAddedStar, string> = {
+  jin_yu: "2 branches after the 禄 of the year stem",
+  yue_kong: "Shares the branch of 岁破, opposite the year branch",
+  tai_ji: "Set by the year stem",
+  liu_xia: "Set by the year stem",
+};
+
 export function starRule(star: YearStar, { stem, branch: year }: StarYear): string {
   const step = (YEAR_CYCLE_STARS as readonly string[]).indexOf(star);
   const i = BRANCHES.indexOf(year);
@@ -49,6 +56,10 @@ export function starRule(star: YearStar, { stem, branch: year }: StarYear): stri
   if ((YEAR_FURTHER_STARS as readonly string[]).includes(star)) {
     const s = star as YearFurtherStar;
     return `${FURTHER_RULE[s]}: ${BY_STEM.includes(s) ? STEM_INFO[stem].hanzi : zh(year)} → ${zh(furtherStarBranches({ stem, branch: year })[s])}.`;
+  }
+  if ((YEAR_ADDED_STARS as readonly string[]).includes(star)) {
+    const s = star as YearAddedStar, to = addedStarBranches({ stem, branch: year })[s].map(zh).join(", ");
+    return `${s === "liu_xia" && stem === "xin" ? "Provisional, as texts differ. " : ""}${ADDED_RULE[s]}: ${s === "yue_kong" ? zh(year) : STEM_INFO[stem].hanzi} → ${to}.`;
   }
   const at = { ...extraStarBranches(year), ...stemStarBranches(stem) };
   const extra = star as YearExtraStar | YearStemStar;

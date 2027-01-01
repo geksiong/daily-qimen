@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { STAR_COPY } from "@/content/annualForecastCopy";
 import { starAdvice, starTheme } from "@/content/starAreaCopy";
+import { areaStrategy, STAR_STRATEGY, starStrategy } from "@/content/starStrategyCopy";
 import { annualForecast } from "@/engine/annualForecast";
-import { annualStars, YEAR_CYCLE_STARS, YEAR_EXTRA_STARS, YEAR_FURTHER_STARS, YEAR_STEM_STARS } from "@/engine/annualStars";
+import { allStars, annualStars, YEAR_ADDED_STARS, YEAR_CYCLE_STARS, YEAR_EXTRA_STARS, YEAR_FURTHER_STARS, YEAR_STEM_STARS } from "@/engine/annualStars";
 import { SLOTS } from "@/engine/baziEngine";
 import { computeNatal } from "@/engine/natal";
 import { DEFAULT_SCHOOL_CONFIG } from "@/engine/schoolConfig";
@@ -28,7 +29,7 @@ describe("animalAnswers", () => {
           // Only the outlook's own effects may help or hinder. Stars never do.
           expect(["helped", "mixed"].includes(a.status)).toBe(effects.includes(1));
           expect(["care", "mixed"].includes(a.status)).toBe(effects.includes(-1));
-          const all = [r.stars.cycle, ...r.stars.extras];
+          const all = allStars(r.stars);
           expect([...a.helpful, ...a.care].sort()).toEqual(all.filter((s) => STAR_COPY[s].tone !== "mixed").sort());
         }
       }
@@ -36,10 +37,22 @@ describe("animalAnswers", () => {
   });
 
   it("has plain wording for every star in every area, never repeated between areas", () => {
-    for (const star of [...YEAR_CYCLE_STARS, ...YEAR_EXTRA_STARS, ...YEAR_STEM_STARS, ...YEAR_FURTHER_STARS]) {
+    for (const star of [...YEAR_CYCLE_STARS, ...YEAR_EXTRA_STARS, ...YEAR_STEM_STARS, ...YEAR_FURTHER_STARS, ...YEAR_ADDED_STARS]) {
       for (const s of SLOTS) expect(`${starTheme(star, s)} ${starAdvice(star, s)}`).not.toMatch(JARGON);
       expect(new Set(SLOTS.map((s) => starAdvice(star, s))).size, star).toBe(4);
       if (!(YEAR_CYCLE_STARS as readonly string[]).includes(star)) expect(new Set(SLOTS.map((s) => starTheme(star, s))).size, star).toBe(4);
+    }
+  });
+
+  it("has plain advice for every star in every topic, and never the same advice twice", () => {
+    for (const star of [...YEAR_CYCLE_STARS, ...YEAR_EXTRA_STARS, ...YEAR_STEM_STARS, ...YEAR_FURTHER_STARS, ...YEAR_ADDED_STARS]) {
+      const { meaning, strategy } = starStrategy(star);
+      expect(strategy !== null).toBe(star in STAR_STRATEGY);
+      if (strategy) expect(`${meaning} ${strategy}`).not.toMatch(JARGON);
+      for (const s of SLOTS) {
+        expect(areaStrategy(star, s)).not.toMatch(JARGON);
+        expect(areaStrategy(star, s)).not.toBe(strategy);
+      }
     }
   });
 

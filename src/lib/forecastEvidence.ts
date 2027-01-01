@@ -7,6 +7,7 @@ import { INTERACTION_TEXT, POSITIVE_INTERACTIONS, SLOT_LABEL } from "@/content/i
 import { luckIndexAt, type AnnualForecast, type OutlookReason, type TransitReading } from "@/engine/annualForecast";
 import { SLOTS } from "@/engine/baziEngine";
 import { BRANCH_INFO, ELEMENT_INFO, STEM_INFO, TEN_GOD_INFO } from "@/engine/glossary";
+import { allStars } from "@/engine/annualStars";
 import { AREA_STARS, LIFE_AREAS, type AreaStar, type LifeArea } from "@/engine/lifeAreas";
 import type { Natal } from "@/engine/natal";
 import { personalStarsAt } from "@/engine/personalStars";
@@ -104,7 +105,7 @@ export function forecastEvidence(f: AnnualForecast, natal: Natal, month: Transit
       const same = f.pillars.filter((q) => q.branch === p.branch);
       if (same[0] !== p) continue;
       const keys = same.map((q) => `natal.${q.slot}`), { hanzi, animal } = BRANCH_INFO[p.branch];
-      for (const s of [p.stars.cycle, ...p.stars.extras]) add({
+      for (const s of allStars(p.stars)) add({
         id: `star_${p.slot}_${s}`, group: "stars", hanzi: STAR_COPY[s].hanzi, english: `${STAR_COPY[s].english}, on your ${same.map((q) => SLOT_LABEL[q.slot][1].toLowerCase()).join(" and ")} animal`,
         finding: `On ${hanzi} ${animal}. ${STAR_COPY[s].meaning} 起例: ${starRule(s, f.pillar)}`, effect: 0, weight: "reference", pillars: [self, ...keys],
         areas: [...new Set([...(p.slot === "year" ? starAreas(s) : []), ...slotAreas(keys)])],

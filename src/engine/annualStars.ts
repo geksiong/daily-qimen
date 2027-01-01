@@ -33,7 +33,11 @@ export const YEAR_FURTHER_STARS = [
   "pan_an", "zhi_bei", "wang_shen", "jin_kui", "yang_ren", "tian_yi", "yu_tang",
 ] as const;
 export type YearFurtherStar = (typeof YEAR_FURTHER_STARS)[number];
-export type YearStar = YearCycleStar | YearExtraStar | YearStemStar | YearFurtherStar;
+
+/** Classical stars the main modern source does not list: 金舆, 月空, 太极贵人, 流霞. Kept apart so that nothing fitted to that source, such as the Zodiac label, counts them. VERIFY: V2.21 */
+export const YEAR_ADDED_STARS = ["jin_yu", "yue_kong", "tai_ji", "liu_xia"] as const;
+export type YearAddedStar = (typeof YEAR_ADDED_STARS)[number];
+export type YearStar = YearCycleStar | YearExtraStar | YearStemStar | YearFurtherStar | YearAddedStar;
 
 /** The part of a year pillar that places stars. */
 export interface StarYear { stem: Stem; branch: Branch }
@@ -43,7 +47,12 @@ export interface AnnualStars {
   cycle: YearCycleStar;
   /** Any further stars on this animal: `YEAR_EXTRA_STARS` order, then `YEAR_STEM_STARS`, then `YEAR_FURTHER_STARS`. */
   extras: (YearExtraStar | YearStemStar | YearFurtherStar)[];
+  /** `YEAR_ADDED_STARS` on this animal. */
+  added: YearAddedStar[];
 }
+
+/** Every star on the animal, main star first. */
+export const allStars = (s: AnnualStars): YearStar[] => [s.cycle, ...s.extras, ...s.added];
 
 /** The branch each further branch-placed star falls on in a year. */
 export function extraStarBranches(year: Branch): Record<YearExtraStar, Branch> {
@@ -113,9 +122,25 @@ export function furtherStarBranches({ stem, branch }: StarYear): Record<YearFurt
   };
 }
 
+/** 流霞煞歌 (《星学大成》 卷三), by year stem. The transcription has 辛 on 寅, the same as 癸; 卯, the usual reading, is used. */
+const LIU_XIA: Record<Stem, Branch> = { jia: "you", yi: "xu", bing: "wei", ding: "shen", wu: "si", ji: "wu_branch", geng: "chen", xin: "mao", ren: "hai", gui: "yin" };
+/** 论太极贵 (《三命通会》 卷三), by year stem. */
+const WOOD: readonly Branch[] = ["zi", "wu_branch"], FIRE: readonly Branch[] = ["mao", "you"], EARTH: readonly Branch[] = ["chou", "chen", "wei", "xu"], METAL: readonly Branch[] = ["yin", "hai"], WATER: readonly Branch[] = ["si", "shen"];
+const TAI_JI: Record<Stem, readonly Branch[]> = { jia: WOOD, yi: WOOD, bing: FIRE, ding: FIRE, wu: EARTH, ji: EARTH, geng: METAL, xin: METAL, ren: WATER, gui: WATER };
+
+/** The branches each added star falls on in a year. 太极贵人 falls on two, or four in a 戊 or 己 year. */
+export function addedStarBranches({ stem, branch }: StarYear): Record<YearAddedStar, readonly Branch[]> {
+  return {
+    jin_yu: [branchOfIndex(BRANCHES.indexOf(STEM_TABLE[stem][0]) + 2)], // 禄前二辰
+    yue_kong: [branchOfIndex(BRANCHES.indexOf(branch) + 6)], // 七岁破月空
+    tai_ji: TAI_JI[stem],
+    liu_xia: [LIU_XIA[stem]],
+  };
+}
+
 /** Stars on a birth-year branch in a given year. */
 export function annualStars(birthYear: Branch, year: StarYear): AnnualStars {
   const steps = (BRANCHES.indexOf(birthYear) - BRANCHES.indexOf(year.branch) + 12) % 12;
-  const byBranch = extraStarBranches(year.branch), byStem = stemStarBranches(year.stem), further = furtherStarBranches(year);
-  return { cycle: YEAR_CYCLE_STARS[steps]!, extras: [...YEAR_EXTRA_STARS.filter((s) => byBranch[s] === birthYear), ...YEAR_STEM_STARS.filter((s) => byStem[s] === birthYear), ...YEAR_FURTHER_STARS.filter((s) => further[s] === birthYear)] };
+  const byBranch = extraStarBranches(year.branch), byStem = stemStarBranches(year.stem), further = furtherStarBranches(year), added = addedStarBranches(year);
+  return { cycle: YEAR_CYCLE_STARS[steps]!, extras: [...YEAR_EXTRA_STARS.filter((s) => byBranch[s] === birthYear), ...YEAR_STEM_STARS.filter((s) => byStem[s] === birthYear), ...YEAR_FURTHER_STARS.filter((s) => further[s] === birthYear)], added: YEAR_ADDED_STARS.filter((s) => added[s].includes(birthYear)) };
 }

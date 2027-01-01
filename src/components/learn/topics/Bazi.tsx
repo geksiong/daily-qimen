@@ -243,12 +243,12 @@ export function Bazi() {
           The later steps can each move it up or down. When a clashed branch, or the year itself, also pairs with another branch, some schools say the clash is forgotten (贪合忘冲); the app notes this but does not count it. Months use the first four steps. They leave out the fifth and the two rules about the year stem, because those already count towards the year.
         </p>
         <p>
-          &ldquo;Your four animals&rdquo; compares the year&rsquo;s animal with all four of yours. The pillar shows the area of life: year for family background and social circle, month for career, parents
-          and siblings, day for partner and home, hour for children, juniors, projects and assets. Clashes and full groups use steps 2 and 3. A pairing (六合) with the year is only noted, because
+          &ldquo;Your year by topic&rdquo; compares the year&rsquo;s animal with all four of yours. The pillar shows the area of life: year for family background and social circle, month for career, parents
+          and siblings, day for yourself, your partner and home, hour for children, juniors, projects and assets. Clashes and full groups use steps 2 and 3. A pairing (六合) with the year is only noted, because
           one that does not transform ties things up (羁绊). Punishments (刑) and harms (害) are shown as &ldquo;schools differ&rdquo;: 《三命通会》 describes them, while 《滴天髓阐微》 rejects them.
         </p>
         <p>
-          &ldquo;The year by area of life&rdquo; sorts the same findings into money, work, relationships, and support and learning. Wealth (财) goes to money, Officer (官杀) and
+          &ldquo;Money, work, relationships and support&rdquo;, in the full basis, sorts the same findings into money, work, relationships, and support and learning. Wealth (财) goes to money, Officer (官杀) and
           Output (食伤) to work, and Resource (印) to support. Peers (比劫) count as support when favourable, and as competition for money when not. Clashes to the month pillar go to work,
           and to the day pillar to relationships. Stars can only make an area &ldquo;active&rdquo;, never good or bad.
         </p>

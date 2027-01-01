@@ -33,6 +33,7 @@ export function zodiacBand(helpful: number, relations: readonly TaiSuiRelation[]
 export const starCount = (stars: readonly YearStar[]) => stars.reduce((n, s) => n + STAR_COPY[s].hanzi.split(" ").length, 0);
 
 export function zodiacReading(animal: Branch, year: StarYear): ZodiacReading {
+  // `added` stars are left out: the label is fitted to a source that does not have them (V2.20).
   const stars = annualStars(animal, year), all: YearStar[] = [stars.cycle, ...stars.extras];
   const helpful = all.filter((s) => STAR_COPY[s].tone === "helpful"), care = all.filter((s) => STAR_COPY[s].tone === "care");
   const topics = ZODIAC_TOPICS.map((topic): TopicReading => {

@@ -1,12 +1,12 @@
 /**
- * Advisor's four animals (UI_UX §3.3): how the year meets each natal animal, in plain words. Restates the forecast (DOMAIN §3.8)
+ * Advisor's topics, one for each natal animal (UI_UX §3.3): how the year meets each natal animal, in plain words. Restates the forecast (DOMAIN §3.8)
  * and judges nothing new: only the outlook's own effects can help or hinder, and stars never do.
  */
 import { DEBATED_COPY, STAR_COPY, TAI_SUI_COPY } from "@/content/annualForecastCopy";
 import { CONTACT_HANZI } from "@/content/interactionCopy";
 import { starAdvice } from "@/content/starAreaCopy";
 import type { AnnualForecast } from "@/engine/annualForecast";
-import type { YearStar } from "@/engine/annualStars";
+import { allStars, type YearStar } from "@/engine/annualStars";
 import type { AreaStatus } from "@/engine/lifeAreas";
 import type { PillarContact, PillarReading } from "@/engine/yearPillars";
 
@@ -44,7 +44,7 @@ export function animalAnswers(f: AnnualForecast): AnimalAnswer[] {
     // Tai Sui is read against the birth-year animal only (DOMAIN §3.5).
     const taiSui = reading.slot === "year" ? f.taiSui : [];
     const helps = contacts.some((c) => c.effect > 0), hinders = contacts.some((c) => c.effect < 0);
-    const all: YearStar[] = [stars.cycle, ...stars.extras];
+    const all = allStars(stars);
     const lines = [...new Set(contacts.map(meetsText)), ...taiSui.map((r) => TAI_SUI_COPY[r].meaning)];
     if (!lines.length) lines.push(debated.length ? "Small frictions are possible here, though traditions disagree on how much they matter." : "The year does not touch this animal directly, so its stars are the main thing to read.");
     return {

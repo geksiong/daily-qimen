@@ -178,7 +178,7 @@ export function ZodiacView() {
       </section>
 
       <p className="text-xs text-ink-soft">
-        A general guide shared by everyone born under an animal. The overall label is this app&rsquo;s own method: three or more helpful stars is <Zh>大吉</Zh>, two is <Zh>吉</Zh>, and one or none is <Zh>平</Zh>, one step lower on the year&rsquo;s own animal (<Zh>值太岁</Zh>) or its opposite (<Zh>冲太岁</Zh>). It does not affect your own forecast. Animal years start at Li Chun (<Zh>立春</Zh>), around 4 February, not at Lunar New Year.
+        A general guide shared by everyone born under an animal. The overall label is this app&rsquo;s own method: three or more helpful stars is <Zh>大吉</Zh>, two is <Zh>吉</Zh>, and one or none is <Zh>平</Zh>, one step lower on the year&rsquo;s own animal (<Zh>值太岁</Zh>) or its opposite (<Zh>冲太岁</Zh>). Cards marked &ldquo;added star&rdquo; are classical stars outside that count. It does not affect your own forecast. Animal years start at Li Chun (<Zh>立春</Zh>), around 4 February, not at Lunar New Year.
         Star positions follow classical tables, except Purple Star (<Zh>紫微</Zh>), which follows modern practice; the advice is this app&rsquo;s own.{" "}
         <Link href="/learn/bazi/#tai-sui" className="underline underline-offset-2">How Tai Sui and the stars are read</Link>
       </p>

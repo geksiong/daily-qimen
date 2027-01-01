@@ -3,7 +3,7 @@
 import { STAR_COPY, STAR_TONE, TAI_SUI_COPY } from "@/content/annualForecastCopy";
 import { starAdvice } from "@/content/starAreaCopy";
 import type { TaiSuiRelation } from "@/engine/annualForecast";
-import type { AnnualStars, StarYear } from "@/engine/annualStars";
+import { allStars, type AnnualStars, type StarYear } from "@/engine/annualStars";
 import type { Slot } from "@/engine/baziEngine";
 import { starRule } from "@/lib/starRule";
 import { usePreferences } from "../PreferencesProvider";
@@ -26,13 +26,13 @@ export function YearStars({ stars, year, area, heading: H = "h4" }: { stars: Ann
   const { mode } = usePreferences();
   return (
     <ul className="grid gap-3 md:grid-cols-2">
-      {[stars.cycle, ...stars.extras].map((id, i) => {
+      {allStars(stars).map((id, i) => {
         const c = STAR_COPY[id];
         const t = STAR_TONE[c.tone];
         return (
           <li key={id} className="space-y-2 rounded-[var(--radius-card)] border border-hairline bg-paper-raised p-4 text-sm">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
-              <H className="text-base"><Bilingual serif hanzi={c.hanzi} english={c.english} />{i === 0 && <>{" "}<span className="ml-2 text-xs text-ink-soft">main star</span></>}</H>
+              <H className="text-base"><Bilingual serif hanzi={c.hanzi} english={c.english} />{i === 0 && <>{" "}<span className="ml-2 text-xs text-ink-soft">main star</span></>}{(stars.added as readonly string[]).includes(id) && <>{" "}<span className="ml-2 text-xs text-ink-soft">added star</span></>}</H>
               <span className={`rounded-full px-2 py-0.5 text-xs ${t.tone}`}>{t.label}</span>
             </div>
             <p>{c.meaning}</p>

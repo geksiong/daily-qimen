@@ -394,6 +394,31 @@ const OTHER_STARS: Record<OtherStar, Record<Slot, readonly [theme: string, advic
     day: ["kindness given and returned", "Thank the people who support you at home, perhaps with a meal."],
     hour: ["helpers who add to your resources", "Learn from people with experience, and let good contacts support your projects and savings."],
   },
+  // Added stars (VERIFICATION V2.21). This app's own wording.
+  jin_yu: {
+    year: ["good company and shared comforts", "Spend time with people who enrich your life, and be generous in return."],
+    month: ["openings to lead a team", "Be clear about your vision, and work with others to build or guide a team."],
+    day: ["comfort and goodwill at home", "Enjoy better time together, and show that you value each other."],
+    hour: ["useful openings for your assets", "Study trends and learn how a market works, so that you can recognise a sound opening."],
+  },
+  yue_kong: {
+    year: ["old disputes that can be settled", "Be the first to settle a long-running disagreement."],
+    month: ["a smoother change of job or role", "If you are planning a move at work, raise it with the right person, and prepare the handover."],
+    day: ["an easier move or change at home", "If you plan to move or change something at home, agree on the steps together."],
+    hour: ["project problems that shrink", "Break a large problem into small ones, and ask for help early."],
+  },
+  tai_ji: {
+    year: ["friends with deeper interests", "Join a group that studies a subject you are curious about."],
+    month: ["insight and new qualifications", "Learn a specialist skill, or work towards a qualification."],
+    day: ["personal and spiritual growth", "Make quiet time for reflection, and share what you learn with someone close."],
+    hour: ["insight into long-term plans", "Use your insight to ask better questions about a project, then check the facts."],
+  },
+  liu_xia: {
+    year: ["people from your past", "If someone from your past returns, be polite and keep clear boundaries."],
+    month: ["old work matters that come back", "Settle unfinished business professionally, and keep a record of it."],
+    day: ["past relationships resurfacing", "Be kind, own your part, and have a calm, mature conversation."],
+    hour: ["loose ends and careless moments", "Close an old project properly, and teach children or juniors safe habits."],
+  },
 };
 
 const isMain = (s: YearStar): s is YearCycleStar => (YEAR_CYCLE_STARS as readonly string[]).includes(s);

@@ -45,7 +45,7 @@ Radius: 4px on cards and 2px on seals; no pill shapes except status chips. Shado
 
 ### 0.5 Signature components
 - **`<Seal>` (印章):** a square cinnabar block with 1–4 white hanzi in Noto Serif SC, slightly inset. Used for the logo, banner state titles (§2.1) and journal outcomes (准 accurate · 半 partial · 误 inaccurate). Also available as an outline variant.
-- **`<ZodiacSeal>` (生肖印):** the twelve animals as pictorial cinnabar seals (`public/zodiac-seals.svg`). Used where the animal is the subject: the Zodiac page, the year-star heading of the annual forecast and the branch table in Learn. Not used on pillars, where Five-Element colour carries the meaning. Decorative (`aria-hidden`), so the animal's name always sits beside it.
+- **`<ZodiacSeal>` (生肖印):** the twelve animals as pictorial cinnabar seals (`public/zodiac-seals.svg`). Used where the animal is the subject: the Zodiac page, under each topic heading of the annual forecast, and the branch table in Learn. Not used on pillars, where Five-Element colour carries the meaning. Decorative (`aria-hidden`), so the animal's name always sits beside it.
 - **`<Term>`:** a bilingual term (§0.6) with a tooltip giving hanzi, pinyin, English and a one-line meaning from `glossary.ts`.
 - **Compass ring (罗盘):** concentric hairline rings; trigram glyphs (☵ ☶ ☳ ☴ ☲ ☷ ☱ ☰) on the inner ring and directions in English plus hanzi (北 东北 东 东南 南 西南 西 西北) on the outer ring.
 - **Pillar cards:** a vertical stack of stem over branch in large serif hanzi with Five-Element tint; the Ten God sits above in small text and hidden stems below.
@@ -84,7 +84,7 @@ Advisor answers "what should I do, when, and why?": one combined answer, organis
 | Screen | Advisor | Practitioner |
 |---|---|---|
 | BaZi chart | What helps, the four parts of the chart and the ten-year periods in plain words, then the basis on request (§3.7). | Pillars and weights beside the evidence, the decades compared, then the app's reading and the practitioner's own (§3.8). |
-| Annual forecast | One answer for the year, areas of life, months, what else is worth knowing, then the basis on request (§3.3). | Pillars beside an evidence table, the months compared, then the app's reading and the practitioner's own (§3.4). |
+| Annual forecast | The four pillars, the general outlook with its stars, a topic per pillar, months, what else is worth knowing, then the basis on request (§3.3). | Pillars beside an evidence table, the months compared, then the app's reading and the practitioner's own (§3.4). |
 | Zodiac | Stars with meaning and suggestion. | Adds the placement rule of each star. |
 | Qimen (moment chart) | One answer for the moment and a direction; the plate and casting detail open on request (§3.5). | Full plate with 用神 and 日干 marked, beside the chosen palace in words and the evidence, then the app's reading and the practitioner's own (§3.6). |
 | Today | One answer card, the hours, then the basis on request (§3.1). | Charts beside an evidence table, then the app's reading and the practitioner's own (§3.2). |
@@ -178,12 +178,12 @@ Two columns from 1280px, one below that.
 
 ### 3.3 Annual forecast, Advisor
 `AdvisorForecast.tsx`, text from `yearAnswer.ts`. No technical terms in the sentences until the basis or a "Why?" is opened; the Chinese terms follow each line (§0.6).
-1. **Answer card:** headline; calendar months for bigger steps and for pacing (only those not over); **What the charts say** (the year, you, the decade); **Practical suggestions**, labelled as the app's own words.
-2. **Your four animals** (`FourAnimals.tsx`, `animalReadings.ts`): one card per natal animal, year to hour, headed by its area of life. A label appears only when an effect counted in the outlook falls on that animal (§3.8 of DOMAIN). The advice is for the main star in that area of life; the year's stars on it appear as plain themes for that area (`starAreaCopy.ts`), at most four helpful and four to watch, then a count of the rest. Each theme is followed by its star's Chinese name; the English name waits until "Why" is opened, which adds each star's advice for the area.
-3. **Your year by topic:** status and advice, with the reasons under "Why?".
+1. **Your four pillars:** the birth chart, year to hour. Each pillar names its topic and links to it.
+2. **General outlook:** headline; calendar months for bigger steps and for pacing (only those not over); **What the charts say** (the year, you, the decade); the year's **auspicious and challenging stars** (吉星, 凶星) by topic, names only; **Practical suggestions**, labelled as the app's own words.
+3. **Your year by topic** (`PillarTopics.tsx`, `animalReadings.ts`): one card per natal pillar: social circle (year), career (month), self and spouse (day), children, assets and wealth (hour). The heading comes first, with the animal's seal on the line below it, never beside it. A label appears only when an effect counted in the outlook falls on that animal (§3.8 of DOMAIN). Then how the year meets the animal, what to do (from the main star), and every star on it with its core meaning and how to activate or handle it (`starStrategyCopy.ts`; a star without an entry shows its `STAR_COPY` meaning, and area advice comes from `starAreaCopy.ts` where the strategy has none). The pillar's contacts and the traditional star meanings are on request.
 4. **Month by month:** easier, even or slower. Choosing a month describes it.
 5. **Worth knowing:** new decade, personal stars on the year, parts of the home not to dig up. None changes the answer.
-6. **See the full basis** (`ForecastBasis.tsx`): outlook reasons, decade, sectors, personal stars, combinations and clashes.
+6. **See the full basis:** money, work, relationships and support with their reasons (`LifeAreas.tsx`), then `ForecastBasis.tsx`: outlook reasons, decade, sectors, personal stars, combinations and clashes.
 
 ### 3.4 Annual forecast, Practitioner
 `PractitionerForecast.tsx`, rows from `forecastEvidence.ts`.

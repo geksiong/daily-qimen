@@ -43,5 +43,5 @@ export const OTHER_STAR_PINYIN: Record<OtherYearStar, string> = {
   lu_xun: "Lùxūn", wen_chang: "Wénchāng", tian_chu: "Tiānchú", tang_fu: "Tángfú", guo_yin: "Guóyìn", fei_ren: "Fēirèn",
   jian_feng: "Jiànfēng Fúshī", san_xing: "Sānxíng", tian_kong: "Tiānkōng Huìqì", di_ci: "Dìcí Dìsāng", guan_suo: "Guànsuǒ Gōushén", san_tai: "Sāntái",
   bao_bai: "Bàobài Tiān'è", tian_xiong: "Tiānxióng", juan_she: "Juǎnshé Jiǎoshà", mo_yue: "Mòyuè", xue_ren: "Xuèrèn Fúchén", tian_jie: "Tiānjiě", di_jie: "Dìjiě",
-  pi_tou: "Pītóu", da_sha: "Dàshà Fēilián", po_sui: "Dìshà Pòsuì", huang_fan: "Huángfān", jin_kui: "Jīnguì", yang_ren: "Yángrèn", tian_yi: "Yǐguì", yu_tang: "Yùguì",
+  pi_tou: "Pītóu", da_sha: "Dàshà Fēilián", po_sui: "Dìshà Pòsuì", huang_fan: "Huángfān", jin_kui: "Jīnguì", yang_ren: "Yángrèn", tian_yi: "Yǐguì", yu_tang: "Yùguì", jin_yu: "Jīn Yú", yue_kong: "Yuè Kōng", tai_ji: "Tàijí Guìrén", liu_xia: "Liú Xiá",
 };
