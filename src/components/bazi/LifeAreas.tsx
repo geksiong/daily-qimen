@@ -43,7 +43,7 @@ export function LifeAreas({ forecast: f }: { forecast: AnnualForecast }) {
           return (
             <li key={area} className="space-y-3 rounded-[var(--radius-card)] border border-hairline bg-paper-raised p-5 text-sm">
               <div className="flex flex-wrap items-baseline justify-between gap-2">
-                <h3 className="text-base font-medium">{AREA_INFO[area].english}</h3>
+                <h3 className="text-base font-medium"><Bilingual hanzi={AREA_INFO[area].hanzi} english={AREA_INFO[area].english} /></h3>
                 <span className={`rounded-full px-2 py-0.5 text-xs ${s.tone}`}>{s.label}</span>
               </div>
               <p>{AREA_ADVICE[area][status]}</p>

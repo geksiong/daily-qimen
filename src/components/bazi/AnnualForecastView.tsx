@@ -62,7 +62,7 @@ export function AnnualForecastView() {
           {yearLink(f.year - 1, `Previous year, ${f.year - 1}`, <ChevronLeft className="h-4 w-4" />)}
           <span className="min-w-14 text-center text-lg tabular-nums" aria-live="polite">{f.year}</span>
           {yearLink(f.year + 1, `Next year, ${f.year + 1}`, <ChevronRight className="h-4 w-4" />)}
-          <span className="text-sm text-ink-soft">{pillarEnglish(f.pillar)}{practitioner && <> <Zh>{f.pillar.hanzi}</Zh></>}, {date(f.startEpochMs, true)} to {date(f.endEpochMs, true)}</span>
+          <span className="text-sm text-ink-soft">{pillarEnglish(f.pillar)} <Zh>{f.pillar.hanzi}</Zh>, {date(f.startEpochMs, true)} to {date(f.endEpochMs, true)}</span>
           {f.year !== thisYear && <Link href={`/bazi/forecast/?year=${thisYear}`} replace scroll={false} onClick={() => setPicked(null)} className="text-sm underline underline-offset-2">Back to {thisYear}</Link>}
         </nav>
       </div>

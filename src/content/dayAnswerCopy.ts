@@ -1,5 +1,5 @@
 /**
- * Plain wording for Advisor's answer on Today (UI_UX §3.1). The app's own wording: no Chinese or technical terms, no promised
+ * Plain wording for Advisor's answer on Today (UI_UX §3.1). The app's own wording: no technical terms (the Chinese ones are added beside it, §0.6), no promised
  * results, and nothing that suggests delaying medical care. VERIFY: V6.7
  */
 import type { QimenDoor } from "@/engine/glossary";

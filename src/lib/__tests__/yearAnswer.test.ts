@@ -26,6 +26,8 @@ describe("yearAnswer", () => {
         const f = annualForecast(n, y), a = yearAnswer(f, 0);
         const all = [text(a), ...f.months.map((m) => { const p = monthAnswer(m); return [p.label, p.theme, p.advice, ...p.also.flatMap((x) => [x.title, x.text])].join(" "); })].join(" ");
         expect(all).not.toMatch(JARGON);
+        // The original terms sit beside the plain sentences, never in them, and no line goes without.
+        for (const x of [...a.why, ...a.worthKnowing]) { expect(x.zh.length, x.text).toBeGreaterThan(0); for (const t of x.zh) expect(t).toMatch(/^\p{Script=Han}+( \p{Script=Han}+)*$/u); }
         expect(all).not.toMatch(/undefined|null|\.\./);
         expect(new Set(a.why.map((w) => w.text)).size).toBe(a.why.length);
       }

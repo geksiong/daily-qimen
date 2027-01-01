@@ -1,7 +1,11 @@
 /** Names of the pillars and of the relationships between them. */
+import type { PillarContact } from "@/engine/yearPillars";
 import type { Interaction, Slot } from "@/engine/baziEngine";
 
 export const SLOT_LABEL: Record<Slot, [string, string]> = { hour: ["时柱", "Hour"], day: ["日柱", "Day"], month: ["月柱", "Month"], year: ["年柱", "Year"] };
+
+/** How a year meets one natal animal (DOMAIN §3.8). */
+export const CONTACT_HANZI: Record<PillarContact["type"], string> = { clash: "冲", six_combo: "六合", three_harmony: "三合", directional: "三会", half_harmony: "半合", same: "同支" };
 
 export const INTERACTION_TEXT: Record<Interaction["type"], { hanzi: string; english: string; meaning: string }> = {
   stem_combo: { hanzi: "合", english: "Stem combination", meaning: "The two stems bond; their energies cooperate and may blend." },

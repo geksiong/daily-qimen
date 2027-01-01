@@ -20,11 +20,12 @@ describe("natalAnswer", () => {
   it("is plain and names only elements the chart favours or does not", () => {
     for (const { natal } of natals) {
       const a = natalAnswer(natal);
-      const text = [a.headline, a.ease ?? "", ...a.does, ...a.why.map((w) => w.text), ...a.relations.flatMap((r) => [r.title, ...r.pairs])].join(" ");
+      const text = [a.headline, a.ease ?? "", ...a.does, ...a.why.map((w) => w.text), ...a.relations.flatMap((r) => [r.title, ...r.pairs.map((p) => p.text)])].join(" ");
       expect(text).not.toMatch(/\p{Script=Han}|pillar|day master|\bstem|\bbranch|officer|companion/iu);
       expect(text).not.toMatch(bad);
+      for (const x of [...a.why, ...a.relations.flatMap((r) => r.pairs)]) { expect(x.zh.length, x.text).toBeGreaterThan(0); for (const t of x.zh) expect(t).toMatch(/^\p{Script=Han}+( \p{Script=Han}+)*$/u); }
       expect(a.ease === null).toBe(natal.analysis.yongShen.unfavourable.length === 0);
-      const pairs = a.relations.flatMap((r) => r.pairs);
+      const pairs = a.relations.flatMap((r) => r.pairs.map((p) => p.text));
       expect(new Set(pairs).size).toBe(pairs.length);
     }
   });

@@ -5,6 +5,7 @@ import type { DirectionAdvice } from "@/engine/direction";
 import type { Intent } from "@/engine/intents";
 import type { DayAnswer, ReasonMark, TimeStrength } from "@/lib/dayAnswer";
 import { DIRECTION_NAME } from "@/lib/format";
+import { ZhTerms } from "../ui/ZhTerms";
 import { inputClass } from "../ui/form";
 
 export const MARK: Record<ReasonMark, { glyph: string; label: string; tone: string }> = {
@@ -37,7 +38,7 @@ export function AnswerCard({ answer: a, intent, direction, times, onFix }: {
             <span className="text-xl font-semibold tabular-nums">{a.time.range}</span>
             {a.time.now && <span className="text-sm text-cinnabar">now</span>}
             <span className={`rounded-full px-2.5 py-0.5 text-xs ${STRENGTH[a.time.strength].tone}`}>{STRENGTH[a.time.strength].label}</span>
-            {direction && <span className="text-sm">Face {DIRECTION_NAME[PALACE_INFO[direction.facing].direction]!.toLowerCase()}</span>}
+            {direction && <span className="text-sm">Face {DIRECTION_NAME[PALACE_INFO[direction.facing].direction]!.toLowerCase()}<ZhTerms terms={[PALACE_INFO[direction.facing].directionHanzi]} /></span>}
           </p>
         ) : <p className="mt-1">None. <Link href="/date-finder/" className="underline underline-offset-2">Find a better day</Link></p>}
 
@@ -47,13 +48,13 @@ export function AnswerCard({ answer: a, intent, direction, times, onFix }: {
             <li key={w.source} className="grid grid-cols-[1rem_4rem_1fr] gap-x-2">
               <span aria-hidden className={`text-center font-semibold ${MARK[w.mark].tone}`}>{MARK[w.mark].glyph}</span>
               <span className="text-ink-soft">{SOURCE[w.source]}</span>
-              <span><span className="sr-only">{MARK[w.mark].label}</span>{w.text}</span>
+              <span><span className="sr-only">{MARK[w.mark].label}</span>{w.text}<ZhTerms terms={w.zh} /></span>
             </li>
           ))}
           <li className="grid grid-cols-[1rem_4rem_1fr] gap-x-2">
             <span aria-hidden className="text-center text-ink-faint">·</span>
             <span className="text-ink-soft">Theme</span>
-            <span>{a.theme} <span className="text-ink-soft">Background only; it does not change the answer.</span></span>
+            <span>{a.theme}<ZhTerms terms={[a.themeZh]} /> <span className="text-ink-soft">Background only; it does not change the answer.</span></span>
           </li>
         </ul>
 

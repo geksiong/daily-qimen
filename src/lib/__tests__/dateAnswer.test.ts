@@ -19,6 +19,7 @@ describe("dateAnswer", () => {
         expect(a.goodDay).toBe(d.dayScore > 0);
         expect(a.strongTime).toBe(d.windows[0]!.score >= SCORES.windowHuangDaoAndQimen);
         expect(a.why).toHaveLength(d.reasons.length + 1);
+        for (const w of a.why) { expect(w.zh.length, w.text).toBeGreaterThan(0); for (const t of w.zh) expect(t).toMatch(/^\p{Script=Han}+( \p{Script=Han}+)*$/u); }
         const text = [a.headline, dateAction(d.officer, intent) ?? "", ...a.why.map((w) => w.text), ...Object.values(EXCLUSION_PLAIN)].join(" ");
         expect(text).not.toMatch(/\p{Script=Han}|qimen|palace|yellow path|officer|nobleman|undefined|null/iu);
       }

@@ -11,6 +11,8 @@ import type { Natal } from "@/engine/natal";
 import { decadeAnswer, natalAnswer } from "@/lib/natalAnswer";
 import { yearAnswer } from "@/lib/yearAnswer";
 import { MARK } from "../today/AnswerCard";
+import { Zh } from "../ui/Zh";
+import { ZhTerms } from "../ui/ZhTerms";
 import { BaziWorking } from "./BaziWorking";
 import { CARD, PillarGlyph } from "./ForecastParts";
 import { NatalFigure } from "./NatalFigure";
@@ -46,7 +48,7 @@ export function AdvisorChart({ natal, nowMs, thisYear, currentDecade, transforma
             const p = natal.pillars[s];
             return (
               <li key={s} className={`${CARD} p-4 text-sm ${p ? "" : "border-dashed"}`}>
-                <p className="text-xs text-ink-soft">{SLOT_LABEL[s][1]} of birth</p>
+                <p className="text-xs text-ink-soft">{SLOT_LABEL[s][1]} of birth <Zh>{SLOT_LABEL[s][0]}</Zh></p>
                 {p ? <><PillarGlyph pillar={p} size="text-3xl" /><p className="text-xs text-ink-soft">{STEM_INFO[p.stem].english} {BRANCH_INFO[p.branch].animal}</p></> : <p className="my-2 text-ink-soft">Add your birth time to see this part.</p>}
                 <p className="mt-2">{PLAIN_AREA[s][0]!.toUpperCase() + PLAIN_AREA[s].slice(1)}</p>
               </li>
@@ -56,7 +58,7 @@ export function AdvisorChart({ natal, nowMs, thisYear, currentDecade, transforma
         <h3 className="mt-5 text-sm font-medium">How they get along</h3>
         {a.relations.length ? <>
           <dl className="mt-2 grid gap-x-6 gap-y-3 text-sm sm:grid-cols-3">
-            {a.relations.map((r) => <div key={r.title}><dt className="text-ink-soft">{r.title}</dt>{r.pairs.map((p) => <dd key={p} className="mt-1">{p}</dd>)}</div>)}
+            {a.relations.map((r) => <div key={r.title}><dt className="text-ink-soft">{r.title}</dt>{r.pairs.map((p) => <dd key={p.text} className="mt-1">{p.text}<ZhTerms terms={p.zh} /></dd>)}</div>)}
           </dl>
           {a.relations.some((r) => r.mark !== "yes") && <p className="mt-3 text-sm">Where there is friction, allow more time and talk early.</p>}
         </>
@@ -64,7 +66,7 @@ export function AdvisorChart({ natal, nowMs, thisYear, currentDecade, transforma
       </section>
 
       <section aria-labelledby="decades">
-        <h2 id="decades" className="text-lg font-medium">Your ten-year periods</h2>
+        <h2 id="decades" className="text-lg font-medium">Your ten-year periods <Zh className="text-sm font-normal text-ink-soft">大运</Zh></h2>
         <p className="mb-3 mt-1 text-xs text-ink-soft">A broad background, not a prediction. Choose one for details.{natal.timeKnown ? "" : " Dates are approximate because your birth time is unknown."}</p>
         <div className="grid grid-cols-3 gap-1.5 sm:grid-cols-5">
           {decades.map((l, i) => {
@@ -73,14 +75,14 @@ export function AdvisorChart({ natal, nowMs, thisYear, currentDecade, transforma
               <button key={l.startYear} type="button" onClick={() => setPicked(i)} aria-pressed={i === shown}
                 className={`relative rounded-[var(--radius-card)] px-1 py-2 text-center ${d.tone} ${i === shown ? "ring-2 ring-ink" : ""}`}>
                 <span className="block text-sm font-medium tabular-nums">{l.startYear}–{l.endYear}</span>
-                <span className="block text-xs">{d.label}</span>
+                <span className="block text-xs">{d.label} <Zh>{l.pillar.hanzi}</Zh></span>
                 {i === currentDecade && <span className="absolute -top-1 right-1 h-2 w-2 rounded-full bg-cinnabar"><span className="sr-only">now</span></span>}
               </button>
             );
           })}
         </div>
         <div className={`${CARD} mt-3 space-y-2 p-5 text-sm`} aria-live="polite">
-          <h3 className="flex flex-wrap items-baseline gap-x-3"><span className="text-base font-medium">{luck.startYear}–{luck.endYear}: {plain.label.toLowerCase()}</span><span className="text-xs text-ink-soft">age {luck.startAge} to {luck.endAge}{shown === currentDecade ? ", now" : ""}</span></h3>
+          <h3 className="flex flex-wrap items-baseline gap-x-3"><span className="text-base font-medium">{luck.startYear}–{luck.endYear}: {plain.label.toLowerCase()} <Zh className="text-sm font-normal text-ink-soft">{luck.pillar.hanzi}大运</Zh></span><span className="text-xs text-ink-soft">age {luck.startAge} to {luck.endAge}{shown === currentDecade ? ", now" : ""}</span></h3>
           <p>{plain.text}</p>
         </div>
         <p className="mt-4 text-sm"><span className="text-ink-soft">This year:</span> {yearAnswer(thisYear, nowMs).headline}. <Link href={`/bazi/forecast/?year=${thisYear.year}`} className="underline underline-offset-2">See your {thisYear.year} forecast</Link></p>
@@ -102,12 +104,12 @@ export function AdvisorChart({ natal, nowMs, thisYear, currentDecade, transforma
   );
 }
 
-function Reason({ mark, text }: { mark: keyof typeof MARK; text: string }) {
+function Reason({ mark, text, zh }: { mark: keyof typeof MARK; text: string; zh: string[] }) {
   const neutral = mark === "partly";
   return (
     <li className="grid grid-cols-[1rem_1fr] gap-x-2">
       <span aria-hidden className={`text-center font-semibold ${neutral ? "text-ink-soft" : MARK[mark].tone}`}>{neutral ? "·" : MARK[mark].glyph}</span>
-      <span><span className="sr-only">{neutral ? "Noted: " : MARK[mark].label}</span>{text}</span>
+      <span><span className="sr-only">{neutral ? "Noted: " : MARK[mark].label}</span>{text}<ZhTerms terms={zh} /></span>
     </li>
   );
 }

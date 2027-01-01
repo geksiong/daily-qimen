@@ -9,6 +9,8 @@ export const DAY_RULE_PLAIN: Record<DayRule, { mark: "yes" | "no"; text: string 
   sui_po: { mark: "no", text: "The day opposes the year, so keep plans modest." },
 };
 
+export const EXCLUSION_HANZI: Record<Exclusion, string> = { clash_natal: "冲命", po_day: "破日", si_jue: "四绝", si_li: "四离" };
+
 export const EXCLUSION_PLAIN: Record<Exclusion, string> = {
   clash_natal: "opposite your birth year or birth day",
   po_day: "traditionally for breaking things up, not starting them",

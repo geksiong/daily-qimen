@@ -19,10 +19,12 @@ describe("dayAnswer", () => {
   it("covers every kind of day", () => {
     expect(new Set(cases.flat().map((c) => c.a.kind))).toEqual(new Set(["good", "release", "gentle", "quiet", "rest"]));
   });
-  it("uses no Chinese and no technical terms", () => {
+  it("uses no Chinese or technical terms in its sentences, and gives the Chinese terms beside them", () => {
     for (const { a } of cases.flat()) {
       const text = [a.headline, a.do, a.avoid, a.theme, ...a.why.map((w) => w.text)].join(" ");
       expect(text).not.toMatch(/\p{Script=Han}|qimen|palace|officer|pillar|branch|\bstem|shi chen|tactical|energy|undefined|null/iu);
+      for (const t of [a.themeZh, ...a.why.flatMap((w) => w.zh)]) expect(t).toMatch(/^\p{Script=Han}+( \p{Script=Han}+)*$/u);
+      for (const w of a.why) expect(w.zh.length, w.text).toBeGreaterThan(0);
     }
   });
   it("keeps the same kind of day whatever the hour, and names only the engine's best window", () => {

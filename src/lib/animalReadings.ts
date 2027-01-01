@@ -2,7 +2,8 @@
  * Advisor's four animals (UI_UX §3.3): how the year meets each natal animal, in plain words. Restates the forecast (DOMAIN §3.8)
  * and judges nothing new: only the outlook's own effects can help or hinder, and stars never do.
  */
-import { STAR_COPY, TAI_SUI_COPY } from "@/content/annualForecastCopy";
+import { DEBATED_COPY, STAR_COPY, TAI_SUI_COPY } from "@/content/annualForecastCopy";
+import { CONTACT_HANZI } from "@/content/interactionCopy";
 import { starAdvice } from "@/content/starAreaCopy";
 import type { AnnualForecast } from "@/engine/annualForecast";
 import type { YearStar } from "@/engine/annualStars";
@@ -14,6 +15,8 @@ export interface AnimalAnswer {
   status: AreaStatus;
   /** How the year meets this animal. */
   meets: string;
+  /** The original terms behind `meets`. */
+  meetsZh: string[];
   /** What to do, from the main star and the area of life. */
   advice: string;
   helpful: YearStar[];
@@ -48,6 +51,8 @@ export function animalAnswers(f: AnnualForecast): AnimalAnswer[] {
       reading,
       status: helps && hinders ? "mixed" : helps ? "helped" : hinders ? "care" : contacts.length + debated.length + taiSui.length ? "active" : "quiet",
       meets: lines.join(" "),
+      meetsZh: [...new Set([...contacts.map((c) => CONTACT_HANZI[c.type]), ...taiSui.map((r) => TAI_SUI_COPY[r].hanzi),
+        ...(contacts.length + taiSui.length ? [] : debated.map((d) => DEBATED_COPY[d.type === "harm" ? "harm" : d.kind].hanzi))])],
       advice: starAdvice(stars.cycle, reading.slot),
       helpful: all.filter((s) => STAR_COPY[s].tone === "helpful"),
       care: all.filter((s) => STAR_COPY[s].tone === "care"),

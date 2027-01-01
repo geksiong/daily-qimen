@@ -2,6 +2,8 @@ import type { AnnualForecast } from "@/engine/annualForecast";
 import type { Natal } from "@/engine/natal";
 import { monthAnswer, MONTHS, yearAnswer } from "@/lib/yearAnswer";
 import { EDGE, MARK } from "../today/AnswerCard";
+import { Zh } from "../ui/Zh";
+import { ZhTerms } from "../ui/ZhTerms";
 import { ForecastBasis } from "./ForecastBasis";
 import { CARD, type FormatDate } from "./ForecastParts";
 import { FourAnimals } from "./FourAnimals";
@@ -32,7 +34,7 @@ export function AdvisorForecast({ forecast: f, natal, nowMs, date, picked, onPic
             <li key={w.text} className="grid grid-cols-[1rem_5rem_1fr] gap-x-2">
               <span aria-hidden className={`text-center font-semibold ${MARK[w.mark].tone}`}>{MARK[w.mark].glyph}</span>
               <span className="text-ink-soft">{SOURCE[w.source]}</span>
-              <span><span className="sr-only">{MARK[w.mark].label}</span>{w.text}</span>
+              <span><span className="sr-only">{MARK[w.mark].label}</span>{w.text}<ZhTerms terms={w.zh} /></span>
             </li>
           ))}
         </ul>
@@ -71,17 +73,17 @@ export function AdvisorForecast({ forecast: f, natal, nowMs, date, picked, onPic
           })}
         </div>
         <div className={`${CARD} mt-3 space-y-2 p-5 text-sm`} aria-live="polite">
-          <h3 className="flex flex-wrap items-baseline gap-x-3"><span className="text-base font-medium">{MONTHS[picked]}: {plain.label.toLowerCase()}</span><span className="text-xs text-ink-soft">{date(month.startEpochMs)} – {date(month.endEpochMs, true)}</span></h3>
-          <p><span className="text-ink-soft">Theme:</span> {plain.theme}</p>
+          <h3 className="flex flex-wrap items-baseline gap-x-3"><span className="text-base font-medium">{MONTHS[picked]}: {plain.label.toLowerCase()} <Zh className="text-sm font-normal text-ink-soft">{month.pillar.hanzi}月</Zh></span><span className="text-xs text-ink-soft">{date(month.startEpochMs)} – {date(month.endEpochMs, true)}</span></h3>
+          <p><span className="text-ink-soft">Theme:</span> {plain.theme}<ZhTerms terms={[plain.themeZh]} /></p>
           <p>{plain.advice}</p>
-          {plain.also.map((x) => <p key={x.title}><span className="font-medium">{x.title}.</span> {x.text}</p>)}
+          {plain.also.map((x) => <p key={x.title}><span className="font-medium">{x.title}<ZhTerms terms={x.zh} />.</span> {x.text}</p>)}
         </div>
       </section>
 
       <section aria-labelledby="worth">
         <h2 id="worth" className="mb-3 text-lg font-medium">Worth knowing</h2>
         <dl className={`${CARD} divide-y divide-hairline px-5 text-sm`}>
-          {a.worthKnowing.map((w) => <div key={w.title + w.text} className="py-4"><dt className="font-medium">{w.title}</dt><dd className="mt-1">{w.text}</dd></div>)}
+          {a.worthKnowing.map((w) => <div key={w.title + w.text} className="py-4"><dt className="font-medium">{w.title}<ZhTerms terms={w.zh} /></dt><dd className="mt-1">{w.text}</dd></div>)}
         </dl>
         <p className="mt-2 text-xs text-ink-soft">These add colour. They do not change the answer above.</p>
       </section>

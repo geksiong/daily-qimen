@@ -7,6 +7,7 @@ import { OFFICER_INFO, PALACE_INFO, QIMEN_DOOR_INFO } from "@/engine/glossary";
 import { INTENT_INFO, type Intent } from "@/engine/intents";
 import { DIRECTION_NAME, formatRange, shiChenHanzi } from "@/lib/format";
 import { useMediaQuery } from "@/lib/useMediaQuery";
+import { EXCLUSION_HANZI } from "@/content/dateAnswerCopy";
 import { PillarGlyph } from "../bazi/ForecastParts";
 import { BottomSheet, keepInView } from "../ui/BottomSheet";
 import { Button, inputClass, Segmented } from "../ui/form";
@@ -16,7 +17,7 @@ import { dateKey, fmtDate, type SaveDate } from "./dates";
 
 const SUPPORT: Record<DaySupport, string> = { favourable_stem: "干", favourable_branch: "支", gui_ren: "贵人" };
 const EXCLUDED: Record<Exclusion, [string, string]> = {
-  clash_natal: ["冲命", "clashes the natal day or year branch"], po_day: ["破日", "Destruction day"], si_jue: ["四绝", "Four Extinctions"], si_li: ["四离", "Four Separations"],
+  clash_natal: [EXCLUSION_HANZI.clash_natal, "clashes the natal day or year branch"], po_day: [EXCLUSION_HANZI.po_day, "Destruction day"], si_jue: [EXCLUSION_HANZI.si_jue, "Four Extinctions"], si_li: [EXCLUSION_HANZI.si_li, "Four Separations"],
 };
 const time = (d: ScoredDay) => Date.UTC(d.date.year, d.date.month - 1, d.date.day);
 const signed = (n: number) => (n < 0 ? `−${-n}` : `+${n}`);

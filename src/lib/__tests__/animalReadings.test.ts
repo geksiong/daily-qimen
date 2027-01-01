@@ -23,6 +23,8 @@ describe("animalAnswers", () => {
           const { reading: r } = a, effects = r.contacts.map((c) => c.effect);
           expect(r.stars).toEqual(annualStars(r.branch, f.pillar));
           expect(`${a.meets} ${a.advice} ${[...a.helpful, ...a.care].map((s) => starTheme(s, r.slot)).join(" ")}`).not.toMatch(JARGON);
+          expect(a.meetsZh.length > 0).toBe(!/does not touch/.test(a.meets));
+          for (const t of a.meetsZh) expect(t).toMatch(/^\p{Script=Han}+( \p{Script=Han}+)*$/u);
           // Only the outlook's own effects may help or hinder. Stars never do.
           expect(["helped", "mixed"].includes(a.status)).toBe(effects.includes(1));
           expect(["care", "mixed"].includes(a.status)).toBe(effects.includes(-1));

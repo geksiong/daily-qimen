@@ -19,6 +19,7 @@ describe("qimenAnswer", () => {
       expect(x.good).toBe(a.signal === "green");
       expect(x.why.filter((w) => w.mark === "no")).toHaveLength(a.reasons.length);
       expect([x.headline, x.do, x.avoid, ...x.why.map((w) => w.text)].join(" ")).not.toMatch(/\p{Script=Han}|qimen|palace|\bdoor|\bstem|\bhost|\bguest|undefined|null/iu);
+      for (const w of x.why) { expect(w.zh).toHaveLength(1); expect(w.zh[0]).toMatch(/^\p{Script=Han}+( \p{Script=Han}+)*$/u); }
       if (intent === "medical") expect(x.avoid).toBe("Putting off care you need.");
     }
   });

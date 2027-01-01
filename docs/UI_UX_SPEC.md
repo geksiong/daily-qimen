@@ -72,7 +72,9 @@ App setting `chinese_labels`: `with_pinyin` (default) or `hanzi_only`, which dro
 - The Day Officer, Twelve God, Qimen door, star and deity names, the solar term (e.g. 小雪 Minor Snow) and the active Shi Chen (午时 11:14–13:13).
 - Banner seals (§2.1) and journal outcome seals.
 
-**Where Chinese stays out:** buttons, form labels, errors, settings explanations and body sentences stay in English, so a non-reader is never blocked. Chinese is additive, never the only label.
+**Advisor answers** keep their sentences in plain English and put the original terms after the line as a quiet suffix (`<ZhTerms>`, from the `zh` field each reason carries): "There is friction around your topic. <small>击刑</small>". Plain wordings of different influences can read alike, and the Chinese tells them apart. Practical suggestions, which are this app's own words, carry none, except the star behind the advice on each animal card.
+
+**Where Chinese stays out:** buttons that are not time or period pickers, form labels, errors, settings explanations and the sentences themselves stay in English, so a non-reader is never blocked. Chinese is additive, never the only label.
 
 **Accessibility:** a `<Term>` gets `aria-label` in English with the pinyin, e.g. "Open Door, Kāi Mén". Seals get `role="img"` and an English `aria-label`; zodiac seals are `aria-hidden` because the name is next to them.
 
@@ -153,7 +155,7 @@ Each state carries a four-character phrase on a `<Seal>` next to the title, with
 Both modes start with the header and a topic picker (`TopicSelect.tsx`; default `general`, remembered per profile), because every result depends on the topic. Both name the same best window (DOMAIN §8). `TopicOverview.tsx` (every intent at a glance; fixed row order, no score) opens on request at the end.
 
 ### 3.1 Advisor
-1. **Answer card** (`AnswerCard.tsx`, text from `dayAnswer.ts` and `dayAnswerCopy.ts`): headline; best time left with direction; **What the charts say**, three reasons in the order the day, you, the time, then the day's theme; then **Practical suggestions** (Do, Avoid), labelled as the app's own words. No Chinese or technical terms.
+1. **Answer card** (`AnswerCard.tsx`, text from `dayAnswer.ts` and `dayAnswerCopy.ts`): headline; best time left with direction; **What the charts say**, three reasons in the order the day, you, the time, then the day's theme; then **Practical suggestions** (Do, Avoid), labelled as the app's own words. No technical terms in the sentences; the Chinese terms follow each reason (§0.6).
    - The almanac and BaZi signals decide the kind of day (good, gentle, quiet, rest, or clearing out), so it never changes with the hour. Only the time and the wording around it do.
    - The time reason says why: the lucky door on the topic in plain words (`DOOR_SIGN`), and what counts against the hour. When no time is left, it says what is missing.
    - The theme comes from the Ten God of the day stem (`TEN_GOD_THEME`). It is background only, carries no mark, and never changes the answer.
@@ -175,9 +177,9 @@ Two columns from 1280px, one below that.
 6. **Own reading** 自断: a text field saved as the journal entry's notes.
 
 ### 3.3 Annual forecast, Advisor
-`AdvisorForecast.tsx`, text from `yearAnswer.ts`. No Chinese or technical terms until the basis or a "Why?" is opened.
+`AdvisorForecast.tsx`, text from `yearAnswer.ts`. No technical terms in the sentences until the basis or a "Why?" is opened; the Chinese terms follow each line (§0.6).
 1. **Answer card:** headline; calendar months for bigger steps and for pacing (only those not over); **What the charts say** (the year, you, the decade); **Practical suggestions**, labelled as the app's own words.
-2. **Your four animals** (`FourAnimals.tsx`, `animalReadings.ts`): one card per natal animal, year to hour, headed by its area of life. A label appears only when an effect counted in the outlook falls on that animal (§3.8 of DOMAIN). The advice is for the main star in that area of life; the year's stars on it appear as plain themes for that area (`starAreaCopy.ts`), at most four helpful and four to watch, then a count of the rest, never by name, until "Why" is opened, which adds each star's advice for the area.
+2. **Your four animals** (`FourAnimals.tsx`, `animalReadings.ts`): one card per natal animal, year to hour, headed by its area of life. A label appears only when an effect counted in the outlook falls on that animal (§3.8 of DOMAIN). The advice is for the main star in that area of life; the year's stars on it appear as plain themes for that area (`starAreaCopy.ts`), at most four helpful and four to watch, then a count of the rest. Each theme is followed by its star's Chinese name; the English name waits until "Why" is opened, which adds each star's advice for the area.
 3. **Your year by topic:** status and advice, with the reasons under "Why?".
 4. **Month by month:** easier, even or slower. Choosing a month describes it.
 5. **Worth knowing:** new decade, personal stars on the year, parts of the home not to dig up. None changes the answer.

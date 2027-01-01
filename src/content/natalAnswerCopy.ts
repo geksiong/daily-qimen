@@ -12,6 +12,10 @@ export const FAMILY_PLAIN: Record<TenGodGroup, { best: string; does: string; eas
   resource: { best: "learning and steady support", does: "Keep learning, rest properly, and stay close to people who back you.", ease: "waiting until you feel fully ready" },
 };
 
+/** The same influences by their Chinese group names. */
+export const GROUP_HANZI: Record<TenGodGroup, string> = { companion: "比劫", output: "食伤", wealth: "财", officer: "官杀", resource: "印" };
+export const STRENGTH_HANZI: Record<Strength, string> = { strong: "身强", balanced: "中和", weak: "身弱" };
+
 export const STRENGTH_PLAIN: Record<Strength, string> = {
   strong: "The rest of your chart gives you plenty of backing, so using that energy helps more than adding to it.",
   balanced: "The rest of your chart gives you a moderate amount of backing, so small adjustments go a long way.",

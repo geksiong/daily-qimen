@@ -1,7 +1,7 @@
 /** Advisor's answer for a birth chart (UI_UX §3.7): what helps, what the chart says, and how the ten-year periods run. Judges nothing new. */
 import { MONTH_PLAIN } from "@/content/annualForecastCopy";
-import { POSITIVE_INTERACTIONS } from "@/content/interactionCopy";
-import { DECADE_PLAIN, FAMILY_PLAIN, SHORT_AREA, STRENGTH_PLAIN } from "@/content/natalAnswerCopy";
+import { INTERACTION_TEXT, POSITIVE_INTERACTIONS } from "@/content/interactionCopy";
+import { DECADE_PLAIN, FAMILY_PLAIN, GROUP_HANZI, SHORT_AREA, STRENGTH_HANZI, STRENGTH_PLAIN } from "@/content/natalAnswerCopy";
 import { luckEffect } from "@/engine/annualForecast";
 import { groupElement, SLOTS, type Slot } from "@/engine/baziEngine";
 import { ELEMENT_INFO, STEM_INFO, type Element, type TenGodGroup } from "@/engine/glossary";
@@ -15,28 +15,32 @@ const names = (es: readonly Element[]) => list(es.map((e) => ELEMENT_INFO[e].eng
 
 export interface NatalAnswer {
   headline: string;
-  why: { mark: ReasonMark; text: string }[];
+  /** `zh`: the original terms behind the line. */
+  why: { mark: ReasonMark; text: string; zh: string[] }[];
   does: string[];
   ease: string | null;
   /** Pairs of areas, grouped by how they get along. */
-  relations: { mark: ReasonMark; title: string; pairs: string[] }[];
+  relations: { mark: ReasonMark; title: string; pairs: { text: string; zh: string[] }[] }[];
 }
 
 export function natalAnswer(natal: Natal): NatalAnswer {
   const { yongShen: y, dayMaster, interactions } = natal.analysis;
   const dm = STEM_INFO[dayMaster].element;
-  const family = (e: Element) => FAMILY_PLAIN[GROUPS.find((g) => groupElement(dm, g) === e)!];
+  const groupOf = (e: Element) => GROUPS.find((g) => groupElement(dm, g) === e)!;
+  const family = (e: Element) => FAMILY_PLAIN[groupOf(e)];
+  const named = (es: readonly Element[]) => es.map((e) => `${ELEMENT_INFO[e].hanzi}为${GROUP_HANZI[groupOf(e)]}`);
   const helpful = y.favourable.slice(0, 2);
   // Of the elements that do not help, the one the chart already has most of.
   const heaviest = y.unfavourable.length ? y.unfavourable.reduce((a, b) => (y.weights[b] > y.weights[a] ? b : a)) : null;
 
   // One line per pair of pillars, however many relationships the two share.
-  const pairs = new Map<string, { slots: [Slot, Slot]; good: boolean; bad: boolean }>();
+  const pairs = new Map<string, { slots: [Slot, Slot]; good: boolean; bad: boolean; zh: Set<string> }>();
   for (const it of interactions) {
     const slots = SLOTS.filter((s) => it.members.some((m) => m.key === `natal.${s}`));
     for (let i = 0; i < slots.length; i++) for (let j = i + 1; j < slots.length; j++) {
-      const key = `${slots[i]}-${slots[j]}`, pair = pairs.get(key) ?? { slots: [slots[i]!, slots[j]!], good: false, bad: false };
+      const key = `${slots[i]}-${slots[j]}`, pair = pairs.get(key) ?? { slots: [slots[i]!, slots[j]!], good: false, bad: false, zh: new Set<string>() };
       pair[POSITIVE_INTERACTIONS.has(it.type) ? "good" : "bad"] = true;
+      pair.zh.add(it.type === "three_harmony" && it.partial ? "半合" : INTERACTION_TEXT[it.type].hanzi);
       pairs.set(key, pair);
     }
   }
@@ -44,14 +48,14 @@ export function natalAnswer(natal: Natal): NatalAnswer {
   return {
     headline: `Your chart does best with ${list(helpful.map((e) => family(e).best))}`,
     why: [
-      { mark: "partly", text: `You are ${STEM_INFO[dayMaster].english}. ${STRENGTH_PLAIN[y.strength]}` },
-      { mark: "yes", text: `${names(y.favourable)} ${y.favourable.length > 1 ? "help" : "helps"} you.` },
-      ...(y.unfavourable.length ? [{ mark: "no" as const, text: `Take more care with ${names(y.unfavourable)}.` }] : []),
+      { mark: "partly", text: `You are ${STEM_INFO[dayMaster].english}. ${STRENGTH_PLAIN[y.strength]}`, zh: [`日主${STEM_INFO[dayMaster].hanzi}${ELEMENT_INFO[dm].hanzi}`, STRENGTH_HANZI[y.strength]] },
+      { mark: "yes", text: `${names(y.favourable)} ${y.favourable.length > 1 ? "help" : "helps"} you.`, zh: ["喜", ...named(y.favourable)] },
+      ...(y.unfavourable.length ? [{ mark: "no" as const, text: `Take more care with ${names(y.unfavourable)}.`, zh: ["忌", ...named(y.unfavourable)] }] : []),
     ],
     does: helpful.map((e) => family(e).does),
     ease: heaviest && `Go easier on ${family(heaviest).ease}.`,
     relations: ([["yes", "Tend to support each other"], ["partly", "Close, with some friction"], ["no", "Can pull against each other"]] as const)
-      .map(([mark, title]) => ({ mark, title, pairs: [...pairs.values()].filter((p) => (p.good && p.bad ? "partly" : p.good ? "yes" : "no") === mark).map(({ slots: [a, b] }) => `${cap(SHORT_AREA[a])} and ${SHORT_AREA[b]}`) }))
+      .map(([mark, title]) => ({ mark, title, pairs: [...pairs.values()].filter((p) => (p.good && p.bad ? "partly" : p.good ? "yes" : "no") === mark).map(({ slots: [a, b], zh }) => ({ text: `${cap(SHORT_AREA[a])} and ${SHORT_AREA[b]}`, zh: [...zh] })) }))
       .filter((r) => r.pairs.length > 0),
   };
 }
