@@ -7,11 +7,12 @@ import { ZhTerms } from "../ui/ZhTerms";
 import { ForecastBasis } from "./ForecastBasis";
 import { CARD, type FormatDate } from "./ForecastParts";
 import { LifeAreas } from "./LifeAreas";
+import { LuckPeriod } from "./LuckPeriod";
 import { ForecastPillars, OutlookStars, PillarTopics } from "./PillarTopics";
 
 const SOURCE = { year: "The year", you: "You", decade: "The decade" } as const;
 
-/** Advisor's year (UI_UX §3.3): the birth chart, the general outlook with the year's stars, a topic for each pillar, the months, then what else is worth knowing. The technique is in the basis. */
+/** Advisor's year (UI_UX §3.3): the birth chart, the general outlook with the year's stars, the ten-year period, a topic for each pillar, the months, then what else is worth knowing. The technique is in the basis. */
 export function AdvisorForecast({ forecast: f, natal, nowMs, date, picked, onPick }: {
   forecast: AnnualForecast; natal: Natal; nowMs: number; date: FormatDate; picked: number; onPick(i: number): void;
 }) {
@@ -52,6 +53,11 @@ export function AdvisorForecast({ forecast: f, natal, nowMs, date, picked, onPic
           </div>
           {natal.analysis.yongShen.specialStructurePossible && <p className="mt-4 text-sm text-ink-soft">Your chart may be an unusual type, in which case what helps and what hinders could be reversed. A practitioner can check this.</p>}
         </div>
+      </section>
+
+      <section aria-labelledby="decade-h">
+        <h2 id="decade-h" className="mb-3 text-lg font-medium">Your ten-year period <Zh className="text-sm font-normal text-ink-soft">大运</Zh></h2>
+        <LuckPeriod forecast={f} natal={natal} date={date} />
       </section>
 
       <section aria-labelledby="topics">

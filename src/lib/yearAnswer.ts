@@ -88,11 +88,6 @@ export function yearAnswer(f: AnnualForecast, nowMs: number): YearAnswer {
   };
 
   const worthKnowing: YearAnswer["worthKnowing"] = [];
-  if (f.luckChange) worthKnowing.push({
-    title: f.luckChange.from ? "A new ten-year period begins" : "Your first ten-year period begins",
-    text: "Expect a gradual change of direction. Think about what to carry forward and what to leave behind.",
-    zh: ["交运"],
-  });
   for (const { star } of f.personal) worthKnowing.push({ title: PERSONAL_STAR_PLAIN[star], text: `${PERSONAL_STAR_COPY[star].meaning} ${PERSONAL_STAR_COPY[star].suggestion}`, zh: [PERSONAL_STAR_COPY[star].hanzi] });
   const places = [...new Set(annualSectors(f.year).map((s) => (s.palace === null ? "centre" : DIRECTION_NAME[PALACE_INFO[s.palace].direction]!.toLowerCase())))];
   worthKnowing.push({
