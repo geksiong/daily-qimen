@@ -19,7 +19,7 @@ describe("annual stars", () => {
 
   it("matches a published 2026 丙午 chart for all twelve animals", () => {
     // The main modern source's 2026 chart (DOMAIN §3.6, VERIFICATION V2.10). Only the stars the engine places.
-    // 文昌 is under 巳 here and in its 2026 book, which says 申 has only one good star (驿马). The verse and two other 2026 lists give 申.
+    // 文昌 is under 巳 here and in the same source's 2026 book, which says 申 has only one good star (驿马). The verse and two other 2026 lists give 申.
     const chart: Record<Branch, string[]> = {
       zi: ["sui_po", "zai_sha", "tian_ku", "tian_chu", "tang_fu", "fei_ren"], chou: ["long_de", "zi_wei", "sui_sha", "guo_yin"], yin: ["bai_hu"], mao: ["fu_de", "tian_xi", "tao_hua", "tian_de"],
       chen: ["diao_ke", "gua_su", "ba_zuo"], si: ["bing_fu", "lu_xun", "wen_chang"], wu_branch: ["tai_sui", "jiang_xing"], wei: ["tai_yang", "sui_he"],
@@ -32,7 +32,7 @@ describe("annual stars", () => {
   });
 
   it("matches a published 2024 甲辰 list for all twelve animals", () => {
-    // The main modern source, as reported in Chinese and English articles (January 2024; VERIFICATION V2.10). Only the stars the engine places.
+    // The main modern source, as reported in one Chinese and one English article series (January 2024; VERIFICATION V2.10). Only the stars the engine places.
     // 太岁 is given as 坐太岁, not as a star. The English one also lists 吊客 under 卯; the Chinese one has it under 寅 only, as here.
     const list: Record<Branch, YearStar[]> = {
       zi: ["bai_hu", "jiang_xing"], chou: ["fu_de", "gua_su", "tian_de"], yin: ["diao_ke", "yi_ma", "tian_ku", "ba_zuo", "lu_xun"], mao: ["bing_fu"],
@@ -100,7 +100,7 @@ describe("annual stars", () => {
   });
 
   it("matches the stars the main modern source names for 2027 丁未", () => {
-    // From its tips for each animal (December 2026; VERIFICATION V2.10). Partial: one or two stars an animal.
+    // From its tips for each animal (23 December 2026; VERIFICATION V2.10). Partial: one or two stars an animal.
     const named: Partial<Record<Branch, YearStar[]>> = {
       zi: ["yue_de"], mao: ["jiang_xing"], chen: ["tian_de"], si: ["yi_ma"], wu_branch: ["wen_chang", "lu_xun"], shen: ["tai_yang"], xu: ["tai_yin"],
     };

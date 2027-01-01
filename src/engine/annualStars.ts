@@ -13,7 +13,7 @@ export const YEAR_CYCLE_STARS = [
 ] as const;
 export type YearCycleStar = (typeof YEAR_CYCLE_STARS)[number];
 
-/** Further stars placed by the year branch: 红鸾 天喜 驿马 桃花 将星 华盖 孤辰 寡宿, 岁合 天德 月德 紫微, the 三煞 (劫煞 灾煞 岁煞), 天哭, and 五鬼 八座 as the main modern source places them. 八座 is provisional: other 2027 lists differ. */
+/** Further stars placed by the year branch: 红鸾 天喜 驿马 桃花 将星 华盖 孤辰 寡宿, 岁合 天德 月德 紫微, the 三煞 (劫煞 灾煞 岁煞), 天哭, and 五鬼 八座 as the main modern source (V2.10) places them. 八座 is provisional: other 2027 lists differ. */
 export const YEAR_EXTRA_STARS = [
   "hong_luan", "tian_xi", "yi_ma", "tao_hua", "jiang_xing", "hua_gai", "gu_chen", "gua_su",
   "sui_he", "tian_de", "yue_de", "zi_wei", "jie_sha", "zai_sha", "sui_sha", "tian_ku",
@@ -65,7 +65,7 @@ export function extraStarBranches(year: Branch): Record<YearExtraStar, Branch> {
 }
 
 /** Stem tables of 《张果星宗》 (《古今图书集成》 艺术典 卷568): 禄勋, 文昌, 天厨. 唐符 and 国印 are counted from 禄勋.
- * 文昌 is the 禄 of the stem's 食神, which fits all six of the main modern source's years read; the verse differs for 丙 (申), 丁 (酉) and 辛 (戌). */
+ * 文昌 is the 禄 of the stem's 食神, which fits all six years read of the main modern source (V2.10); the verse differs for 丙 (申), 丁 (酉) and 辛 (戌). */
 const STEM_TABLE: Record<Stem, readonly [lu: Branch, wenChang: Branch, tianChu: Branch]> = {
   jia: ["yin", "si", "si"], yi: ["mao", "wu_branch", "wu_branch"], bing: ["si", "si", "zi"], ding: ["wu_branch", "wu_branch", "si"],
   wu: ["si", "shen", "wu_branch"], ji: ["wu_branch", "you", "shen"], geng: ["shen", "hai", "yin"], xin: ["you", "zi", "wu_branch"],

@@ -4,8 +4,8 @@ import { PERSONAL_STAR_COPY, STAR_COPY } from "../annualForecastCopy";
 
 describe("annual star labels", () => {
   it("follow the main modern source's good and bad lists for 2024 to 2026, except 太岁", () => {
-    // VERIFICATION V6.3. Its 2026 chart colours 太岁 as good; the app keeps "take care".
-    // 八座 is listed as bad (凶星) in the Chinese 2024 list and its 2025 and 2026 books, though the English 2024 list and the 2026 chart have it as good.
+    // Source: VERIFICATION V6.3. Its 2026 chart colours 太岁 as good; the app keeps "take care".
+    // 八座 is listed as bad (凶星) in the Chinese 2024 list and the 2025 and 2026 books, though the English 2024 list and the 2026 chart have it as good.
     const good: YearStar[] = [
       "tai_yang", "tai_yin", "long_de", "fu_de", "hong_luan", "tian_xi", "yi_ma", "jiang_xing", "hua_gai", "sui_he", "tian_de", "yue_de",
       "zi_wei", "lu_xun", "wen_chang", "tian_chu", "tang_fu", "guo_yin",

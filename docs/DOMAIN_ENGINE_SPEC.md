@@ -192,7 +192,7 @@ Placement by the year pillar (its branch, or its stem where stated), compared wi
 - **天德, 月德, 紫微** share a branch with 福德 (+9), 死符 (+5) and 龙德 (+7). These are the yearly stars, not the month-based 天德 / 月德 of a natal chart, nor the 紫微 of Zi Wei Dou Shu.
 - **三煞** (劫煞, 灾煞, 岁煞) are the three branches after the year's trio ends (寅午戌 → 亥, 子, 丑).
 - **天哭** is 午 in a 子 year and moves backward.
-- **五鬼** shares a branch with 官符 (+4) and **八座** with 吊客 (+10), following the main modern source. 五鬼 is there in all five of its years read (2022 to 2026). 八座 is there in 2024, 2025 and 2026, is not named in 2022 or 2023, and is provisional because other 2027 lists differ. Sources differ on 五鬼: 《张果星宗》 also gives 五鬼 as another name for 官符, while 《协纪辨方书》 卷三 runs it backward from 辰 in a 子 year, so that the two meet only in 子 and 午 years.
+- **五鬼** shares a branch with 官符 (+4) and **八座** with 吊客 (+10), following the main modern source in V2.10. 五鬼 is there in all five of its years read (2022 to 2026). 八座 is there in 2024, 2025 and 2026, is not named in 2022 or 2023, and is provisional because other 2027 lists differ. Sources differ on 五鬼: 《张果星宗》 also gives 五鬼 as another name for 官符, while 《协纪辨方书》 卷三 runs it backward from 辰 in a 子 year, so that the two meet only in 子 and 午 years.
 - **Year-stem stars**, 甲 to 癸, from the tables in 《古今图书集成》 艺术典 卷568:
 
 | Star | 甲 | 乙 | 丙 | 丁 | 戊 | 己 | 庚 | 辛 | 壬 | 癸 |

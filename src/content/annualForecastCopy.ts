@@ -119,7 +119,7 @@ export const STAR_TONE: Record<StarTone, { label: string; tone: string }> = {
 
 /**
  * Annual stars. Only the placements (紫微 from modern sources only) and, for the twelve-star cycle, which four are favourable (太阳 太阴 龙德 福德)
- * come from the sources in VERIFICATION V2.10. Labels follow the main modern source's 2024 to 2026 lists, except 太岁; 八座 follows its two books (bad). The wording is this app's own. VERIFY: V6.3
+ * come from the sources in VERIFICATION V2.10. Labels follow the 2024 to 2026 lists of the main modern source there, except 太岁; 八座 follows its two books (bad). The wording is this app's own. VERIFY: V6.3
  */
 export const STAR_COPY: Record<YearStar, { hanzi: string; english: string; tone: StarTone; meaning: string; suggestion: string }> = {
   tai_sui: { hanzi: "太岁", english: "Tai Sui", tone: "care", meaning: "The year's ruling star sits on your own animal, so its themes feel closer to home.", suggestion: "Use the attention for a few priorities, pace yourself, and let small quarrels go." },
