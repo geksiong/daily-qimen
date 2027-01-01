@@ -8,7 +8,7 @@ import type { AnnualForecast } from "@/engine/annualForecast";
 import { SLOTS } from "@/engine/baziEngine";
 import { BRANCH_INFO, STEM_INFO } from "@/engine/glossary";
 import type { Natal } from "@/engine/natal";
-import { decadeAnswer, natalAnswer } from "@/lib/natalAnswer";
+import { decadeAnswer, familyAnswer, natalAnswer } from "@/lib/natalAnswer";
 import { yearAnswer } from "@/lib/yearAnswer";
 import { MARK } from "../today/AnswerCard";
 import { Zh } from "../ui/Zh";
@@ -63,6 +63,21 @@ export function AdvisorChart({ natal, nowMs, thisYear, currentDecade, transforma
           {a.relations.some((r) => r.mark !== "yes") && <p className="mt-3 text-sm">Where there is friction, allow more time and talk early.</p>}
         </>
           : <p className="mt-2 text-sm text-ink-soft">Nothing in your chart pulls these areas together or apart.</p>}
+      </section>
+
+      <section aria-labelledby="family">
+        <h2 id="family" className="text-lg font-medium">Family in your chart <Zh className="text-sm font-normal text-ink-soft">六亲</Zh></h2>
+        <p className="mb-3 mt-1 text-xs text-ink-soft">
+          How tradition finds each relative, not a prediction about them. Someone with no sign here is not missing from your life. <Link href="/learn/bazi/#relatives" className="underline underline-offset-2">How this is read</Link>
+        </p>
+        <dl className={`${CARD} divide-y divide-hairline px-5 text-sm`}>
+          {familyAnswer(natal).map((r) => (
+            <div key={r.title} className="grid gap-x-4 gap-y-1 py-3 sm:grid-cols-[13rem_1fr]">
+              <dt className="font-medium">{r.title} <Zh className="font-normal text-ink-soft">{r.titleZh}</Zh></dt>
+              <dd>{r.text}<ZhTerms terms={r.zh} /></dd>
+            </div>
+          ))}
+        </dl>
       </section>
 
       <section aria-labelledby="decades">

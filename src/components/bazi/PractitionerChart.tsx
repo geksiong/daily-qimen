@@ -4,6 +4,8 @@ import { useState } from "react";
 import { EFFECT_MARK, OUTLOOK_COPY } from "@/content/annualForecastCopy";
 import { INTERACTION_TEXT } from "@/content/interactionCopy";
 import { chartReadingKey } from "@/db/repo";
+import { LIFE_STAGE_INFO } from "@/content/lifeStageCopy";
+import { lifeStageOf } from "@/engine/lifeStages";
 import { luckEffect, luckIndexAt, yearPillarOf, type Effect } from "@/engine/annualForecast";
 import { findInteractions, SLOTS, tenGodOf, type PillarRef } from "@/engine/baziEngine";
 import { ELEMENT_INFO, STEM_INFO, TEN_GOD_INFO, type Element } from "@/engine/glossary";
@@ -130,7 +132,7 @@ function DecadeTable({ natal, shown, current, onPick }: { natal: Natal; shown: n
     <div className="relative overflow-x-auto rounded-[var(--radius-card)] border border-hairline" tabIndex={0} role="group" aria-label="Decades compared, scrolls sideways">
       <table className="w-full min-w-[40rem] text-sm">
         <thead className="border-b border-hairline text-xs"><tr>
-          <th className={th}><Zh>大运</Zh> Decade</th><th className={th}><Zh>天干</Zh> Stem</th><th className={th}><Zh>地支</Zh> Branch</th><th className={th}><Zh>刑冲合会</Zh> Contacts with the chart</th><th className={th}><Zh>参考</Zh> App&rsquo;s view</th>
+          <th className={th}><Zh>大运</Zh> Decade</th><th className={th}><Zh>天干</Zh> Stem</th><th className={th}><Zh>地支</Zh> Branch</th><th className={th}><Zh>长生</Zh> Stage</th><th className={th}><Zh>刑冲合会</Zh> Contacts with the chart</th><th className={th}><Zh>参考</Zh> App&rsquo;s view</th>
         </tr></thead>
         <tbody className="divide-y divide-hairline">
           {natal.luck.pillars.map((l, i) => {
@@ -145,6 +147,7 @@ function DecadeTable({ natal, shown, current, onPick }: { natal: Natal; shown: n
                 </th>
                 <td className="px-2 py-2"><Mark e={e.stemFavourable ? 1 : -1} /> <Zh>{TEN_GOD_INFO[tenGodOf(dm, l.pillar.stem)].hanzi}</Zh></td>
                 <td className="px-2 py-2"><Mark e={e.branchFavourable ? 1 : -1} /> <Zh>{TEN_GOD_INFO[tenGodOf(dm, hiddenStemsOf(l.pillar.branch)[0]!.stem)].hanzi}</Zh></td>
+                <td className="px-2 py-2"><Zh>{LIFE_STAGE_INFO[lifeStageOf(dm, l.pillar.branch)].hanzi}</Zh></td>
                 <td className="px-2 py-2">{contacts.length ? <Zh>{contacts.map((c) => `${c.members.filter((m) => m.key !== "transit.luck").map((m) => ({ year: "年", month: "月", day: "日", hour: "时" })[m.key.slice(6)]).join("")}${c.partial && c.type === "three_harmony" ? "半合" : INTERACTION_TEXT[c.type].hanzi}`).join("、")}</Zh> : <span className="text-ink-faint">—</span>}</td>
                 <td className="px-2 py-2"><span className={`whitespace-nowrap rounded-full px-2 py-0.5 text-xs ${view.tone}`}><Zh>{view.hanzi}</Zh> {view.english}</span></td>
               </tr>

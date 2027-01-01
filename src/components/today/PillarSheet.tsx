@@ -1,6 +1,8 @@
 import type { ReactNode } from "react";
 import { SLOT_LABEL } from "@/content/interactionCopy";
 import type { Slot } from "@/engine/baziEngine";
+import { LIFE_STAGE_INFO } from "@/content/lifeStageCopy";
+import { lifeStageOf } from "@/engine/lifeStages";
 import { BRANCH_INFO, STEM_INFO } from "@/engine/glossary";
 import type { Natal } from "@/engine/natal";
 import type { EvidenceRow } from "@/lib/todayEvidence";
@@ -45,6 +47,7 @@ export function PillarSheet({ natal, inEffect, rows, open, onOpen, notes }: {
   if (!c) return null;
   const step = (by: number) => onOpen(columns[(at + by + columns.length) % columns.length]!.key);
   const own = rows.filter((r) => r.pillars.includes(c.key));
+  const stage = LIFE_STAGE_INFO[lifeStageOf(natal.pillars.day.stem, c.pillar!.branch)];
   const stem = STEM_INFO[c.pillar!.stem], branch = BRANCH_INFO[c.pillar!.branch];
   return (
     <BottomSheet label={nameOf(c)} itemName="pillar" onPrevious={() => step(-1)} onNext={() => step(1)} onClose={() => onOpen(null)}>
@@ -52,6 +55,7 @@ export function PillarSheet({ natal, inEffect, rows, open, onOpen, notes }: {
         <p className="mb-2 flex flex-wrap items-baseline gap-x-2 text-sm">
           <Zh serif className="text-xl"><span className={`el-${stem.element}`}>{stem.hanzi}</span><span className={`el-${branch.element}`}>{branch.hanzi}</span></Zh>
           <span className="text-ink-soft">{stem.english}, {branch.animal}</span>
+          <span className="text-ink-soft">Day Master at <Zh>{stage.hanzi}</Zh> {stage.english}</span>
         </p>
         {notes?.[c.key] && <p className="mb-3 text-xs text-ink-soft">{notes[c.key]}</p>}
         {own.length ? <EvidenceList rows={own} /> : <p className="text-sm text-ink-soft">Nothing recorded for this pillar.</p>}

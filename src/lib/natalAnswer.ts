@@ -2,9 +2,11 @@
 import { MONTH_PLAIN } from "@/content/annualForecastCopy";
 import { INTERACTION_TEXT, POSITIVE_INTERACTIONS } from "@/content/interactionCopy";
 import { DECADE_PLAIN, FAMILY_PLAIN, GROUP_HANZI, SHORT_AREA, STRENGTH_HANZI, STRENGTH_PLAIN } from "@/content/natalAnswerCopy";
+import { RELATIVE_FAVOUR, RELATIVE_INFO } from "@/content/relativesCopy";
 import { luckEffect } from "@/engine/annualForecast";
 import { groupElement, SLOTS, type Slot } from "@/engine/baziEngine";
-import { ELEMENT_INFO, STEM_INFO, type Element, type TenGodGroup } from "@/engine/glossary";
+import { relativesOf } from "@/engine/relatives";
+import { ELEMENT_INFO, STEM_INFO, TEN_GOD_INFO, type Element, type TenGodGroup } from "@/engine/glossary";
 import type { Natal } from "@/engine/natal";
 import type { LuckPillar } from "@/engine/tymeAdapter";
 import type { ReasonMark } from "./dayAnswer";
@@ -58,6 +60,23 @@ export function natalAnswer(natal: Natal): NatalAnswer {
       .map(([mark, title]) => ({ mark, title, pairs: [...pairs.values()].filter((p) => (p.good && p.bad ? "partly" : p.good ? "yes" : "no") === mark).map(({ slots: [a, b], zh }) => ({ text: `${cap(SHORT_AREA[a])} and ${SHORT_AREA[b]}`, zh: [...zh] })) }))
       .filter((r) => r.pairs.length > 0),
   };
+}
+
+/** Each relative in plain words: where the chart shows them, and whether that side of life tends to help (DOMAIN §3.11). */
+export function familyAnswer(natal: Natal): { title: string; titleZh: string; text: string; zh: string[] }[] {
+  return relativesOf(natal).map((r) => {
+    const parts = (xs: readonly Slot[]) => `${list(xs)} ${xs.length > 1 ? "parts" : "part"}`;
+    const many = r.relative === "siblings" || r.relative === "children";
+    const shown = [
+      ...(r.open.length ? [`Show${many ? "" : "s"} openly in the ${parts(r.open)} of your chart.`] : []),
+      ...(r.hidden.length ? [r.open.length ? `Also in the background of the ${parts(r.hidden)}.` : `In the background of the ${parts(r.hidden)} of your chart.`] : []),
+    ];
+    return {
+      title: RELATIVE_INFO[r.relative].english, titleZh: RELATIVE_INFO[r.relative].hanzi, zh: r.gods.map((g) => TEN_GOD_INFO[g].hanzi),
+      text: shown.length ? [...shown, RELATIVE_FAVOUR[r.favour]].filter(Boolean).join(" ")
+        : `No separate sign in your chart, so tradition looks at the ${r.palace} part instead.${natal.pillars[r.palace] ? "" : " Add your birth time to see it."}`,
+    };
+  });
 }
 
 export function decadeAnswer(natal: Natal, luck: LuckPillar): { label: string; tone: string; text: string } {

@@ -1,4 +1,6 @@
 import { SLOT_LABEL } from "@/content/interactionCopy";
+import { LIFE_STAGE_INFO } from "@/content/lifeStageCopy";
+import { lifeStageOf } from "@/engine/lifeStages";
 import { tenGodOf, type Slot } from "@/engine/baziEngine";
 import { BRANCH_INFO, STEM_INFO, TEN_GOD_INFO } from "@/engine/glossary";
 import type { Natal } from "@/engine/natal";
@@ -38,6 +40,7 @@ export function PillarMatrix({ natal, inEffect, highlighted, picked, onPick }: {
                 <span className="mt-1 block text-xs leading-snug">
                   {hiddenStemsOf(c.pillar.branch).map((h) => <Zh key={h.stem} className="block whitespace-nowrap"><span className={`el-${STEM_INFO[h.stem].element}`}>{STEM_INFO[h.stem].hanzi}</span><span className="text-ink-soft">{TEN_GOD_INFO[tenGodOf(dm, h.stem)].hanzi}</span></Zh>)}
                 </span>
+                <Zh className="mt-auto block pt-1.5 text-xs text-ink-soft">{LIFE_STAGE_INFO[lifeStageOf(dm, c.pillar.branch)].hanzi}</Zh>
               </button>
             ) : (
               <div key={c.key} className="rounded-[var(--radius-card)] border border-dashed border-hairline px-0.5 py-2 text-center text-xs text-ink-soft"><Zh>{c.hanzi}</Zh><span className="mt-4 block">{c.key === "transit.luck" ? "None yet" : "Unknown"}</span></div>

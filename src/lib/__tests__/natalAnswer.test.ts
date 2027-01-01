@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { annualForecast } from "@/engine/annualForecast";
 import { computeNatal } from "@/engine/natal";
 import { DEFAULT_SCHOOL_CONFIG, type SchoolConfig } from "@/engine/schoolConfig";
-import { decadeAnswer, natalAnswer } from "../natalAnswer";
+import { decadeAnswer, familyAnswer, natalAnswer } from "../natalAnswer";
 import { agreedElements, natalEvidence } from "../natalEvidence";
 
 const configs: Partial<SchoolConfig>[] = [
@@ -29,6 +29,17 @@ describe("natalAnswer", () => {
       expect(new Set(pairs).size).toBe(pairs.length);
     }
   });
+  it("describes every relative plainly, with the star's name beside it", () => {
+    for (const { natal } of natals) {
+      const family = familyAnswer(natal);
+      expect(family).toHaveLength(5);
+      for (const r of family) {
+        expect(`${r.title} ${r.text}`).not.toMatch(/\p{Script=Han}|pillar|day master|\bstem|\bbranch|officer|companion|wealth|resource/iu);
+        expect(r.text).not.toMatch(bad);
+        for (const t of [r.titleZh, ...r.zh]) expect(t).toMatch(/^\p{Script=Han}+$/u);
+      }
+    }
+  });
   it("rates a decade as the yearly forecast does", () => {
     for (const { natal } of natals.slice(0, 40)) for (const l of natal.luck.pillars.slice(0, 6)) {
       const f = annualForecast(natal, l.startYear + 4), reason = f.reasons.find((r) => r.rule === "luck");
@@ -47,6 +58,8 @@ describe("natalEvidence", () => {
       expect(rows.filter((r) => r.group === "method" && r.weight === "reading").map((r) => r.id)).toEqual([`method-${y.method}`]);
       expect(new Set(rows.map((r) => r.id)).size).toBe(rows.length);
       for (const r of rows) expect(r.finding + r.hanzi + r.english).not.toMatch(bad);
+      expect(rows.filter((r) => r.group === "relatives" || r.id === "life_stages").every((r) => r.weight === "reference" && r.effect === 0)).toBe(true);
+      expect(rows.filter((r) => r.group === "relatives")).toHaveLength(5);
       if (y.method !== "manual") for (const e of agreedElements(natal, config)) expect(y.favourable).toContain(e);
     }
   });

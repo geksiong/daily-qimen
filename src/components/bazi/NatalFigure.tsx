@@ -1,8 +1,11 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { INTERACTION_TEXT, POSITIVE_INTERACTIONS, SLOT_LABEL } from "@/content/interactionCopy";
 import type { Interaction, Slot } from "@/engine/baziEngine";
+import { LIFE_STAGE_INFO } from "@/content/lifeStageCopy";
+import { lifeStageOf } from "@/engine/lifeStages";
 import { BRANCH_INFO, ELEMENT_INFO, STEM_INFO, TEN_GOD_INFO } from "@/engine/glossary";
 import type { Natal } from "@/engine/natal";
 import { Bilingual } from "../ui/Bilingual";
@@ -64,6 +67,7 @@ export function NatalFigure({ natal }: { natal: Natal }) {
                       <span key={h.stem} className={`el-${STEM_INFO[h.stem].element}`}><Zh>{STEM_INFO[h.stem].hanzi}</Zh><Zh className="text-ink-soft">{TEN_GOD_INFO[h.tenGod].hanzi}</Zh><span className="block text-ink-soft">{TEN_GOD_INFO[h.tenGod].english}</span></span>
                     ))}
                   </p>
+                  <p className="mt-2 border-t border-hairline pt-2 text-xs text-ink-soft"><Bilingual hanzi={LIFE_STAGE_INFO[lifeStageOf(a.dayMaster, p.branch)].hanzi} english={LIFE_STAGE_INFO[lifeStageOf(a.dayMaster, p.branch)].english} /></p>
                 </>
               ) : <p className="py-10 text-xs text-ink-faint">Unknown</p>}
             </figure>
@@ -71,6 +75,7 @@ export function NatalFigure({ natal }: { natal: Natal }) {
         })}
       </div>
       <Arcs interactions={interactions} active={active} part="branch" />
+      <p className="mt-3 text-xs text-ink-soft">The last line of each pillar is your Day Master&rsquo;s life stage there. <Link href="/learn/bazi/#life-stages" className="underline underline-offset-2">What that means</Link></p>
       <ul className="mt-4 flex flex-wrap gap-2 text-sm" onMouseLeave={() => setActive(null)}>
         {interactions.map((it, i) => {
           const t = INTERACTION_TEXT[it.type];

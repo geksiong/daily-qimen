@@ -5,7 +5,9 @@
 import type { NatalAnalysis } from "./baziEngine";
 import { BRANCH_INFO, STEM_INFO, type Element } from "./glossary";
 import type { Intent } from "./intents";
+import { lifeStageOf } from "./lifeStages";
 import type { Natal } from "./natal";
+import { relativesOf } from "./relatives";
 import type { SchoolConfig } from "./schoolConfig";
 import type { Pillar } from "./tymeAdapter";
 import { ENGINE_VERSION } from "./version";
@@ -80,7 +82,9 @@ export function buildPayload(ctx: ExportContext, opts: ExportOptions) {
       birth_time_known: n.timeKnown,
       pillars: { year: pillarJson(n.pillars.year), month: pillarJson(n.pillars.month), day: pillarJson(n.pillars.day), hour: pillarJson(n.pillars.hour) },
       day_master: dayMasterJson(n.analysis),
-      luck_pillars: n.luck.pillars.map((l) => ({ pillar: l.pillar.hanzi, start_year: l.startYear, end_year: l.endYear })),
+      day_master_life_stages: Object.fromEntries((["year", "month", "day", "hour"] as const).map((s) => [s, n.pillars[s] ? lifeStageOf(n.pillars.day.stem, n.pillars[s].branch) : null])),
+      six_relations: relativesOf(n).map((r) => ({ relative: r.relative, ten_gods: r.gods, stand_in: r.standIn, on_stems: r.open, hidden_in: r.hidden, palace: r.palace, favour: r.favour })),
+      luck_pillars: n.luck.pillars.map((l) => ({ pillar: l.pillar.hanzi, life_stage: lifeStageOf(n.pillars.day.stem, l.pillar.branch), start_year: l.startYear, end_year: l.endYear })),
     },
     ...(compact(ctx.extra) as Record<string, unknown>),
   };

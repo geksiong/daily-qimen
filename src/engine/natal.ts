@@ -26,6 +26,8 @@ export interface Natal {
   pillars: NatalPillars;
   analysis: NatalAnalysis;
   luck: LuckCycles;
+  /** The male or female calculation chosen for the chart: luck direction (§2.3), and partner and children in 六亲 (§3.11). */
+  luckDirectionBasis: "M" | "F";
   /** Tian Yi Gui Ren branches from the Day Master. */
   guiRen: [Branch, Branch];
 }
@@ -56,6 +58,7 @@ export function computeNatal(birth: BirthData, config: SchoolConfig): Natal {
     pillars,
     analysis: analyseNatal(pillars, config),
     luck: luckCycles(inst.epochMs, birth.luckDirectionBasis),
+    luckDirectionBasis: birth.luckDirectionBasis,
     guiRen: guiRenOf(p.day.stem),
   };
 }

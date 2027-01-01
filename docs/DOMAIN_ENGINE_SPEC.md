@@ -259,6 +259,24 @@ The year by area of life (VERIFICATION V2.15). Shown on the annual forecast and 
 - **Status:** `mixed` if something helps and something hinders, else `helped` or `care`; with neither, `active` if there is a star or neutral contact, else `quiet`.
 - **Rest and pace** is general advice by outlook, not a reading. 紫微 is left out (no source as a yearly star), as are 天哭, 五鬼, 八座 and the year-stem stars (§3.6; no source ties them to an area) and the gender-based spouse star.
 
+### 3.10 Twelve life stages (`src/engine/lifeStages.ts`)
+The Day Master's stage (十二长生) on each natal, luck and transit branch (VERIFICATION V2.18). Shown only: not an input to strength (§3.3), the outlook (§3.5) or any signal.
+- **长生** is 亥 for 甲, 寅 for 丙 戊, 巳 for 庚, 申 for 壬; 午 for 乙, 酉 for 丁 己, 子 for 辛, 卯 for 癸. Yang stems run forward, yin stems backward. Earth follows fire. Tested against tyme4ts `Terrain`.
+- For a yin Day Master, Practitioner's evidence also gives the other school's reading (同生同死), at the stages of the yang stem.
+
+### 3.11 Six relations (`src/engine/relatives.ts`)
+The Ten God and the pillar that stand for each relative (VERIFICATION V2.19). Shown only, as in §3.10. Partner and children use the profile's male or female calculation.
+
+| Relative | Male | Female | Palace |
+|---|---|---|---|
+| Father | 偏财 | 偏财 | Month |
+| Mother | 正印, else 偏印 | the same | Month |
+| Siblings | 比肩 劫财 | the same | Month |
+| Partner | 正财, else 偏财 | 正官, else 七杀 | Day |
+| Children | 七杀 正官 | 食神 伤官 | Hour |
+
+Open = on a stem other than the day's; hidden = only in a branch. `favour` is whether the star's element is favourable, unfavourable or neither.
+
 ## 4. Qimen Dunjia Engine (`src/engine/qimenEngine.ts`) — Shi Jia hour chart (D1)
 ### 4.1 Solar term & Dun
 Find the solar term containing the UTC instant (§1.3). Yang Dun: 冬至 → 芒种 (forward). Yin Dun: 夏至 → 大雪 (backward).

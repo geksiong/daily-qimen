@@ -4,6 +4,7 @@ import {
   TWELVE_GOD_INFO, UI_LABELS, type TermInfo,
 } from "@/engine/glossary";
 import { SOLAR_TERM_ENGLISH, SOLAR_TERM_NAMES, SOLAR_TERM_PINYIN } from "@/engine/lookupTables";
+import { LIFE_STAGE_INFO } from "../lifeStageCopy";
 import { NAV_LABELS } from "../navLabels";
 
 export interface GlossaryEntry extends TermInfo {
@@ -52,6 +53,7 @@ export const GLOSSARY: readonly GlossaryEntry[] = [
   ...group("Earthly Branches", "../foundations/#branches", Object.values(BRANCH_INFO)),
   ...group("Solar terms", "../calendar/#solar-terms", SOLAR_TERMS),
   ...group("Ten Gods", "../bazi/#ten-gods", Object.values(TEN_GOD_INFO)),
+  ...group("Life stages", "../bazi/#life-stages", Object.entries(LIFE_STAGE_INFO).map(([id, t]) => ({ id: `stage_${id}`, ...t }))),
   ...group("Day Officers", "../tong-shu/#officers", Object.values(OFFICER_INFO)),
   ...group("Yellow/Black Path spirits", "../tong-shu/#paths", Object.values(TWELVE_GOD_INFO)),
   ...group("Qimen palaces", "../qimen/#palaces", Object.values(PALACE_INFO).map((p) => ({ ...p, english: `${p.english} (${p.direction})` }))),

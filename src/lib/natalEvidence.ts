@@ -3,10 +3,14 @@
  * then contacts and stars. The counted strength rows add up to the support ratio (DOMAIN §3.2, §3.3).
  */
 import { INTERACTION_TEXT, POSITIVE_INTERACTIONS, SLOT_LABEL } from "@/content/interactionCopy";
+import { LIFE_STAGE_INFO } from "@/content/lifeStageCopy";
+import { RELATIVE_INFO } from "@/content/relativesCopy";
 import type { Effect } from "@/engine/annualForecast";
 import { evaluateTransformations, findInteractions, producerOf, SLOTS, STRENGTH, weightParts, yongShen, type Interaction, type PillarRef, type Slot, type Transformation, type YongShen } from "@/engine/baziEngine";
 import { BRANCH_INFO, ELEMENTS, ELEMENT_INFO, STEM_INFO, TEN_GOD_INFO, type Element } from "@/engine/glossary";
+import { lifeStageOf, sharedLifeStageOf } from "@/engine/lifeStages";
 import type { Natal } from "@/engine/natal";
+import { relativesOf } from "@/engine/relatives";
 import type { SchoolConfig } from "@/engine/schoolConfig";
 import type { EvidenceRow, EvidenceWeight } from "./todayEvidence";
 
@@ -15,6 +19,7 @@ export const NATAL_GROUPS = [
   { id: "method", hanzi: "取用", english: "What each method favours" },
   { id: "contacts", hanzi: "刑冲合会", english: "Contacts within the chart" },
   { id: "transits", hanzi: "岁运", english: "The decade and year against the chart" },
+  { id: "relatives", hanzi: "六亲", english: "Family in the chart" },
   { id: "stars", hanzi: "神煞", english: "Stars" },
 ] as const;
 export type NatalRow = EvidenceRow<(typeof NATAL_GROUPS)[number]["id"]> & { /** Strength rows: weight that supports the Day Master, of the total. */ support?: [number, number] };
@@ -63,6 +68,10 @@ export function natalEvidence(natal: Natal, config: BaziConfig, transits: readon
   const roots = SLOTS.filter((s) => read[s]?.hidden.some((h) => STEM_INFO[h.stem].element === dm));
   add({ id: "roots", group: "strength", hanzi: "通根", english: "Roots", effect: roots.length ? 1 : -1, weight: "reference", pillars: roots.map((s) => `natal.${s}`),
     finding: roots.length ? `日主 has a root in ${roots.map((s) => `${slotName(s)}支${BRANCH_INFO[read[s]!.pillar.branch].hanzi}`).join(", ")}. Already weighed in the branch rows.` : "日主 has no root in any branch. The weights already show it." });
+  const present = SLOTS.filter((s) => read[s]), yin = STEM_INFO[dayMaster].polarity === "yin";
+  const stages = (of: typeof lifeStageOf) => present.map((s) => `${slotName(s)}${BRANCH_INFO[read[s]!.pillar.branch].hanzi} ${LIFE_STAGE_INFO[of(dayMaster, read[s]!.pillar.branch)].hanzi}`).join(", ");
+  add({ id: "life_stages", group: "strength", hanzi: "十二长生", english: "Life stages of the Day Master", effect: 0, weight: "reference", pillars: present.map((s) => `natal.${s}`),
+    finding: `${STEM_INFO[dayMaster].hanzi}: ${stages(lifeStageOf)}. Not weighed.${yin ? ` Schools differ for yin stems: read with its yang partner, ${stages(sharedLifeStageOf)}.` : ""}` });
   const on = config.bazi_transformations === "evaluate";
   const changed = on ? y.transformations : evaluateTransformations(natal.pillars);
   for (const [i, t] of changed.entries()) add({
@@ -103,6 +112,15 @@ export function natalEvidence(natal: Natal, config: BaziConfig, transits: readon
   findInteractions([...natalRefs, ...transits])
     .filter((it) => it.members.some((m) => m.key.startsWith("transit")) && it.members.some((m) => m.key.startsWith("natal")))
     .forEach((it, i) => contact("transits", it, i));
+
+  // ── 六亲 ──
+  for (const r of relativesOf(natal)) {
+    const gods = r.gods.map((g) => TEN_GOD_INFO[g].hanzi).join("、"), where = [...r.open.map((s) => `${slotName(s)}干`), ...r.hidden.map((s) => `${slotName(s)}支 (hidden)`)];
+    const place = natal.pillars[r.palace] ? `${SLOT_LABEL[r.palace][0]}${natal.pillars[r.palace]!.hanzi}` : `${SLOT_LABEL[r.palace][0]}, unknown`;
+    add({ id: `relative_${r.relative}`, group: "relatives", hanzi: RELATIVE_INFO[r.relative].hanzi, english: RELATIVE_INFO[r.relative].english, effect: 0, weight: "reference",
+      pillars: [...new Set([...r.open, ...r.hidden, ...(natal.pillars[r.palace] ? [r.palace] : [])])].map((s) => `natal.${s}`),
+      finding: `${gods}${r.standIn ? " as stand-in" : ""} ${where.length ? `in ${where.join(", ")}` : "is not in the chart"}. ${r.favour ? `${ELEMENT_INFO[r.element].hanzi} is ${r.favour > 0 ? "喜" : "忌"}. ` : ""}宫位: ${place}.` });
+  }
 
   // ── Stars ──
   const at = SLOTS.filter((s) => natal.pillars[s] && natal.guiRen.includes(natal.pillars[s]!.branch));

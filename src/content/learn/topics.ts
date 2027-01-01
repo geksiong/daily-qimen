@@ -27,10 +27,11 @@ export const TOPICS: readonly LearnTopic[] = [
   },
   {
     slug: "bazi", hanzi: "八字", pinyin: "Bāzì", english: "BaZi: the Four Pillars",
-    summary: "Reading a birth chart: the Day Master (日主), the Ten Gods (十神), hidden stems (藏干), strength and favourable elements (用神), interactions between pillars (合冲刑害), luck pillars (大运), the annual forecast (流年), Tai Sui (太岁) and the yearly stars (神煞).",
+    summary: "Reading a birth chart: the Day Master (日主), the Ten Gods (十神), family (六亲), hidden stems (藏干), strength and favourable elements (用神), life stages (十二长生), interactions between pillars (合冲刑害), luck pillars (大运), the annual forecast (流年), Tai Sui (太岁) and the yearly stars (神煞).",
     sections: [
       { id: "pillars", title: "Four pillars, eight characters" }, { id: "day-master", title: "The Day Master" }, { id: "ten-gods", title: "The Ten Gods" },
-      { id: "hidden-stems", title: "Hidden stems" }, { id: "strength", title: "Strength and favourable elements" },
+      { id: "relatives", title: "Family in the chart" }, { id: "hidden-stems", title: "Hidden stems" },
+      { id: "strength", title: "Strength and favourable elements" }, { id: "life-stages", title: "The twelve life stages" },
       { id: "interactions", title: "Combinations, clashes and punishments" }, { id: "luck", title: "Luck pillars and annual flow" },
       { id: "annual-forecast", title: "How the annual forecast works" },
       { id: "repeated-pillars", title: "Repeated and opposed pillars" }, { id: "tai-sui", title: "Offending Tai Sui" },

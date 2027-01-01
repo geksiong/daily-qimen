@@ -109,7 +109,7 @@ export function ProfileForm({ initial, onSaved, submitLabel = "Save profile" }: 
         </div>
       </Field>
 
-      <Field label="Luck cycle direction" hanzi="大运顺逆" help="Classical BaZi runs luck pillars forward or backward using a male/female rule. Choose the calculation you want.">
+      <Field label="Luck cycle direction" hanzi="大运顺逆" help="Classical BaZi runs luck pillars forward or backward using a male/female rule, and uses the same rule to read partner and children. Choose the calculation you want.">
         <Segmented name="Luck cycle direction" value={v.luckDirectionBasis} onChange={(x) => set("luckDirectionBasis", x)}
           options={[{ value: "M", label: "Male calculation 男命" }, { value: "F", label: "Female calculation 女命" }]} />
       </Field>

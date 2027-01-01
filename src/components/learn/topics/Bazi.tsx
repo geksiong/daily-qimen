@@ -5,6 +5,11 @@ import { BRANCHES, BRANCH_INFO, ELEMENT_INFO, STEMS, STEM_INFO, TEN_GODS, TEN_GO
 import { YEAR_CYCLE_STARS } from "@/engine/annualStars";
 import { TAI_SUI_RELATIONS, taiSuiRelations } from "@/engine/annualForecast";
 import { STAR_COPY, STAR_TONE, TAI_SUI_COPY } from "@/content/annualForecastCopy";
+import { LIFE_STAGE_INFO } from "@/content/lifeStageCopy";
+import { RELATIVE_INFO } from "@/content/relativesCopy";
+import { SLOT_LABEL } from "@/content/interactionCopy";
+import { LIFE_STAGES, lifeStageOf } from "@/engine/lifeStages";
+import { RELATIVES, RELATIVE_PALACE, relativeGods } from "@/engine/relatives";
 import { starRule } from "@/lib/starRule";
 import { CYCLE_PINYIN, OTHER_STAR_PINYIN, TRIOS, TRIO_STARS, trioStarBranches, type OtherYearStar } from "@/lib/twelveStars";
 import { Zh } from "../../ui/Zh";
@@ -19,6 +24,7 @@ const s = (x: Stem) => STEM_INFO[x].hanzi;
 const OTHER_STARS = Object.keys(OTHER_STAR_PINYIN) as OtherYearStar[];
 /** The year whose placements the star tables use as their example: 丁未. */
 const EXAMPLE_YEAR = { year: 2027, stem: "ding", branch: "wei" } as const;
+const relativeStars = (r: (typeof RELATIVES)[number], basis: "M" | "F") => { const { gods, standIn } = relativeGods(r, basis); return <><Zh>{gods.map((g) => TEN_GOD_INFO[g].hanzi).join("、")}</Zh>{standIn && <span className="text-ink-soft"> or <Zh>{TEN_GOD_INFO[standIn].hanzi}</Zh></span>}</>; };
 const TRIO_PLACES = TRIOS.map(trioStarBranches);
 const el = (e: Element) => <ElementTag el={e}>{ELEMENT_INFO[e].english}</ElementTag>;
 
@@ -66,6 +72,34 @@ export function Bazi() {
         </RefTable>
       </LearnSection>
 
+      <LearnSection id="relatives" title="Family in the chart" hanzi="六亲" pinyin="Liùqīn">
+        <p>
+          The &ldquo;six relations&rdquo; are father, mother, siblings, partner and children, counted in slightly different ways. A chart shows each in two places: a <strong>star</strong> (星), which is a Ten God (十神), and
+          a <strong>palace</strong> (宫), which is a pillar. The rules below come from 《渊海子平》. They follow the elements: the Resource star (印) produces you, so it is your mother; the star that controls hers is her husband, so Indirect Wealth (偏财) is your father.
+        </p>
+        <RefTable head={["Relative", "Star, male chart 男命", "Star, female chart 女命", "Palace"]}>
+          {RELATIVES.map((r) => (
+            <tr key={r}>
+              <td><Zh>{RELATIVE_INFO[r].hanzi}</Zh> {RELATIVE_INFO[r].english}</td>
+              <td>{relativeStars(r, "M")}</td>
+              <td>{relativeStars(r, "F")}</td>
+              <td><Zh>{SLOT_LABEL[RELATIVE_PALACE[r]][0]}</Zh> {SLOT_LABEL[RELATIVE_PALACE[r]][1]}</td>
+            </tr>
+          ))}
+        </RefTable>
+        <p>
+          A star after &ldquo;or&rdquo; stands in only when the first is not in the chart. The year pillar (年柱) is the place of grandparents and ancestors. A star on a stem is open to see; one among the hidden stems (藏干) works in the background.
+          If its element is favourable (喜), that side of life tends to support you; if unfavourable (忌), it may ask for more patience. A star that is absent does not mean a person is absent: read the palace instead.
+        </p>
+        <p>
+          The app uses the male or female calculation in your profile. The old rules assume a husband and a wife, so if they do not fit your life, read the partner star that does.
+        </p>
+        <Note>
+          The classics disagree. 《滴天髓阐微》 rejects Wealth as the father and Officer as the children: it takes Resource (印) for both parents and Output (食伤) for children in every chart. 《渊海子平》 itself gives two answers for which Output star is a woman&rsquo;s son
+          and which her daughter, so the app does not separate them. It uses relatives for reading only; they change no score.
+        </Note>
+      </LearnSection>
+
       <LearnSection id="hidden-stems" title="Hidden stems" hanzi="藏干" pinyin="Cánggān">
         <p>
           Each branch contains up to three stems: a main qi (本气), plus middle (中气) and residual qi (余气). A Ten God may be absent from the visible stems yet present
@@ -100,6 +134,33 @@ export function Bazi() {
             full 穷通宝鉴 table. Special structures, where the chart follows its dominant element (从格, 专旺), are flagged but not handled. Treat the result as a starting
             point for your own judgement.
           </p>
+        </Note>
+      </LearnSection>
+
+      <LearnSection id="life-stages" title="The twelve life stages" hanzi="十二长生" pinyin="Shí'èr Chángshēng">
+        <p>
+          Each stem is pictured as living a life around the twelve branches, from birth to its peak, then to rest and a new conception. The stage shows how much energy the stem has at a branch.
+          In Practitioner mode, the last line of each pillar is your Day Master&rsquo;s (日主) stage there, including the luck pillar (大运) and the year (流年).
+        </p>
+        <RefTable compact caption="Where each stem reaches each stage" head={["Stage", "Image", ...STEMS.map((x) => <Zh key={x}>{s(x)}</Zh>)]}>
+          {LIFE_STAGES.map((g) => (
+            <tr key={g}>
+              <td><HanziPinyin hanzi={LIFE_STAGE_INFO[g].hanzi} pinyin={LIFE_STAGE_INFO[g].pinyin} /></td>
+              <td className="min-w-44 text-ink-soft"><span className="text-ink">{LIFE_STAGE_INFO[g].english}.</span> {LIFE_STAGE_INFO[g].meaning}</td>
+              {STEMS.map((x) => <td key={x}><Zh serif>{b(BRANCHES.find((y) => lifeStageOf(x, y) === g)!)}</Zh></td>)}
+            </tr>
+          ))}
+        </RefTable>
+        <p>
+          Yang stems (阳干) move forward through the branches and yin stems (阴干) backward, so a yin stem is born where its yang partner dies (阳生阴死). Earth has no cycle of its own and follows Fire: 戊 with 丙, 己 with 丁.
+          For example, a 丙 Day Master is at Birth (长生) in 寅, at its Peak (帝旺) in 午 and in the Tomb (墓) in 戌.
+        </p>
+        <p>
+          The names are images, not events. Illness, Death and Tomb say the stem is resting, and a chart can have them and be perfectly sound. Use the stage as colour: strength (旺衰) comes from the whole chart.
+        </p>
+        <Note>
+          Schools disagree about yin stems. 《三命通会》 gives the backward cycle; 《滴天髓阐微》 calls it a great mistake to judge by, and has yin and yang of one element live and die together (同生同死). For a yin Day Master, the chart&rsquo;s evidence in Practitioner mode shows both.
+          The app does not count the stages in any score.
         </Note>
       </LearnSection>
 

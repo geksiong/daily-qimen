@@ -212,13 +212,14 @@ Two columns from 1280px, one below that.
 `AdvisorChart.tsx`, text from `natalAnswer.ts` and `natalAnswerCopy.ts`.
 1. **Answer card:** what the chart does best with (its first two favourable elements, as everyday needs), what the chart says, then practical suggestions labelled as the app's own words. "Go easier on" is the unfavourable element the chart has most of. The card has no good or bad colour, because it describes a person's chart.
 2. **The four parts:** each pillar with the area of life it stands for, then which areas support each other or pull apart.
-3. **Ten-year periods:** easier, even or slower, by the forecast's own decade rule (`luckEffect`), with a link to this year's forecast.
-4. **See the full basis:** the pillars with Ten Gods, hidden stems and relationships, the weights and method, and the years of the chosen decade.
+3. **Family in your chart** (六亲): where each relative shows, and whether that side of life tends to help (`familyAnswer`). It says that it is not a prediction about them.
+4. **Ten-year periods:** easier, even or slower, by the forecast's own decade rule (`luckEffect`), with a link to this year's forecast.
+5. **See the full basis:** the pillars with Ten Gods, hidden stems, life stages and relationships, the weights and method, and the years of the chosen decade.
 
 ### 3.8 BaZi chart, Practitioner
 `PractitionerChart.tsx`, rows from `natalEvidence.ts`.
 1. **Pillars** beside 大运 (and 流年 in the current decade) and the element weights. They stay in view on wide screens.
-2. **Evidence:** 旺衰, one row per branch plus the stems, which add up to the support ratio (tested); 取用, the three methods side by side with the one in settings marked Counted; contacts; the decade and year; Nobleman. It filters by pillar.
+2. **Evidence:** 旺衰, one row per branch plus the stems, which add up to the support ratio (tested); 取用, the three methods side by side with the one in settings marked Counted; contacts; the decade and year; 六亲; Nobleman. 十二长生 is a reference row under 旺衰, and the last line of every pillar. It filters by pillar.
 3. **Decades compared:** one row each. Choosing one shows it beside the chart, with its years below.
 4. **The app's reading,** including the elements all three methods favour, then **own reading** 自断, saved per profile.
 
