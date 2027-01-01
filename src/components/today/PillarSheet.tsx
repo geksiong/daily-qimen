@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { SLOT_LABEL } from "@/content/interactionCopy";
 import type { Slot } from "@/engine/baziEngine";
 import { BRANCH_INFO, STEM_INFO } from "@/engine/glossary";
@@ -34,8 +35,10 @@ export function MiniPillars({ natal, inEffect, lit, onOpen }: { natal: Natal; in
 }
 
 /** One pillar's evidence, over the page (UI_UX §0.8). Renders nothing when that pillar is not on the chart being read. */
-export function PillarSheet({ natal, inEffect, rows, open, onOpen }: {
+export function PillarSheet({ natal, inEffect, rows, open, onOpen, notes }: {
   natal: Natal; inEffect: readonly PillarColumn[]; rows: readonly EvidenceRow[]; open: string | null; onOpen(key: string | null): void;
+  /** A line to read before a pillar's evidence, by pillar key. */
+  notes?: Partial<Record<string, ReactNode>>;
 }) {
   const columns = pillarColumns(natal, inEffect).filter((c) => c.pillar);
   const at = columns.findIndex((c) => c.key === open), c = columns[at];
@@ -50,6 +53,7 @@ export function PillarSheet({ natal, inEffect, rows, open, onOpen }: {
           <Zh serif className="text-xl"><span className={`el-${stem.element}`}>{stem.hanzi}</span><span className={`el-${branch.element}`}>{branch.hanzi}</span></Zh>
           <span className="text-ink-soft">{stem.english}, {branch.animal}</span>
         </p>
+        {notes?.[c.key] && <p className="mb-3 text-xs text-ink-soft">{notes[c.key]}</p>}
         {own.length ? <EvidenceList rows={own} /> : <p className="text-sm text-ink-soft">Nothing recorded for this pillar.</p>}
       </div>
     </BottomSheet>

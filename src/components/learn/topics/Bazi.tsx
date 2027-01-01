@@ -175,7 +175,7 @@ export function Bazi() {
         </p>
         <p>
           Your own stars (命中神煞, Mìngzhōng Shénshà) come from your chart instead. Nobleman (贵人) is set by your Day Master, Void (空亡) by your day pillar,
-          and Travelling Horse (驿马) and Peach Blossom (桃花) by both your year and day branches. A year or month brings one when its branch matches.
+          and Travelling Horse (驿马) and Peach Blossom (桃花) by both your year and day branches. A luck pillar, year or month brings one when its branch matches.
           They do not change the outlook either.
         </p>
         <Note kind="simplified">

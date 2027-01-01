@@ -232,6 +232,7 @@ Stars the natal chart places on a branch, reported when the year or month branch
 - **贵人** (天乙) from the Day Master (§6.1). **空亡** from the day pillar's xun.
 - **驿马, 桃花** from the trio of the year branch and of the day branch; both are used and the source pillar is recorded.
 - Month branches repeat each year, so each star's months do too.
+- Practitioner's evidence also lists those on the 大运 branch in effect, as a background for the ten years (reference only). The yearly stars (§3.6) are not placed on 大运.
 
 **Year summary** (`yearSummary`): restates §3.5. The theme is the stem's Ten God, or the branch's main one if the stem is 虚浮 or 合绊. Months listed are those with a full `supportive` / `challenging` outlook; if there are none, the mixed months leaning that way, labelled as such.
 

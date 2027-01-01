@@ -4,12 +4,12 @@ import { useState } from "react";
 import { EFFECT_MARK, PERSONAL_STAR_COPY } from "@/content/annualForecastCopy";
 import { AREA_INFO, AREA_STATUS } from "@/content/lifeAreaCopy";
 import { yearReadingKey } from "@/db/repo";
-import { luckIndexAt, type AnnualForecast, type Effect, type OutlookReason, type TransitReading } from "@/engine/annualForecast";
+import type { AnnualForecast, Effect, OutlookReason, TransitReading } from "@/engine/annualForecast";
 import { BRANCH_INFO, ELEMENT_INFO, STEM_INFO, TEN_GOD_INFO } from "@/engine/glossary";
 import { LIFE_AREAS, type LifeArea } from "@/engine/lifeAreas";
 import type { Natal } from "@/engine/natal";
 import { useMediaQuery } from "@/lib/useMediaQuery";
-import { FORECAST_GROUPS, forecastEvidence } from "@/lib/forecastEvidence";
+import { FORECAST_GROUPS, forecastEvidence, luckInEffect } from "@/lib/forecastEvidence";
 import { keepInView } from "../ui/BottomSheet";
 import { BarAction, ContextBar } from "../ui/ContextBar";
 import { EvidenceTable } from "../today/EvidenceTable";
@@ -21,6 +21,8 @@ import { OwnReading } from "./OwnReading";
 import { YearSectors } from "./YearSectors";
 
 type Focus = { kind: "row"; id: string } | { kind: "pillar"; key: string } | { kind: "area"; area: LifeArea } | null;
+
+const LUCK_NOTE = <><Zh>流年神煞</Zh>, the year&rsquo;s own stars, are read on your four birth animals and not on the luck pillar. Only <Zh>命中神煞</Zh>, the stars set by your chart, are checked here.</>;
 
 /** Practitioner's year (UI_UX §3.4): pillars beside the evidence, the months compared, then the app's reading and one's own. */
 export function PractitionerForecast({ profileId, forecast: f, natal, nowMs, date, picked, onPick }: {
@@ -37,7 +39,7 @@ export function PractitionerForecast({ profileId, forecast: f, natal, nowMs, dat
   const row = focus?.kind === "row" ? rows.find((r) => r.id === focus.id) : undefined;
   const area = focus?.kind === "area" && !month ? focus.area : null;
   const shown = focus?.kind === "pillar" ? rows.filter((r) => r.pillars.includes(focus.key)) : area ? rows.filter((r) => r.areas.includes(area)) : rows;
-  const luck = month ? natal.luck.pillars[luckIndexAt(natal.luck, (month.startEpochMs + month.endEpochMs) / 2)] : f.luck;
+  const luck = luckInEffect(f, natal, month);
   const inEffect: PillarColumn[] = [
     { key: "transit.luck", hanzi: "大运", english: "Luck", pillar: luck?.pillar ?? null },
     { key: "transit.year", hanzi: "流年", english: "Year", pillar: f.pillar },
@@ -95,6 +97,7 @@ export function PractitionerForecast({ profileId, forecast: f, natal, nowMs, dat
               ? <><span>{shown.length} of {rows.length} factors {area ? `for ${AREA_INFO[area].english.toLowerCase()}` : "for this pillar"}</span><button type="button" onClick={() => setFocus(null)} className="text-sm text-ink underline underline-offset-2">Show all</button></>
               : <span>+ helps, − hinders, · noted. {stacked ? "Select a factor to see its pillars, or a pillar for its own evidence." : "Select a factor to mark its pillars, or a pillar to filter."}</span>}
           </div>
+          {focus?.kind === "pillar" && focus.key === "transit.luck" && <p className="mb-3 text-xs text-ink-soft">{LUCK_NOTE}</p>}
           {shown.length ? <EvidenceTable groups={FORECAST_GROUPS} rows={shown} selected={row?.id ?? null} onSelect={(id) => setFocus(focus?.kind === "row" && focus.id === id ? null : { kind: "row", id })}
             renderDetail={stacked ? (r) => r.pillars.length ? <MiniPillars natal={natal} inEffect={inEffect} lit={r.pillars} onOpen={setOpen} /> : <p className="px-7 pb-3 text-xs text-ink-soft">This factor is not tied to one pillar.</p> : undefined} />
             : <p className="text-sm text-ink-soft">Nothing recorded here this {month ? "month" : "year"}.</p>}
@@ -122,7 +125,7 @@ export function PractitionerForecast({ profileId, forecast: f, natal, nowMs, dat
       </section>
 
       <OwnReading key={`${profileId}-${f.year}`} settingKey={yearReadingKey(profileId, f.year)} id="own-year-reading" label={`Your reading of ${f.year}, kept with this profile`} />
-      {stacked && <PillarSheet natal={natal} inEffect={inEffect} rows={rows} open={open} onOpen={setOpen} />}
+      {stacked && <PillarSheet natal={natal} inEffect={inEffect} rows={rows} open={open} onOpen={setOpen} notes={{ "transit.luck": LUCK_NOTE }} />}
     </>
   );
 }

@@ -4,11 +4,13 @@
  */
 import { DEBATED_COPY, easeNote, PERSONAL_STAR_COPY, SPECIAL_COPY, STAR_COPY, TAI_SUI_COPY } from "@/content/annualForecastCopy";
 import { INTERACTION_TEXT, POSITIVE_INTERACTIONS, SLOT_LABEL } from "@/content/interactionCopy";
-import type { AnnualForecast, OutlookReason, TransitReading } from "@/engine/annualForecast";
+import { luckIndexAt, type AnnualForecast, type OutlookReason, type TransitReading } from "@/engine/annualForecast";
 import { SLOTS } from "@/engine/baziEngine";
 import { BRANCH_INFO, ELEMENT_INFO, STEM_INFO, TEN_GOD_INFO } from "@/engine/glossary";
 import { AREA_STARS, LIFE_AREAS, type AreaStar, type LifeArea } from "@/engine/lifeAreas";
 import type { Natal } from "@/engine/natal";
+import { personalStarsAt } from "@/engine/personalStars";
+import type { LuckPillar } from "@/engine/tymeAdapter";
 import { reasonText, refName } from "./forecastText";
 import { personalStarRule, starRule } from "./starRule";
 import type { EvidenceRow } from "./todayEvidence";
@@ -24,6 +26,10 @@ const RULE_NAME: Record<OutlookReason["rule"], string> = {
   stem: "Stem", branch: "Branch", clash: "Clash", luck_conflict: "Decade against year", offends_year: "Day Master offends the year",
   pressed_by_year: "Year presses the Day Master", opposes_day: "Opposes the day pillar", year_equals_luck: "Year repeats the luck pillar", luck: "Luck pillar",
 };
+
+/** The luck pillar behind the year, or behind one month of it, which can differ in a year when the luck pillar changes. */
+export const luckInEffect = (f: AnnualForecast, natal: Natal, month: TransitReading | null): LuckPillar | null =>
+  month ? natal.luck.pillars[luckIndexAt(natal.luck, (month.startEpochMs + month.endEpochMs) / 2)] ?? null : f.luck;
 
 /** `month` null reads the year itself. Areas of life are read for the year only (DOMAIN §3.9). */
 export function forecastEvidence(f: AnnualForecast, natal: Natal, month: TransitReading | null): ForecastRow[] {
@@ -108,6 +114,13 @@ export function forecastEvidence(f: AnnualForecast, natal: Natal, month: Transit
   for (const h of r.personal) add({
     id: `personal_${h.star}`, group: "stars", hanzi: PERSONAL_STAR_COPY[h.star].hanzi, english: `${PERSONAL_STAR_COPY[h.star].english}, from your chart`, finding: `${PERSONAL_STAR_COPY[h.star].meaning} 起例: ${personalStarRule(h.star, natal)}`,
     effect: 0, weight: "reference", pillars: [self, ...h.from.map((p) => `natal.${p}`)], areas: starAreas(h.star),
+  });
+  // The decade reaches them too (大小运行年至此, V2.11). The year's own stars (§3.6) are read on the natal animals only.
+  const luck = luckInEffect(f, natal, month);
+  for (const h of luck ? personalStarsAt(natal, luck.pillar.branch) : []) add({
+    id: `luck_${h.star}`, group: "stars", hanzi: PERSONAL_STAR_COPY[h.star].hanzi, english: `${PERSONAL_STAR_COPY[h.star].english}, on your luck pillar`,
+    finding: `On ${BRANCH_INFO[luck!.pillar.branch].hanzi} of ${luck!.pillar.hanzi}大运, a background for the whole ten years. ${PERSONAL_STAR_COPY[h.star].meaning} 起例: ${personalStarRule(h.star, natal)}`,
+    effect: 0, weight: "reference", pillars: ["transit.luck", ...h.from.map((p) => `natal.${p}`)],
   });
   return rows;
 }

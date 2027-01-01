@@ -188,7 +188,7 @@ Two columns from 1280px, one below that.
 ### 3.4 Annual forecast, Practitioner
 `PractitionerForecast.tsx`, rows from `forecastEvidence.ts`.
 1. **Pillars** beside 大运 流年 (and 流月 when a month is chosen), with favourable and unfavourable elements.
-2. **Evidence:** what decides the outlook, other contacts, stars on all four animals with their placement rule. The **Counted** rows are exactly the outlook's own reasons (tested). It filters by pillar, or by area of life for the year.
+2. **Evidence:** what decides the outlook, other contacts, stars on all four animals with their placement rule, and the chart's own stars on the year, month and luck pillar. Selecting 大运 says that the year's own stars are not read there. The **Counted** rows are exactly the outlook's own reasons (tested). It filters by pillar, or by area of life for the year.
 3. **Months compared:** one row per month by factor. Choosing one switches the pillars and evidence to it.
 4. **The app's reading,** then **own reading** 自断, saved per profile and year.
 
