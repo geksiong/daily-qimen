@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { annualStars, extraStarBranches, stemStarBranches, YEAR_CYCLE_STARS, type StarYear, type YearStar } from "../annualStars";
+import { annualStars, extraStarBranches, furtherStarBranches, stemStarBranches, YEAR_CYCLE_STARS, YEAR_FURTHER_STARS, type YearFurtherStar, type StarYear, type YearStar } from "../annualStars";
 import { BRANCHES, STEMS, type Branch, type Stem } from "../glossary";
 import { clashes } from "../lookupTables";
 
@@ -7,6 +7,10 @@ const BING_WU: StarYear = { stem: "bing", branch: "wu_branch" };
 const DING_WEI: StarYear = { stem: "ding", branch: "wei" };
 /** For rules that do not depend on the stem. */
 const anyStem = (branch: Branch): StarYear => ({ stem: "jia", branch });
+
+/** Without the further stars, which have their own tests below. */
+const further = new Set<string>(YEAR_FURTHER_STARS);
+const coreStars = (b: Branch, year: StarYear) => { const { cycle, extras } = annualStars(b, year); return { cycle, extras: extras.filter((s) => !further.has(s)) }; };
 
 describe("annual stars", () => {
   it("matches the 丁未 year table in 《协纪辨方书》 卷十八", () => {
@@ -26,7 +30,7 @@ describe("annual stars", () => {
       shen: ["sang_men", "yi_ma", "gu_chen"], you: ["tai_yin", "hong_luan"], xu: ["guan_fu", "hua_gai", "wu_gui"], hai: ["si_fu", "yue_de", "jie_sha"],
     };
     for (const b of BRANCHES) {
-      const { cycle, extras } = annualStars(b, BING_WU);
+      const { cycle, extras } = coreStars(b, BING_WU);
       expect([cycle, ...extras], b).toEqual(chart[b]);
     }
   });
@@ -40,7 +44,7 @@ describe("annual stars", () => {
       shen: ["guan_fu", "wu_gui"], you: ["si_fu", "tao_hua", "sui_he", "yue_de", "tang_fu", "fei_ren"], xu: ["sui_po", "guo_yin"], hai: ["long_de", "hong_luan", "zi_wei"],
     };
     for (const b of BRANCHES) {
-      const { cycle, extras } = annualStars(b, { stem: "jia", branch: "chen" });
+      const { cycle, extras } = coreStars(b, { stem: "jia", branch: "chen" });
       expect([cycle, ...extras], b).toEqual(list[b]);
     }
   });
@@ -67,7 +71,7 @@ describe("annual stars", () => {
       }],
     ];
     for (const [year, rows] of forecasts) for (const b of BRANCHES) {
-      const { cycle, extras } = annualStars(b, year);
+      const { cycle, extras } = coreStars(b, year);
       const [named, unnamed = []] = rows[b];
       expect([cycle, ...extras].sort(), `${year.branch} ${b}`).toEqual([...named, ...unnamed].sort());
     }
@@ -142,8 +146,8 @@ describe("annual stars", () => {
       sui_he: "wu_branch", tian_de: "chen", yue_de: "zi", zi_wei: "yin",
       jie_sha: "shen", zai_sha: "you", sui_sha: "xu", tian_ku: "hai", wu_gui: "hai", ba_zuo: "si",
     });
-    expect(annualStars("shen", DING_WEI).extras).toEqual(["hong_luan", "gu_chen", "jie_sha"]);
-    expect(annualStars("chou", DING_WEI).extras).toEqual(["tang_fu", "fei_ren"]);
+    expect(coreStars("shen", DING_WEI).extras).toEqual(["hong_luan", "gu_chen", "jie_sha"]);
+    expect(coreStars("chou", DING_WEI).extras).toEqual(["tang_fu", "fei_ren"]);
   });
 
   it("follows the 孤辰寡宿歌 for every year", () => {
@@ -193,5 +197,42 @@ describe("annual stars", () => {
 
   it("gives each animal a different cycle star every year", () => {
     for (const y of BRANCHES) expect(new Set(BRANCHES.map((b) => annualStars(b, anyStem(y)).cycle)).size).toBe(YEAR_CYCLE_STARS.length);
+  });
+
+  it("places every further star where the main modern source does in 2022 to 2026", () => {
+    // Every name it gives, star by star, typed from its 2022 and 2023 articles, 2024 list and 2025 and 2026 books (VERIFICATION V2.10), 子 to 亥. "-" is not named that year.
+    // The five years cover all four trios and five stems. Aliases of stars the app already had (小耗 大耗 栏杆 天狗 年符 飞符 咸池 年煞 福星) are in the last rows, against that star.
+    const Z = "子丑寅卯辰巳午未申酉戌亥";
+    const YEARS: StarYear[] = [{ stem: "ren", branch: "yin" }, { stem: "gui", branch: "mao" }, { stem: "jia", branch: "chen" }, { stem: "yi", branch: "si" }, { stem: "bing", branch: "wu_branch" }];
+    const named: [string, YearStar, string][] = [
+      ["剑锋", "jian_feng", "寅卯辰巳午"], ["伏尸", "jian_feng", "寅卯辰巳午"], ["三刑", "san_xing", "巳-辰申午"], ["天空", "tian_kong", "卯辰巳午未"], ["晦气", "tian_kong", "卯辰巳午未"],
+      ["地雌", "di_ci", "辰巳午未申"], ["地丧", "di_ci", "-巳午未申"], ["贯索", "guan_suo", "巳午未申酉"], ["勾神", "guan_suo", "巳午未申酉"], ["三台", "san_tai", "午未申酉戌"],
+      ["暴败", "bao_bai", "酉戌亥子丑"], ["天厄", "bao_bai", "酉戌亥子丑"], ["天雄", "tian_xiong", "戌亥子丑寅"], ["卷舌", "juan_she", "亥子丑寅卯"], ["绞煞", "juan_she", "亥子丑寅卯"],
+      ["陌越", "mo_yue", "丑寅卯辰巳"], ["血刃", "xue_ren", "申未午巳辰"], ["浮沉", "xue_ren", "申-午巳辰"], ["天解", "tian_jie", "申未午-辰"], ["地解", "di_jie", "申申酉酉戌"], ["披头", "pi_tou", "寅丑子亥戌"],
+      ["大煞", "da_sha", "-巳午未寅"], ["飞廉", "da_sha", "戌-午未寅"], ["的煞", "po_sui", "酉巳丑酉巳"], ["破碎", "po_sui", "-巳丑酉巳"], ["黄幡", "huang_fan", "未戌辰丑未"], ["豹尾", "yue_sha", "辰-戌未辰"], ["月煞", "yue_sha", "辰-戌未辰"],
+      ["扳鞍", "pan_an", "未辰丑戌未"], ["阴煞", "pan_an", "未辰丑戌未"], ["指背", "zhi_bei", "寅亥申巳寅"], ["地煞", "zhi_bei", "-亥申巳寅"], ["亡神", "wang_shen", "巳寅亥申巳"], ["天官符", "wang_shen", "-寅亥申巳"],
+      ["金匮", "jin_kui", "午卯子酉午"], ["阳刃", "yang_ren", "子-卯辰午"], ["乙贵", "tian_yi", "卯巳未申酉"], ["玉贵", "yu_tang", "巳卯丑子亥"],
+      ["小耗", "si_fu", "未申酉戌亥"], ["大耗", "sui_po", "申酉戌亥子"], ["栏杆", "sui_po", "申酉戌亥子"], ["天狗", "diao_ke", "子丑寅卯辰"], ["年符", "guan_fu", "午未申酉戌"], ["飞符", "guan_fu", "-未申酉戌"],
+      ["咸池", "tao_hua", "卯子酉午卯"], ["年煞", "tao_hua", "--酉午卯"], ["福星", "fu_de", "亥子丑寅卯"],
+    ];
+    expect(new Set(named.map(([, s]) => s).filter((s) => further.has(s))).size).toBe(YEAR_FURTHER_STARS.length);
+    for (const [name, star, row] of named) YEARS.forEach((year, k) => {
+      if (row[k] === "-") return;
+      const { cycle, extras } = annualStars(BRANCHES[Z.indexOf(row[k]!)]!, year);
+      expect([cycle, ...extras], `${name} ${year.branch}`).toContain(star);
+    });
+  });
+
+  it("follows the tables and verses of 《古今图书集成》 艺术典 卷568 for every year", () => {
+    const Z = "子丑寅卯辰巳午未申酉戌亥", at = (c: string) => BRANCHES[Z.indexOf(c)]!;
+    const byBranch: Partial<Record<YearFurtherStar, string>> = {
+      jian_feng: "子丑寅卯辰巳午未申酉戌亥", san_xing: "卯戌巳子辰申午丑寅酉未亥", tian_kong: "丑寅卯辰巳午未申酉戌亥子", di_ci: "寅卯辰巳午未申酉戌亥子丑", guan_suo: "卯辰巳午未申酉戌亥子丑寅",
+      bao_bai: "未申酉戌亥子丑寅卯辰巳午", tian_xiong: "申酉戌亥子丑寅卯辰巳午未", juan_she: "酉戌亥子丑寅卯辰巳午未申", mo_yue: "亥子丑寅卯辰巳午未申酉戌", xue_ren: "戌酉申未午巳辰卯寅丑子亥",
+      tian_jie: "戌酉申未午巳辰卯寅丑子亥", di_jie: "未未申申酉酉戌戌亥亥午午", pi_tou: "辰卯寅丑子亥戌酉申未午巳", da_sha: "申酉戌巳午未寅卯辰亥子丑", po_sui: "巳丑酉巳丑酉巳丑酉巳丑酉",
+      huang_fan: "辰丑未戌辰丑未戌辰丑未戌", yue_sha: "戌未辰丑戌未辰丑戌未辰丑", wang_shen: "亥申巳寅亥申巳寅亥申巳寅",
+    };
+    for (const [star, row] of Object.entries(byBranch)) BRANCHES.forEach((b, i) => expect(furtherStarBranches(anyStem(b))[star as YearFurtherStar], `${star} ${b}`).toBe(at(row[i]!)));
+    const byStem: Partial<Record<YearFurtherStar, string>> = { yang_ren: "卯辰午未午未酉戌子丑", tian_yi: "未申酉亥丑子丑寅卯巳", yu_tang: "丑子亥酉未申未午巳卯" };
+    for (const [star, row] of Object.entries(byStem)) STEMS.forEach((s, i) => expect(furtherStarBranches({ stem: s, branch: "zi" })[star as YearFurtherStar], `${star} ${s}`).toBe(at(row[i]!)));
   });
 });

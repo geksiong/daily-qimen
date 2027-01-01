@@ -1,5 +1,5 @@
 /** Plain statement of how a year star reached an animal, for Practitioner mode (DOMAIN §3.6). */
-import { YEAR_CYCLE_STARS, extraStarBranches, stemStarBranches, type StarYear, type YearExtraStar, type YearStar, type YearStemStar } from "@/engine/annualStars";
+import { YEAR_CYCLE_STARS, YEAR_FURTHER_STARS, extraStarBranches, furtherStarBranches, stemStarBranches, type StarYear, type YearExtraStar, type YearFurtherStar, type YearStar, type YearStemStar } from "@/engine/annualStars";
 import { THREE_HARMONY } from "@/engine/baziEngine";
 import { BRANCHES, BRANCH_INFO, STEM_INFO, type Branch, type Stem } from "@/engine/glossary";
 import type { Natal } from "@/engine/natal";
@@ -10,12 +10,46 @@ const zh = (b: Branch) => BRANCH_INFO[b].hanzi;
 /** Year stems where the verse and the 食神 rule put 文昌 on different branches (VERIFICATION V2.10). */
 const UNSETTLED_WEN_CHANG: readonly Stem[] = ["bing", "ding", "xin"];
 
+/** How each further star is placed. Those set by the year stem are in `BY_STEM`. */
+const FURTHER_RULE: Record<YearFurtherStar, string> = {
+  jian_feng: "On the year branch itself, with 太岁",
+  san_xing: "The branch the year branch punishes (刑)",
+  tian_kong: "Share the branch of 太阳, 1 forward from the year branch",
+  di_ci: "Share the branch of 丧门, 2 forward from the year branch",
+  guan_suo: "Share the branch of 太阴, 3 forward from the year branch",
+  san_tai: "Shares the branch of 官符, 4 forward from the year branch",
+  bao_bai: "Share the branch of 龙德, 7 forward from the year branch",
+  tian_xiong: "Shares the branch of 白虎, 8 forward from the year branch",
+  juan_she: "Share the branch of 福德, 9 forward from the year branch",
+  mo_yue: "Shares the branch of 病符, 11 forward from the year branch",
+  xue_ren: "Start at 戌 in a 子 year and move back one branch each year",
+  tian_jie: "Starts at 戌 in a 子 year and moves back one branch each year",
+  di_jie: "One branch for each pair of years: 子丑 未, 寅卯 申, 辰巳 酉, 午未 戌, 申酉 亥, 戌亥 午",
+  pi_tou: "Starts at 辰 in a 子 year and moves back one branch each year",
+  da_sha: "From the 大煞 (飞廉) table by year branch",
+  po_sui: "巳 in 子午卯酉 years, 酉 in 寅申巳亥 years, 丑 in 辰戌丑未 years",
+  huang_fan: "From the table in 卷568, by year branch",
+  yue_sha: "Opposite the storage branch of the year's 三合 trio",
+  pan_an: "1 branch after the middle of the year's 三合 trio",
+  zhi_bei: "The first branch of the year's 三合 trio",
+  wang_shen: "1 branch before the middle of the year's 三合 trio",
+  jin_kui: "With 将星, the middle branch of the year's 三合 trio",
+  yang_ren: "Provisional, as sources differ. 1 branch after the 禄 of the year stem",
+  tian_yi: "The day 贵人 (昼贵) of the year stem",
+  yu_tang: "Provisional, as sources differ. The night 贵人 (夜贵) of the year stem",
+};
+const BY_STEM: readonly YearFurtherStar[] = ["yang_ren", "tian_yi", "yu_tang"];
+
 export function starRule(star: YearStar, { stem, branch: year }: StarYear): string {
   const step = (YEAR_CYCLE_STARS as readonly string[]).indexOf(star);
   const i = BRANCHES.indexOf(year);
   if (step === 0) return `On the year branch itself, ${zh(year)}. The twelve-star cycle starts here.`;
   if (step > 0) return `${step} ${step === 1 ? "branch" : "branches"} forward from the year branch: ${zh(year)} → ${zh(BRANCHES[(i + step) % 12]!)}.`;
 
+  if ((YEAR_FURTHER_STARS as readonly string[]).includes(star)) {
+    const s = star as YearFurtherStar;
+    return `${FURTHER_RULE[s]}: ${BY_STEM.includes(s) ? STEM_INFO[stem].hanzi : zh(year)} → ${zh(furtherStarBranches({ stem, branch: year })[s])}.`;
+  }
   const at = { ...extraStarBranches(year), ...stemStarBranches(stem) };
   const extra = star as YearExtraStar | YearStemStar;
   const target = zh(at[extra]);

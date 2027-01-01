@@ -1,6 +1,5 @@
-import { DEBATED_COPY, easeNote, EFFECT_MARK, PILLAR_AREA, TEN_GOD_THEME } from "@/content/annualForecastCopy";
-import { SLOT_LABEL } from "@/content/interactionCopy";
-import { BRANCH_INFO, ELEMENT_INFO, TEN_GOD_INFO } from "@/engine/glossary";
+import { DEBATED_COPY, easeNote, EFFECT_MARK, TEN_GOD_THEME } from "@/content/annualForecastCopy";
+import { ELEMENT_INFO, TEN_GOD_INFO } from "@/engine/glossary";
 import type { PillarContact, PillarReading } from "@/engine/yearPillars";
 import { Bilingual } from "../ui/Bilingual";
 import { Zh } from "../ui/Zh";
@@ -33,52 +32,37 @@ export function contactText(c: PillarContact): [string, string] {
   }
 }
 
-/** The year branch against each natal pillar: life area, Ten God, and whether the contact helps. */
-export function YearPillars({ readings }: { readings: PillarReading[] }) {
+/** How the year meets one natal animal, in technical terms: contacts, their Ten God theme, then what schools dispute. */
+export function PillarContacts({ reading: r }: { reading: PillarReading }) {
   return (
-    <ul className="grid gap-4 md:grid-cols-2">
-      {readings.map((r) => (
-        <li key={r.slot} className="space-y-3 rounded-[var(--radius-card)] border border-hairline bg-paper-raised p-5 text-sm">
-          <div>
-            <h3 className="flex flex-wrap items-baseline gap-x-2">
-              <Zh serif className={`text-xl el-${BRANCH_INFO[r.branch].element}`}>{BRANCH_INFO[r.branch].hanzi}</Zh>
-              <span>{SLOT_LABEL[r.slot][1]} pillar, {BRANCH_INFO[r.branch].animal}</span>
-            </h3>
-            <p className="text-xs text-ink-soft">{PILLAR_AREA[r.slot]}</p>
-          </div>
-          {r.contacts.length === 0
-            ? <p className="text-ink-soft">No clash or combination with the year.</p>
-            : (
-              <ul className="space-y-1.5">
-                {r.contacts.map((c) => {
-                  const e = EFFECT_MARK[c.effect];
-                  const [hanzi, text] = contactText(c);
-                  return (
-                    <li key={c.type} className="flex gap-2">
-                      <span aria-hidden className={`w-3 shrink-0 text-center ${e.tone}`}>{e.mark}</span>
-                      <span><span className="sr-only">{e.label}</span><Zh className="mr-1.5 text-ink-soft">{hanzi}</Zh>{text}
-                        {c.type === "clash" && c.easedBy.length > 0 && <span className="mt-1 block text-xs text-ink-soft"><Zh>贪合忘冲</Zh> {easeNote(c.easedBy, "year")}</span>}
-                      </span>
-                    </li>
-                  );
-                })}
-              </ul>
-            )}
-          {r.contacts.length > 0 && (
+    <div className="space-y-3">
+      {r.contacts.length === 0
+        ? <p className="text-ink-soft">No clash or combination with the year.</p>
+        : (
+          <>
+            <ul className="space-y-1.5">
+              {r.contacts.map((c) => {
+                const e = EFFECT_MARK[c.effect];
+                const [hanzi, text] = contactText(c);
+                return (
+                  <li key={c.type} className="flex gap-2">
+                    <span aria-hidden className={`w-3 shrink-0 text-center ${e.tone}`}>{e.mark}</span>
+                    <span><span className="sr-only">{e.label}</span><Zh className="mr-1.5 text-ink-soft">{hanzi}</Zh>{text}
+                      {c.type === "clash" && c.easedBy.length > 0 && <span className="mt-1 block text-xs text-ink-soft"><Zh>贪合忘冲</Zh> {easeNote(c.easedBy, "year")}</span>}
+                    </span>
+                  </li>
+                );
+              })}
+            </ul>
             <p className="text-ink-soft">
               Theme: <Bilingual hanzi={TEN_GOD_INFO[r.tenGod].hanzi} english={TEN_GOD_INFO[r.tenGod].english} />. {TEN_GOD_THEME[r.tenGod].theme}
             </p>
-          )}
-          {r.debated.map((d) => {
-            const c = DEBATED_COPY[d.type === "harm" ? "harm" : d.kind];
-            return (
-              <p key={d.type} className="border-t border-hairline pt-3 text-xs text-ink-soft">
-                <Bilingual hanzi={c.hanzi} english={c.english} /> (schools differ): {c.meaning}
-              </p>
-            );
-          })}
-        </li>
-      ))}
-    </ul>
+          </>
+        )}
+      {r.debated.map((d) => {
+        const c = DEBATED_COPY[d.type === "harm" ? "harm" : d.kind];
+        return <p key={d.type} className="text-xs text-ink-soft"><Bilingual hanzi={c.hanzi} english={c.english} /> (schools differ): {c.meaning}</p>;
+      })}
+    </div>
   );
 }

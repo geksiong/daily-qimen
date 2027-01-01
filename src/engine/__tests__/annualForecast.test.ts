@@ -54,8 +54,8 @@ describe("annual forecast", () => {
     expect(f.reasons.slice(0, 2)).toMatchObject([{ rule: "stem", element: "fire", favourable: false }, { rule: "branch", element: "earth", favourable: false }]);
     expect(f.outlook).toBe("challenging");
     expect(f.taiSui).toEqual([]);
-    expect(f.stars).toEqual({ cycle: "bai_hu", extras: ["jiang_xing"] }); // Rabbit in a Goat year
-    expect(forecastExport(f).annual_stars).toEqual({ main: "bai_hu", others: ["jiang_xing"] });
+    expect(f.stars).toEqual({ cycle: "bai_hu", extras: ["jiang_xing", "tian_xiong", "xue_ren", "tian_jie", "da_sha", "jin_kui"] }); // Rabbit in a Goat year
+    expect(forecastExport(f).annual_stars).toEqual({ main: "bai_hu", others: ["jiang_xing", "tian_xiong", "xue_ren", "tian_jie", "da_sha", "jin_kui"] });
     expect(f.interactions.every((i) => i.members.some((m) => m.key === "transit.year"))).toBe(true);
     // 未 pairs with 午 (day and hour) and harms 子 (month).
     expect(f.interactions.filter((i) => i.type === "six_combo").map((i) => i.members[0]!.key)).toEqual(["natal.day", "natal.hour"]);

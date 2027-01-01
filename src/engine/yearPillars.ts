@@ -3,6 +3,7 @@
  * reasons (§3.5), so this never disagrees with it or judges anything new.
  */
 import type { Effect, OutlookReason } from "./annualForecast";
+import { annualStars, type AnnualStars, type StarYear } from "./annualStars";
 import { branchesHarm, branchesPunish, PUNISH_GROUPS, SLOTS, tenGodOf, type Interaction, type PunishmentKind, type Slot } from "./baziEngine";
 import type { Branch, Element, TenGod } from "./glossary";
 import type { Natal } from "./natal";
@@ -30,11 +31,14 @@ export interface PillarReading {
   tenGod: TenGod;
   contacts: PillarContact[];
   debated: DebatedContact[];
+  /** Stars the year places on this pillar's animal (§3.6). Shown only; they have no effect. */
+  stars: AnnualStars;
 }
 
 export function yearAgainstPillars(
-  natal: Natal, year: Branch, interactions: readonly Interaction[], reasons: readonly OutlookReason[],
+  natal: Natal, yearPillar: StarYear, interactions: readonly Interaction[], reasons: readonly OutlookReason[],
 ): PillarReading[] {
+  const year = yearPillar.branch;
   const clash = reasons.find((r) => r.rule === "clash");
   const lead = reasons.find((r) => r.rule === "branch");
 
@@ -71,6 +75,6 @@ export function yearAgainstPillars(
     }
     if (branchesHarm(branch, year)) debated.push({ type: "harm" });
 
-    return [{ slot, branch, tenGod: tenGodOf(natal.pillars.day.stem, hiddenStemsOf(branch)[0]!.stem), contacts, debated }];
+    return [{ slot, branch, tenGod: tenGodOf(natal.pillars.day.stem, hiddenStemsOf(branch)[0]!.stem), contacts, debated, stars: annualStars(branch, yearPillar) }];
   });
 }

@@ -48,7 +48,7 @@ describe("year against pillars (DOMAIN §3.8)", () => {
   });
 
   it("is exported, and leaves out an unknown hour", () => {
-    expect(forecastExport(annualForecast(natal, 2027)).against_pillars[1]).toEqual({ pillar: "natal.month", ten_god: "zheng_cai", contacts: [], schools_differ: [{ type: "harm" }] });
+    expect(forecastExport(annualForecast(natal, 2027)).against_pillars[1]).toEqual({ pillar: "natal.month", ten_god: "zheng_cai", contacts: [], schools_differ: [{ type: "harm" }], annual_stars: { main: "si_fu", others: ["tao_hua", "yue_de"] } });
     expect(annualForecast(computeNatal({ ...birth, time: null }, DEFAULT_SCHOOL_CONFIG), 2027).pillars.map((p) => p.slot)).toEqual(["year", "month", "day"]);
   });
 });

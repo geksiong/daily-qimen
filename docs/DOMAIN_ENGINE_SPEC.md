@@ -183,7 +183,7 @@ Interactions are computed natal↔natal, and natal↔transit (Da Yun, Liu Nian, 
 - **Special events:** 伏吟 (same pillar as a natal pillar), 反吟 (branches clash and one stem's element controls the other's), 岁运并临 (year pillar = luck pillar). When only the branch repeats the luck pillar's, the forecast notes 同支 (`repeatsLuckBranch`, app wording, V2.12); it does not move the outlook.
 
 ### 3.6 Annual stars (`src/engine/annualStars.ts`)
-Placement by the year pillar (its branch, or its stem where stated), compared with the birth-year branch (VERIFICATION V2.10). Shown on the annual forecast under Tai Sui and included in Copy-for-AI; the main star also appears on Today (`yearStar`, by the Li Chun year); not an input to the outlook (§3.5) or the Today signals (§5).
+Placement by the year pillar (its branch, or its stem where stated), compared with the birth-year branch (VERIFICATION V2.10) and, on the annual forecast, with the other three natal branches (§3.8, V2.12). Shown there by animal and included in Copy-for-AI; the main star also appears on Today (`yearStar`, by the Li Chun year); not an input to the outlook (§3.5) or the Today signals (§5).
 - **Twelve-star cycle**, one branch each, forward from the year branch: 太岁, 太阳, 丧门, 太阴, 官符, 死符, 岁破, 龙德, 白虎, 福德, 吊客, 病符.
 - **红鸾** is 卯 in a 子 year and moves backward; **天喜** is opposite it. (《三命通会》 卷三 also has a seasonal 天喜, not used.)
 - **驿马, 桃花, 将星, 华盖** come from the year branch's trio: the opposite of its first branch, its 沐浴 branch, its middle and its storage branch.
@@ -206,7 +206,26 @@ Placement by the year pillar (its branch, or its stem where stated), compared wi
 \* The 禄 of the stem's 食神, following the main modern source, not the verse, which gives 申, 酉 and 戌 for 丙, 丁 and 辛. 文昌 is marked provisional in those years, because sources differ (V2.10).
 
 - **飞刃** shares a branch with 唐符. Provisional: the main modern source's 2022, 2024, 2025 and 2026 lists and 卷568 agree, its 2023 one does not name it, and two 2027 lists differ.
-- **Not placed, because sources differ (V2.10):** 羊刃, 玉堂.
+- **Further stars** (`YEAR_FURTHER_STARS`): the rest of the main modern source's yearly stars, 25 entries. Names that always fall together and are read together share one entry.
+
+| Entry | Place |
+|---|---|
+| 剑锋 伏尸; 天空 晦气; 地雌 地丧; 贯索 勾神; 三台 | The year branch itself; +1; +2; +3; +4 |
+| 暴败 天厄; 天雄; 卷舌 绞煞; 陌越 | +7; +8; +9; +11 |
+| 血刃 浮沉; 天解 | 戌 in a 子 year, backward |
+| 披头 | 辰 in a 子 year, backward |
+| 地解 | 子丑 未, 寅卯 申, 辰巳 酉, 午未 戌, 申酉 亥, 戌亥 午 |
+| 三刑 | The branch the year branch punishes |
+| 大煞 飞廉 | 子 to 亥: 申酉戌巳午未寅卯辰亥子丑 |
+| 的煞 破碎 | 子午卯酉 巳, 寅申巳亥 酉, 辰戌丑未 丑 |
+| 黄幡 | 子 to 亥: 辰丑未戌, repeated. 未 in a 午 year is printed so in the book, though its 豹尾 row implies 戌 |
+| 金匮; 扳鞍 阴煞; 亡神 天官符 | The middle of the year's trio; 1 after it; 1 before it |
+| 指背 地煞; 月煞 豹尾 | The first branch of the trio; opposite its storage branch |
+| 阳刃 | 1 after the 禄 of the year stem. Provisional |
+| 乙贵 (天乙, 昼贵) | 甲 to 癸: 未申酉亥丑子丑寅卯巳 |
+| 玉贵 (玉堂, 夜贵) | 甲 to 癸: 丑子亥酉未申未午巳卯. Provisional |
+
+- **Same star under another name, so not added:** 小耗 (死符), 大耗 栏杆 (岁破), 福星 (福德), 天狗 (吊客), 年符 飞符 (官符), 咸池 年煞 (桃花). 六害 is the Tai Sui harm relation.
 
 ### 3.7 Personal stars (`src/engine/personalStars.ts`)
 Stars the natal chart places on a branch, reported when the year or month branch matches (VERIFICATION V2.11). Shown on the annual forecast and in Copy-for-AI; not an input to the outlook (§3.5).
@@ -218,9 +237,10 @@ Stars the natal chart places on a branch, reported when the year or month branch
 
 ### 3.8 Year against pillars (`src/engine/yearPillars.ts`)
 The year branch against each natal branch (VERIFICATION V2.12). Shown on the annual forecast and in Copy-for-AI (`against_pillars`). It restates §3.5 by pillar and adds nothing to the outlook.
-- **Area:** year = ancestors; month = parents, siblings; day branch = partner, home; hour = children. **Theme:** Ten God of the natal branch's main hidden stem.
+- **Area:** year = family background, social circle; month = career, parents, siblings; day branch = partner, home; hour = children, juniors, projects, assets. **Theme:** Ten God of the natal branch's main hidden stem.
 - **Clash:** result and effect come from §3.5 step 4. **Full 三合 / 三会:** the effect comes from step 2; a group that step does not use is noted only.
 - **Noted only (effect 0):** 六合 (transits never transform, so 合而不化，反为羁绊), half 三合, and a repeated branch.
+- **Stars:** the §3.6 stars on each pillar's branch, not only the birth year's. Shown only, no effect. Life areas (§3.9) still use the birth-year stars.
 - **刑, 害:** listed separately as "schools differ", with no effect. 破 is not shown here, only under Tai Sui.
 
 ### 3.9 Life areas (`src/engine/lifeAreas.ts`)

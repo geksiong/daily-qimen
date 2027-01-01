@@ -3,7 +3,7 @@
  * Every row says whether the app counted it. The counted rows are exactly the outlook's own reasons (DOMAIN §3.5).
  */
 import { DEBATED_COPY, easeNote, PERSONAL_STAR_COPY, SPECIAL_COPY, STAR_COPY, TAI_SUI_COPY } from "@/content/annualForecastCopy";
-import { INTERACTION_TEXT, POSITIVE_INTERACTIONS } from "@/content/interactionCopy";
+import { INTERACTION_TEXT, POSITIVE_INTERACTIONS, SLOT_LABEL } from "@/content/interactionCopy";
 import type { AnnualForecast, OutlookReason, TransitReading } from "@/engine/annualForecast";
 import { SLOTS } from "@/engine/baziEngine";
 import { BRANCH_INFO, ELEMENT_INFO, STEM_INFO, TEN_GOD_INFO } from "@/engine/glossary";
@@ -93,7 +93,17 @@ export function forecastEvidence(f: AnnualForecast, natal: Natal, month: Transit
   const starAreas = (s: AreaStar) => LIFE_AREAS.filter((a) => AREA_STARS[a].includes(s));
   if (!month) {
     for (const t of f.taiSui) add({ id: `tai_sui_${t}`, group: "stars", hanzi: TAI_SUI_COPY[t].hanzi, english: `Tai Sui: ${TAI_SUI_COPY[t].english}`, finding: `Year ${BRANCH_INFO[f.pillar.branch].hanzi} against your birth-year ${BRANCH_INFO[natal.pillars.year.branch].hanzi}.`, effect: 0, weight: "reference", pillars: [self, "natal.year"] });
-    for (const s of [f.stars.cycle, ...f.stars.extras]) add({ id: `star_${s}`, group: "stars", hanzi: STAR_COPY[s].hanzi, english: STAR_COPY[s].english, finding: `${STAR_COPY[s].meaning} 起例: ${starRule(s, f.pillar)}`, effect: 0, weight: "reference", pillars: [self, "natal.year"], areas: starAreas(s) });
+    // All four animals (§3.8). Pillars that share an animal share its stars, so they share the row. Off the year pillar, the pillar gives the area.
+    for (const p of f.pillars) {
+      const same = f.pillars.filter((q) => q.branch === p.branch);
+      if (same[0] !== p) continue;
+      const keys = same.map((q) => `natal.${q.slot}`), { hanzi, animal } = BRANCH_INFO[p.branch];
+      for (const s of [p.stars.cycle, ...p.stars.extras]) add({
+        id: `star_${p.slot}_${s}`, group: "stars", hanzi: STAR_COPY[s].hanzi, english: `${STAR_COPY[s].english}, on your ${same.map((q) => SLOT_LABEL[q.slot][1].toLowerCase()).join(" and ")} animal`,
+        finding: `On ${hanzi} ${animal}. ${STAR_COPY[s].meaning} 起例: ${starRule(s, f.pillar)}`, effect: 0, weight: "reference", pillars: [self, ...keys],
+        areas: [...new Set([...(p.slot === "year" ? starAreas(s) : []), ...slotAreas(keys)])],
+      });
+    }
   }
   for (const h of r.personal) add({
     id: `personal_${h.star}`, group: "stars", hanzi: PERSONAL_STAR_COPY[h.star].hanzi, english: `${PERSONAL_STAR_COPY[h.star].english}, from your chart`, finding: `${PERSONAL_STAR_COPY[h.star].meaning} 起例: ${personalStarRule(h.star, natal)}`,

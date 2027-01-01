@@ -266,7 +266,7 @@ export interface AnnualForecast extends TransitReading {
   taiSui: TaiSuiRelation[];
   /** Stars the year places on the birth-year animal. Shown only; they do not move the outlook. */
   stars: AnnualStars;
-  /** The year branch against each natal branch (§3.8). Restates the outlook's reasons by pillar. */
+  /** The year against each of the four natal animals (§3.8): the outlook's reasons by pillar, and the year's stars on each. */
   pillars: PillarReading[];
   /** The same findings by area of life (§3.9). Judges nothing new. */
   areas: AreaReading[];
@@ -325,7 +325,7 @@ export function annualForecast(natal: Natal, year: number): AnnualForecast {
   });
 
   const reading = read("transit.year", pillar, start, end, natal, luck, null);
-  const pillars = yearAgainstPillars(natal, pillar.branch, reading.interactions, reading.reasons);
+  const pillars = yearAgainstPillars(natal, pillar, reading.interactions, reading.reasons);
   const stars = annualStars(natal.pillars.year.branch, pillar);
   return {
     year,
@@ -402,7 +402,7 @@ export function forecastExport(f: AnnualForecast) {
     ...reading(f),
     tai_sui: f.taiSui,
     annual_stars: { main: f.stars.cycle, others: f.stars.extras },
-    against_pillars: f.pillars.map((p) => ({ pillar: `natal.${p.slot}`, ten_god: p.tenGod, contacts: p.contacts, schools_differ: p.debated })),
+    against_pillars: f.pillars.map((p) => ({ pillar: `natal.${p.slot}`, ten_god: p.tenGod, contacts: p.contacts, schools_differ: p.debated, annual_stars: { main: p.stars.cycle, others: p.stars.extras } })),
     life_areas: f.areas.map((a) => ({
       area: a.area, status: a.status,
       reasons: a.reasons.map((x) => ({ effect: x.effect, reason: x.type === "ten_god" ? `${x.from}: ${x.god ?? `${x.family} group`}` : x.type === "contact" ? `natal.${x.slot}: ${x.contact.type}` : `star: ${x.star}` })),

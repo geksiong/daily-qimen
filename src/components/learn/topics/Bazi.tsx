@@ -156,8 +156,8 @@ export function Bazi() {
           The later steps can each move it up or down. When a clashed branch, or the year itself, also pairs with another branch, some schools say the clash is forgotten (贪合忘冲); the app notes this but does not count it. Months use the first four steps. They leave out the fifth and the two rules about the year stem, because those already count towards the year.
         </p>
         <p>
-          &ldquo;The year against your pillars&rdquo; compares the year&rsquo;s animal with all four of yours. The pillar shows the area of life: year for ancestors, month for parents
-          and siblings, day for partner and home, hour for children. Clashes and full groups use steps 2 and 3. A pairing (六合) with the year is only noted, because
+          &ldquo;Your four animals&rdquo; compares the year&rsquo;s animal with all four of yours. The pillar shows the area of life: year for family background and social circle, month for career, parents
+          and siblings, day for partner and home, hour for children, juniors, projects and assets. Clashes and full groups use steps 2 and 3. A pairing (六合) with the year is only noted, because
           one that does not transform ties things up (羁绊). Punishments (刑) and harms (害) are shown as &ldquo;schools differ&rdquo;: 《三命通会》 describes them, while 《滴天髓阐微》 rejects them.
         </p>
         <p>
@@ -170,7 +170,7 @@ export function Bazi() {
           harm (害) or destruction (破). It is shown separately. A clash can still count under step 3, by the element it affects.
         </p>
         <p>
-          The stars of the year (流年神煞, Liúnián Shénshà) also depend only on your birth-year animal. Each animal gets one star from a cycle of twelve,
+          The stars of the year (流年神煞, Liúnián Shénshà) are placed on animals, and your chart has four. Most published forecasts read only the birth-year animal; reading the stars on the month, day and hour animals too, each for its own area of life, is modern practice. Each animal gets one star from a cycle of twelve,
           and some get others, such as Red Phoenix (红鸾) or Travelling Horse (驿马). Most are placed by the year&rsquo;s animal; a few, such as Literary Star (文昌), by its stem. They add colour and do not change the outlook.
         </p>
         <p>

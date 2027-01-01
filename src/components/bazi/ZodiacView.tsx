@@ -6,6 +6,9 @@ import { useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { baziYearAt, liChunOf, pillarEnglish, taiSuiRelations, yearPillarOf } from "@/engine/annualForecast";
 import { annualStars } from "@/engine/annualStars";
+import { SLOTS, type Slot } from "@/engine/baziEngine";
+import { PILLAR_AREA } from "@/content/annualForecastCopy";
+import { SLOT_LABEL } from "@/content/interactionCopy";
 import { BRANCHES, BRANCH_INFO, type Branch } from "@/engine/glossary";
 import { computeNatal } from "@/engine/natal";
 import { useData } from "../DataProvider";
@@ -32,13 +35,16 @@ export function ZodiacView() {
   useEffect(() => { setNowMs(Date.now()); }, []); // eslint-disable-line react-hooks/set-state-in-effect -- client clock
 
   const mine = useMemo(() => {
-    if (!activeProfile) return null;
+    if (!activeProfile) return [];
     try {
-      return computeNatal({ date: activeProfile.birthDate, time: activeProfile.birthTime, zone: activeProfile.birthTz, longitude: activeProfile.birthLng, luckDirectionBasis: activeProfile.luckDirectionBasis }, activeProfile.schoolConfig).pillars.year.branch;
-    } catch { return null; }
+      const { pillars } = computeNatal({ date: activeProfile.birthDate, time: activeProfile.birthTime, zone: activeProfile.birthTz, longitude: activeProfile.birthLng, luckDirectionBasis: activeProfile.luckDirectionBasis }, activeProfile.schoolConfig);
+      return SLOTS.flatMap((slot) => (pillars[slot] ? [{ slot, branch: pillars[slot].branch }] : []));
+    } catch { return []; }
   }, [activeProfile]);
 
   if (nowMs === null) return null;
+  const slotsOf = (b: Branch): Slot[] => mine.filter((m) => m.branch === b).map((m) => m.slot);
+  const slotNames = (b: Branch) => slotsOf(b).map((s) => SLOT_LABEL[s][1]).join(", ");
   const thisYear = baziYearAt(nowMs);
   const valid = requested !== null && /^\d{4}$/.test(requested) && +requested >= FIRST_YEAR && +requested <= LAST_YEAR;
   const year = valid ? +requested! : thisYear;
@@ -66,15 +72,17 @@ export function ZodiacView() {
         <p className="text-sm"><Zh serif className="mr-2 text-xl">{pillar.hanzi}</Zh>{pillarEnglish(pillar)}, {date(liChunOf(year))} – {date(liChunOf(year + 1))}</p>
         <nav aria-label="Animals" className="grid grid-cols-4 gap-2 sm:grid-cols-6 lg:grid-cols-12">
           {BRANCHES.map((b) => (
-            <a key={b} href={`#${b}`} className={`rounded-[var(--radius-card)] border bg-paper-raised px-1 py-2 text-center hover:border-ink-faint ${b === mine ? "border-ink" : "border-hairline"}`}>
+            <a key={b} href={`#${b}`} className={`rounded-[var(--radius-card)] border bg-paper-raised px-1 py-2 text-center hover:border-ink-faint ${slotsOf(b).length ? "border-ink" : "border-hairline"}`}>
               <ZodiacSeal branch={b} className="mx-auto mb-1" />
               <Zh serif className="block text-lg">{ANIMAL_HANZI[b]}</Zh>
-              <span className="text-xs text-ink-soft">{BRANCH_INFO[b].animal}{b === mine && <span className="sr-only"> (yours)</span>}</span>
+              <span className="text-xs text-ink-soft">{BRANCH_INFO[b].animal}</span>
+              {slotsOf(b).length > 0 && <span className="block text-xs font-medium"><span className="sr-only">Yours: </span>{slotNames(b)}</span>}
             </a>
           ))}
         </nav>
         <p className="text-xs text-ink-soft">
           Animal years start at Li Chun (<Zh>立春</Zh>), around 4 February, not at Lunar New Year. If you were born in January or early February, your animal may be the one before.
+          {mine.length > 0 && <>{" "}Your chart has an animal in each pillar, marked Year, Month, Day and Hour here. <Link href={`/bazi/forecast/?year=${year}`} className="underline underline-offset-2">See what they mean together in your {year} forecast</Link>.{" "}</>}
           The stars are a general guide shared by everyone born under an animal. Star positions follow classical tables, except Purple Star (<Zh>紫微</Zh>), which follows modern practice; the advice is this app&rsquo;s own.
         </p>
       </div>
@@ -90,7 +98,7 @@ export function ZodiacView() {
                   <Zh serif className="text-2xl">{ANIMAL_HANZI[b]}</Zh>
                   <span className="text-lg">{BRANCH_INFO[b].animal}</span>
                   <Zh className="text-sm text-ink-soft">{BRANCH_INFO[b].hanzi}</Zh>
-                  {b === mine && <span className="rounded-full border border-ink px-2 py-0.5 text-xs">Your animal</span>}
+                  {slotsOf(b).map((s) => <span key={s} className="rounded-full border border-ink px-2 py-0.5 text-xs">Your {SLOT_LABEL[s][1].toLowerCase()} animal: {PILLAR_AREA[s].toLowerCase()}</span>)}
                 </h2>
                 <p className="mt-1 text-xs tabular-nums text-ink-soft">Born {birthYears(b, thisYear).join(", ")}</p>
               </div>

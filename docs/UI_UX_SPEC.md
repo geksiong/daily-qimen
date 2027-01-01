@@ -177,15 +177,16 @@ Two columns from 1280px, one below that.
 ### 3.3 Annual forecast, Advisor
 `AdvisorForecast.tsx`, text from `yearAnswer.ts`. No Chinese or technical terms until the basis or a "Why?" is opened.
 1. **Answer card:** headline; calendar months for bigger steps and for pacing (only those not over); **What the charts say** (the year, you, the decade); **Practical suggestions**, labelled as the app's own words.
-2. **Areas of life:** status and advice, with the reasons under "Why?".
-3. **Month by month:** easier, even or slower. Choosing a month describes it.
-4. **Worth knowing:** new decade, birth animal, personal stars on the year, parts of the home not to dig up. None changes the answer.
-5. **See the full basis** (`ForecastBasis.tsx`): outlook reasons, decade, Tai Sui and stars, sectors, personal stars, the year against each pillar.
+2. **Your four animals** (`FourAnimals.tsx`, `animalReadings.ts`): one card per natal animal, year to hour, headed by its area of life. A label appears only when an effect counted in the outlook falls on that animal (§3.8 of DOMAIN). The advice is for the main star in that area of life; the year's stars on it appear as plain themes for that area (`starAreaCopy.ts`), at most four helpful and four to watch, then a count of the rest, never by name, until "Why" is opened, which adds each star's advice for the area.
+3. **Your year by topic:** status and advice, with the reasons under "Why?".
+4. **Month by month:** easier, even or slower. Choosing a month describes it.
+5. **Worth knowing:** new decade, personal stars on the year, parts of the home not to dig up. None changes the answer.
+6. **See the full basis** (`ForecastBasis.tsx`): outlook reasons, decade, sectors, personal stars, combinations and clashes.
 
 ### 3.4 Annual forecast, Practitioner
 `PractitionerForecast.tsx`, rows from `forecastEvidence.ts`.
 1. **Pillars** beside 大运 流年 (and 流月 when a month is chosen), with favourable and unfavourable elements.
-2. **Evidence:** what decides the outlook, other contacts, stars with their placement rule. The **Counted** rows are exactly the outlook's own reasons (tested). It filters by pillar, or by area of life for the year.
+2. **Evidence:** what decides the outlook, other contacts, stars on all four animals with their placement rule. The **Counted** rows are exactly the outlook's own reasons (tested). It filters by pillar, or by area of life for the year.
 3. **Months compared:** one row per month by factor. Choosing one switches the pillars and evidence to it.
 4. **The app's reading,** then **own reading** 自断, saved per profile and year.
 
@@ -238,7 +239,7 @@ Two columns from 1280px, one below that.
 - **Empty states:** no profile → onboarding; no journal entries → "Cast a chart and tap Save"; date finder with no results → "No qualifying dates. Try 90 days or another intent."
 - **Unknown birth time:** BaZi shows a dashed, empty hour pillar with "Add birth time" and an "approximate" badge on Da Yun.
 
-- **BaZi tabs:** `命盘 Chart` (`/bazi/`) `流年 Annual forecast` (`/bazi/forecast/`) and `生肖 Zodiac` (`/bazi/zodiac/`) sit above the page title on all three pages. Zodiac shows the year's Tai Sui relations and stars for all twelve animals, needs no profile, and marks the active profile's animal. The year strip under the luck pillars marks each year 顺 / 平 / 慎 (with ↑ or ↓ when a mixed year leans) and links to its forecast.
+- **BaZi tabs:** `命盘 Chart` (`/bazi/`) `流年 Annual forecast` (`/bazi/forecast/`) and `生肖 Zodiac` (`/bazi/zodiac/`) sit above the page title on all three pages. Zodiac shows the year's Tai Sui relations and stars for all twelve animals, needs no profile, and marks all four of the active profile's animals with their pillars. The year strip under the luck pillars marks each year 顺 / 平 / 慎 (with ↑ or ↓ when a mixed year leans) and links to its forecast.
 
 ## 3b. School Settings (`/settings`, per profile)
 - Practitioner mode shows the full form. Advisor mode shows "Using standard settings" (or custom) first, and "Change school settings" opens the same form.

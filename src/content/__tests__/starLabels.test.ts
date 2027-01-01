@@ -9,6 +9,7 @@ describe("annual star labels", () => {
     const good: YearStar[] = [
       "tai_yang", "tai_yin", "long_de", "fu_de", "hong_luan", "tian_xi", "yi_ma", "jiang_xing", "hua_gai", "sui_he", "tian_de", "yue_de",
       "zi_wei", "lu_xun", "wen_chang", "tian_chu", "tang_fu", "guo_yin",
+      "san_tai", "tian_jie", "di_jie", "jin_kui", "tian_yi", "yu_tang",
     ];
     for (const [star, { tone }] of Object.entries(STAR_COPY)) expect(tone, star).toBe(good.includes(star as YearStar) ? "helpful" : "care");
   });

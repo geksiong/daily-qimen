@@ -2,7 +2,7 @@
  * Advisor's one answer for the year (UI_UX §3.3): a headline, what the charts say, suggestions, when, and what else is worth knowing.
  * Restates the forecast and judges nothing new. No technical terms: the basis carries those.
  */
-import { MONTH_PLAIN, PERSONAL_STAR_COPY, PERSONAL_STAR_PLAIN, PLAIN_AREA, TAI_SUI_COPY, TEN_GOD_THEME, YEAR_OPENING } from "@/content/annualForecastCopy";
+import { MONTH_PLAIN, PERSONAL_STAR_COPY, PERSONAL_STAR_PLAIN, PLAIN_AREA, TEN_GOD_THEME, YEAR_OPENING } from "@/content/annualForecastCopy";
 import { leadingTheme, yearSummary, type AnnualForecast, type TransitReading } from "@/engine/annualForecast";
 import { annualSectors } from "@/engine/annualSectors";
 import { PALACE_INFO, type TenGod } from "@/engine/glossary";
@@ -86,7 +86,6 @@ export function yearAnswer(f: AnnualForecast, nowMs: number): YearAnswer {
     title: f.luckChange.from ? "A new ten-year period begins" : "Your first ten-year period begins",
     text: "Expect a gradual change of direction. Think about what to carry forward and what to leave behind.",
   });
-  if (f.taiSui.length) worthKnowing.push({ title: "The year and your birth animal", text: f.taiSui.map((r) => TAI_SUI_COPY[r].meaning).join(" ") });
   for (const { star } of f.personal) worthKnowing.push({ title: PERSONAL_STAR_PLAIN[star], text: `${PERSONAL_STAR_COPY[star].meaning} ${PERSONAL_STAR_COPY[star].suggestion}` });
   const places = [...new Set(annualSectors(f.year).map((s) => (s.palace === null ? "centre" : DIRECTION_NAME[PALACE_INFO[s.palace].direction]!.toLowerCase())))];
   worthKnowing.push({

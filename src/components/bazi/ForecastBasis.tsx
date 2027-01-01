@@ -8,12 +8,9 @@ import type { Natal } from "@/engine/natal";
 import { reasonText, refName } from "@/lib/forecastText";
 import { Bilingual } from "../ui/Bilingual";
 import { Zh } from "../ui/Zh";
-import { ZodiacSeal } from "../ui/ZodiacSeal";
 import { Heading, OutlookChip, PillarGlyph, type FormatDate } from "./ForecastParts";
 import { PersonalStars } from "./PersonalStars";
-import { YearPillars } from "./YearPillars";
 import { YearSectors } from "./YearSectors";
-import { TaiSuiList, YearStars } from "./YearStars";
 
 export function Reasons({ reading, unit }: { reading: TransitReading; unit: "year" | "month" }) {
   return (
@@ -101,19 +98,6 @@ export function ForecastBasis({ forecast: f, natal, date, onPick }: { forecast: 
         </div>
       </section>
 
-      <section aria-labelledby="tai-sui">
-        <Heading id="tai-sui" hanzi="太岁">Tai Sui and your birth year ({BRANCH_INFO[natal.pillars.year.branch].animal})</Heading>
-        {f.taiSui.length === 0 ? <p className="text-sm text-ink-soft">Your birth-year animal has no conflict with Tai Sui this year.</p> : (
-          <TaiSuiList relations={f.taiSui} />
-        )}
-        <h3 className="mb-3 mt-6 flex items-center gap-2"><ZodiacSeal branch={natal.pillars.year.branch} /><Zh serif className="text-lg">流年神煞</Zh><span className="text-sm text-ink-soft">Stars of the year for the {BRANCH_INFO[natal.pillars.year.branch].animal}</span></h3>
-        <YearStars stars={f.stars} year={f.pillar} />
-        <p className="mt-3 text-xs text-ink-soft">
-          Everyone born in the year of the {BRANCH_INFO[natal.pillars.year.branch].animal} shares these stars, and they do not change the outlook above. The animal year starts at Li Chun, so January and February birthdays may differ from Lunar New Year lists. Star positions follow classical tables, except Purple Star (<Zh>紫微</Zh>), which follows modern practice; the advice is this app&rsquo;s own.{" "}
-          <Link href={`/bazi/zodiac/?year=${f.year}`} className="underline underline-offset-2">See all twelve animals</Link>
-        </p>
-      </section>
-
       <section aria-labelledby="sectors">
         <Heading id="sectors" hanzi="流年方位">Sectors to leave undisturbed this year</Heading>
         <YearSectors year={f.year} />
@@ -126,9 +110,8 @@ export function ForecastBasis({ forecast: f, natal, date, onPick }: { forecast: 
 
       <section aria-labelledby="interactions">
         <Heading id="interactions" hanzi="岁运">The year against your pillars</Heading>
-        <YearPillars readings={f.pillars} />
-        <p className="mb-6 mt-3 text-xs text-ink-soft">
-          The areas of life are classical readings of the birth chart; applying them to a passing year is common modern practice. Clashes and full groups marked + or − already count towards the outlook above.{" "}
+        <p className="mb-4 text-xs text-ink-soft">
+          Every combination and clash the year forms. How each falls on one of your four animals is under &ldquo;Your four animals this year&rdquo; above.{" "}
           <Link href="/learn/bazi/#annual-forecast" className="underline underline-offset-2">How this is read</Link>
         </p>
         {f.interactions.length + f.special.length === 0

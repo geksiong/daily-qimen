@@ -4,6 +4,7 @@ import { monthAnswer, MONTHS, yearAnswer } from "@/lib/yearAnswer";
 import { EDGE, MARK } from "../today/AnswerCard";
 import { ForecastBasis } from "./ForecastBasis";
 import { CARD, type FormatDate } from "./ForecastParts";
+import { FourAnimals } from "./FourAnimals";
 import { LifeAreas } from "./LifeAreas";
 
 const SOURCE = { year: "The year", you: "You", decade: "The decade" } as const;
@@ -42,8 +43,14 @@ export function AdvisorForecast({ forecast: f, natal, nowMs, date, picked, onPic
         {natal.analysis.yongShen.specialStructurePossible && <p className="mt-4 text-sm text-ink-soft">Your chart may be an unusual type, in which case what helps and what hinders could be reversed. A practitioner can check this.</p>}
       </section>
 
+      <section aria-labelledby="animals">
+        <h2 id="animals" className="text-lg font-medium">Your four animals this year</h2>
+        <p className="mb-3 mt-1 text-sm text-ink-soft">Your birth chart has {f.pillars.length === 4 ? "four animals" : "an animal for each part"}, not only the one for your birth year. Each speaks for a part of your life, from your wider circle inwards.</p>
+        <FourAnimals forecast={f} timeKnown={natal.timeKnown} />
+      </section>
+
       <section aria-labelledby="areas">
-        <h2 id="areas" className="mb-3 text-lg font-medium">Your year by area of life</h2>
+        <h2 id="areas" className="mb-3 text-lg font-medium">Your year by topic</h2>
         <LifeAreas forecast={f} />
       </section>
 

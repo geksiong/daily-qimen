@@ -24,7 +24,16 @@ export type YearExtraStar = (typeof YEAR_EXTRA_STARS)[number];
 /** Stars placed by the year stem: 禄勋 文昌 天厨 唐符 国印 飞刃. 飞刃 is provisional: other sources differ. */
 export const YEAR_STEM_STARS = ["lu_xun", "wen_chang", "tian_chu", "tang_fu", "guo_yin", "fei_ren"] as const;
 export type YearStemStar = (typeof YEAR_STEM_STARS)[number];
-export type YearStar = YearCycleStar | YearExtraStar | YearStemStar;
+
+/** The rest of the main modern source's yearly stars (V2.10). Stars that always fall together and are read together share one entry, named after the first:
+ * 剑锋 伏尸, 三刑, 天空 晦气, 地雌 地丧, 贯索 勾神, 三台, 暴败 天厄, 天雄, 卷舌 绞煞, 陌越, 血刃 浮沉, 天解, 地解, 披头, 大煞 飞廉, 的煞 破碎, 黄幡, 月煞 豹尾, 扳鞍 阴煞, 指背 地煞, 亡神 天官符, 金匮, 阳刃, 乙贵, 玉贵. */
+export const YEAR_FURTHER_STARS = [
+  "jian_feng", "san_xing", "tian_kong", "di_ci", "guan_suo", "san_tai", "bao_bai", "tian_xiong", "juan_she",
+  "mo_yue", "xue_ren", "tian_jie", "di_jie", "pi_tou", "da_sha", "po_sui", "huang_fan", "yue_sha",
+  "pan_an", "zhi_bei", "wang_shen", "jin_kui", "yang_ren", "tian_yi", "yu_tang",
+] as const;
+export type YearFurtherStar = (typeof YEAR_FURTHER_STARS)[number];
+export type YearStar = YearCycleStar | YearExtraStar | YearStemStar | YearFurtherStar;
 
 /** The part of a year pillar that places stars. */
 export interface StarYear { stem: Stem; branch: Branch }
@@ -32,8 +41,8 @@ export interface StarYear { stem: Stem; branch: Branch }
 export interface AnnualStars {
   /** The one cycle star on this animal. */
   cycle: YearCycleStar;
-  /** Any further stars on this animal: `YEAR_EXTRA_STARS` order, then `YEAR_STEM_STARS` order. */
-  extras: (YearExtraStar | YearStemStar)[];
+  /** Any further stars on this animal: `YEAR_EXTRA_STARS` order, then `YEAR_STEM_STARS`, then `YEAR_FURTHER_STARS`. */
+  extras: (YearExtraStar | YearStemStar | YearFurtherStar)[];
 }
 
 /** The branch each further branch-placed star falls on in a year. */
@@ -80,9 +89,33 @@ export function stemStarBranches(stem: Stem): Record<YearStemStar, Branch> {
   return { lu_xun: lu, wen_chang, tian_chu, tang_fu, guo_yin: branchOfIndex(fromLu + 8), fei_ren: tang_fu };
 }
 
+/** Tables of 卷568 that follow no simple count, 子 to 亥. */
+const SAN_XING: readonly Branch[] = ["mao", "xu", "si", "zi", "chen", "shen", "wu_branch", "chou", "yin", "you", "wei", "hai"];
+const DA_SHA: readonly Branch[] = ["shen", "you", "xu", "si", "wu_branch", "wei", "yin", "mao", "chen", "hai", "zi", "chou"];
+const DI_JIE: readonly Branch[] = ["wei", "shen", "you", "xu", "hai", "wu_branch"]; // one branch for each pair of years
+const HUANG_FAN: readonly Branch[] = ["chen", "chou", "wei", "xu"]; // repeats; 未 in a 午 year is printed so, though 豹尾 opposite it would give 戌
+/** 昼贵 then 夜贵 by year stem, from the 天乙贵人 and 玉堂贵人 verses of 卷568. */
+const NOBLES: Record<Stem, readonly [day: Branch, night: Branch]> = {
+  jia: ["wei", "chou"], yi: ["shen", "zi"], bing: ["you", "hai"], ding: ["hai", "you"], wu: ["chou", "wei"], ji: ["zi", "shen"], geng: ["chou", "wei"], xin: ["yin", "wu_branch"], ren: ["mao", "si"], gui: ["si", "mao"]
+};
+
+/** The branch each further star falls on in a year. */
+export function furtherStarBranches({ stem, branch }: StarYear): Record<YearFurtherStar, Branch> {
+  const i = BRANCHES.indexOf(branch);
+  const middle = BRANCHES.indexOf(THREE_HARMONY.find((t) => t.slice(0, 3).includes(branch))![1]);
+  const on = (n: number) => branchOfIndex(i + n), back = (n: number) => branchOfIndex(n - i), fromMiddle = (n: number) => branchOfIndex(middle + n);
+  return {
+    jian_feng: on(0), san_xing: SAN_XING[i]!, tian_kong: on(1), di_ci: on(2), guan_suo: on(3), san_tai: on(4), bao_bai: on(7), tian_xiong: on(8), juan_she: on(9), mo_yue: on(11),
+    xue_ren: back(10), tian_jie: back(10), di_jie: DI_JIE[Math.floor(i / 2)]!, pi_tou: back(4),
+    da_sha: DA_SHA[i]!, po_sui: (["si", "chou", "you"] as const)[i % 3]!, huang_fan: HUANG_FAN[i % 4]!,
+    yue_sha: fromMiddle(-2), pan_an: fromMiddle(1), zhi_bei: fromMiddle(-4), wang_shen: fromMiddle(-1), jin_kui: fromMiddle(0),
+    yang_ren: branchOfIndex(BRANCHES.indexOf(STEM_TABLE[stem][0]) + 1), tian_yi: NOBLES[stem][0], yu_tang: NOBLES[stem][1],
+  };
+}
+
 /** Stars on a birth-year branch in a given year. */
 export function annualStars(birthYear: Branch, year: StarYear): AnnualStars {
   const steps = (BRANCHES.indexOf(birthYear) - BRANCHES.indexOf(year.branch) + 12) % 12;
-  const byBranch = extraStarBranches(year.branch), byStem = stemStarBranches(year.stem);
-  return { cycle: YEAR_CYCLE_STARS[steps]!, extras: [...YEAR_EXTRA_STARS.filter((s) => byBranch[s] === birthYear), ...YEAR_STEM_STARS.filter((s) => byStem[s] === birthYear)] };
+  const byBranch = extraStarBranches(year.branch), byStem = stemStarBranches(year.stem), further = furtherStarBranches(year);
+  return { cycle: YEAR_CYCLE_STARS[steps]!, extras: [...YEAR_EXTRA_STARS.filter((s) => byBranch[s] === birthYear), ...YEAR_STEM_STARS.filter((s) => byStem[s] === birthYear), ...YEAR_FURTHER_STARS.filter((s) => further[s] === birthYear)] };
 }
