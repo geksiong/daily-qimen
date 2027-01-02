@@ -22,6 +22,8 @@
 .mingpan-xun-pairs { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: .2rem; margin-top: .4rem; }
 .mingpan-xun-current { color: var(--ink); font-weight: 700; }
 .mingpan-outer-frame { display: grid; grid-template-columns: var(--mp-outer-side) minmax(0,1fr) var(--mp-outer-side); background: var(--paper); }
+.mingpan-outer-plain { grid-template-columns: minmax(0,1fr); }
+.mingpan-outer-plain .mingpan-inner-board { grid-column: 1; grid-row: 1; }
 .mingpan-inner-board { grid-column: 2; grid-row: 2; min-width: 0; }
 .mingpan-hex-row { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); padding-inline: calc(var(--mp-outer-side) + var(--mp-inner-side)); }
 .mingpan-hex-top { grid-row: 1; }
@@ -108,7 +110,10 @@
 .mingpan-cell-annotations { position: absolute; bottom: .35rem; left: .35rem; display: flex; align-items: flex-end; gap: .12rem; max-width: 42%; max-height: 55%; pointer-events: none; }
 .mingpan-annotation { writing-mode: vertical-rl; text-orientation: upright; color: var(--ink); font-size: var(--mp-detail-size); line-height: 1; white-space: nowrap; }
 .mingpan-annotation-favourable { color: var(--cinnabar); }
+.mingpan-summary-year { grid-template-columns: 8rem minmax(0,1fr); }
+.mingpan-summary-year .mingpan-pillars { grid-template-columns: minmax(0,1fr); }
 @media (max-width: 850px) {
-  .mingpan-summary-top { grid-template-columns: 1fr; }
+  .mingpan-summary-top:not(.mingpan-summary-year) { grid-template-columns: 1fr; }
   .mingpan-detail-facts { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .mingpan-summary-year .mingpan-time-facts { grid-template-columns: minmax(0,1fr); }
 }

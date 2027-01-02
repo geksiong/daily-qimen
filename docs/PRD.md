@@ -30,6 +30,7 @@ A privacy-first, 100% static browser application (`output: 'export'`) that unifi
 4. **Intent-Driven Qimen Dunjia Caster:**
    - Intent selector using the shared `Intent` list (*Career/Offers, Launch, Contracts, Negotiation/Sales, Relationships, Travel/Relocation, Medical, Release/Declutter, General Clarity*). The same list drives the Today banner and the Date Finder.
    - Auto-highlights *Yong Shen* palaces (Ask/Self vs. Topic/Outcome) and shows Host (*Zhu*) vs. Guest (*Ke*) dynamics.
+   - Yearly chart (年家奇门): one chart for the Li Chun year, with the directions that hold a lucky door. Display only.
    - **Practitioner:** hour search (择时) by door, 三奇, direction and faults to leave out.
 5. **Personalized Smart Date Finder (30–90 Day Sieve):**
    - Filters upcoming dates by user intent, eliminating *Destruction (Po)*, *Si Jue* / *Si Li* days and personal BaZi clashes, boosting favorable elements (*Yong Shen*), and pinpointing top 2-hour windows (daytime by default) + compass directions. **Advisor:** one best date and how to use it, then alternatives. **Practitioner:** all candidates compared by factor, with the days ruled out.

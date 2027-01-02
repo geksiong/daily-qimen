@@ -11,17 +11,17 @@ export type LayoutConfig = Pick<
   "qimen_layout" | "qimen_center_borrow" | "qimen_deity_pair" | "qimen_fei_pan_direction" | "qimen_void_basis" | "qimen_horse_basis"
 >;
 
-export type ChartKind = "birth" | "moment";
-export type MarkerBasis = "day" | "hour";
+export type ChartKind = "birth" | "moment" | "year";
+export type MarkerBasis = "day" | "hour" | "year";
 
-/** The pillar a Void or Horse setting means for this kind of chart. */
+/** The pillar a Void or Horse setting means for this kind of chart. A yearly chart has only its year pillar. */
 export const markerBasis = (setting: SchoolConfig["qimen_void_basis"], chart: ChartKind): MarkerBasis =>
-  setting === "hour" || (setting === "by_chart" && chart === "moment") ? "hour" : "day";
+  chart === "year" ? "year" : setting === "hour" || (setting === "by_chart" && chart === "moment") ? "hour" : "day";
 
 export interface PlateParams {
   dun: Dun;
   ju: number;
-  /** Sixty-cycle index of the hour pillar. */
+  /** Sixty-cycle index of the hour pillar, or of the year pillar on a yearly chart. */
   hourIndex: number;
   /** Birth and moment charts can take Void and Horse from different pillars. Default: moment. */
   chart?: ChartKind;

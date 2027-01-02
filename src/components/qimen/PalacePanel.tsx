@@ -1,6 +1,7 @@
 import { EFFECT_MARK } from "@/content/annualForecastCopy";
 import type { PalaceNumber } from "@/engine/glossary";
 import type { QimenChart } from "@/engine/qimenEngine";
+import type { QimenYearChart } from "@/engine/qimenYear";
 import { palaceDetail, type PalaceFact } from "@/lib/palaceDetail";
 import type { EvidenceRow } from "@/lib/todayEvidence";
 import { Zh } from "../ui/Zh";
@@ -18,7 +19,7 @@ const Facts = ({ facts }: { facts: PalaceFact[] }) => (
 
 /** The chosen palace in words. Works by tap, click or keyboard, where the plate's hover text did not. */
 export function PalacePanel({ chart, palace, source, evidence = [], bare = false }: {
-  chart: QimenChart; palace: PalaceNumber; source: "birth" | "moment";
+  chart: QimenChart | QimenYearChart; palace: PalaceNumber; source: "birth" | "moment" | "year";
   /** Factors that rest on this palace. */
   evidence?: readonly EvidenceRow[];
   /** Without its own card, inside a sheet. */
@@ -32,10 +33,10 @@ export function PalacePanel({ chart, palace, source, evidence = [], bare = false
       <Facts facts={d.core} />
       <h3 className="mt-3 text-xs text-ink-soft"><Zh>宫内标记</Zh> Conditions here</h3>
       {d.marks.length ? <Facts facts={d.marks} /> : <p className="py-1.5">None.</p>}
-      <details className="mt-3" open={source === "birth"}>
+      {d.extras.length > 0 && <details className="mt-3" open={source === "birth"}>
         <summary className="cursor-pointer text-xs text-ink-soft"><Zh>附注</Zh> Smaller annotations</summary>
         <Facts facts={d.extras} />
-      </details>
+      </details>}
     </section>
   );
 }

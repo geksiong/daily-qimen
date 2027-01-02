@@ -9,7 +9,7 @@ Config keys live in the profile's `school_config_json` (DOMAIN §2.1) unless mar
 
 | # | Decision | Default | Alternatives (config values) | Config key | Spec | Status |
 |---|---|---|---|---|---|---|
-| D1 | Qimen chart type | Hour chart (時家, *Shi Jia*) | Day / year / month charts (not offered) | — | Engine §4 | default |
+| D1 | Qimen chart type | Hour chart (時家, *Shi Jia*). A yearly chart (年家) is also offered for display since 2027-01-02, at the owner's request; it feeds no signal | Day / month charts (not offered) | — | Engine §4, §4.10 | default |
 | D2 | Qimen layout | Zhuan Pan | `zhuan_pan`, `fei_pan`; **both ship in v1** | `qimen_layout` | Engine §4.5, §4.6 | confirmed |
 | D3 | Ju method | Zhi Run (changed from Chai Bu on 2026-12-02) | `zhi_run`, `chai_bu`; **both ship in v1** | `qimen_ju_method` | Engine §4.2 | confirmed |
 | D4 | Center palace borrowing | `kun_2` | `kun_2`, `gen_8`, `yang_2_yin_8`, `by_dun` (Yang→8, Yin→2) | `qimen_center_borrow` | Engine §4.5 | configurable |

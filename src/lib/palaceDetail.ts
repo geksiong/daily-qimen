@@ -11,6 +11,7 @@ import { qimenLifeTopics } from "@/engine/qimenLifeTopics";
 import { starVitality } from "@/engine/qimenStarVitality";
 import { STEM_PAIR_MARKER_GLYPH, STEM_PAIR_MARKER_MEANING, stemPairMarker } from "@/engine/qimenStemPairMarkers";
 import { stemVitality } from "@/engine/qimenStemVitality";
+import type { QimenYearChart } from "@/engine/qimenYear";
 
 /** Outer plate (外盘) palaces, marked with a grey corner on the plate. */
 export const OUTER_PLATE_PALACES = {
@@ -25,21 +26,23 @@ export interface PalaceFact { hanzi: string; english: string; text: string }
 /** `core`: the symbols themselves. `marks`: conditions on this palace. `extras`: the smaller annotations. */
 export interface PalaceDetail { title: string; branches: string; core: PalaceFact[]; marks: PalaceFact[]; extras: PalaceFact[] }
 
-export function palaceDetail(chart: QimenChart, p: PalaceNumber, source: "birth" | "moment"): PalaceDetail {
+/** A yearly chart has no month, day or hour pillar, and its plate leaves out the extra marks, so they are left out here too. */
+export function palaceDetail(chart: QimenChart | QimenYearChart, p: PalaceNumber, source: "birth" | "moment" | "year"): PalaceDetail {
+  const timed = "hour" in chart.pillars ? chart as QimenChart : null;
   const { plate } = chart, cell = plate.palaces[p], info = PALACE_INFO[p];
   const core: PalaceFact[] = [], marks: PalaceFact[] = [], extras: PalaceFact[] = [];
   const stem = (s: keyof typeof STEM_INFO) => `${STEM_INFO[s].hanzi} ${STEM_INFO[s].english}`;
 
   // ── Symbols ──
   const lead = cell.heavenStems[0] ?? (p === 5 ? cell.earthStem : undefined);
-  const strength = lead && stemVitality(lead, chart.pillars.month.branch, p);
-  core.push({ hanzi: "天盘", english: "Heaven stem", text: lead && strength
-    ? `${(cell.heavenStems.length ? cell.heavenStems : [lead]).map(stem).join(" and ")}. ${STEM_INFO[lead].hanzi} strength ${strength.dots} of 5 (month ${strength.monthScore}, palace ${strength.palaceScore}).` : "None." });
+  const strength = lead && timed && stemVitality(lead, timed.pillars.month.branch, p);
+  core.push({ hanzi: "天盘", english: "Heaven stem", text: lead
+    ? `${(cell.heavenStems.length ? cell.heavenStems : [lead]).map(stem).join(" and ")}.${strength ? ` ${STEM_INFO[lead].hanzi} strength ${strength.dots} of 5 (month ${strength.monthScore}, palace ${strength.palaceScore}).` : ""}` : "None." });
   core.push({ hanzi: "地盘", english: "Earth stem", text: `${stem(cell.earthStem)}.` });
   const door = cell.door && QIMEN_DOOR_INFO[cell.door];
   core.push({ hanzi: "门", english: "Door", text: door ? `${door.hanzi} ${door.english}, ${door.class}. ${door.meaning}` : "None in this palace." });
   const ruiPalace = PALACES.find((x) => plate.palaces[x].stars.includes("rui"));
-  const vitality = cell.stars[0] && ruiPalace ? starVitality(cell.stars[0], p, ruiPalace) : null;
+  const vitality = timed && cell.stars[0] && ruiPalace ? starVitality(cell.stars[0], p, ruiPalace) : null;
   core.push({ hanzi: "星", english: "Star", text: cell.stars.length
     ? `${cell.stars.map((s) => `${QIMEN_STAR_INFO[s].hanzi} ${QIMEN_STAR_INFO[s].english} (${ELEMENT_INFO[QIMEN_STAR_INFO[s].element].english}, home palace ${QIMEN_STAR_INFO[s].home})`).join(" and ")}.${vitality ? ` Strength ${vitality.dots} of 5 (${vitality.state}).` : ""}` : "None in this palace." });
   const deity = cell.deity && QIMEN_DEITY_INFO[cell.deity];
@@ -59,12 +62,12 @@ export function palaceDetail(chart: QimenChart, p: PalaceNumber, source: "birth"
     const host = QIMEN_STAR_INFO[starWithHome(plate.borrowPalace)];
     marks.push({ hanzi: `寄${host.hanzi}`, english: "Centre lodges out", text: `天禽 Bird travels with ${host.hanzi} ${host.english}.` });
   }
-  if (source === "birth" && dayStemPalace(plate, chart.pillars.day.index).palace === p) marks.push({ hanzi: "命宫", english: "Life Palace", text: "The birth day stem falls here on the heaven plate." });
+  if (source === "birth" && timed && dayStemPalace(plate, timed.pillars.day.index).palace === p) marks.push({ hanzi: "命宫", english: "Life Palace", text: "The birth day stem falls here on the heaven plate." });
 
   // ── Annotations ──
   const pair = stemPairMarker(lead, cell.earthStem);
-  if (lead) extras.push({ hanzi: "十干克应", english: "Stem pair", text: `${STEM_INFO[lead].hanzi} over ${STEM_INFO[cell.earthStem].hanzi}: ${pair === "unknown" ? "" : `${STEM_PAIR_MARKER_GLYPH[pair]} `}${STEM_PAIR_MARKER_MEANING[pair]}.`.replace(/\.\.$/, ".") });
-  const star9 = hourlyFlyingStars(chart.pillars.day.branch, chart.pillars.hour.branch, chart.ju.dun)[p];
+  if (lead && timed) extras.push({ hanzi: "十干克应", english: "Stem pair", text: `${STEM_INFO[lead].hanzi} over ${STEM_INFO[cell.earthStem].hanzi}: ${pair === "unknown" ? "" : `${STEM_PAIR_MARKER_GLYPH[pair]} `}${STEM_PAIR_MARKER_MEANING[pair]}.`.replace(/\.\.$/, ".") });
+  const star9 = timed && hourlyFlyingStars(timed.pillars.day.branch, timed.pillars.hour.branch, chart.ju.dun)[p];
   if (source === "moment") {
     const named = qimenCellAnnotations(plate, p).map((a) => a.hanzi);
     if (named.length) extras.push({ hanzi: "格局", english: "Patterns", text: `${named.join("、")}.` });
@@ -72,14 +75,16 @@ export function palaceDetail(chart: QimenChart, p: PalaceNumber, source: "birth"
     if (battle) extras.push({ hanzi: "百战奇略", english: "Battle title", text: `${battle.hanzi} ${battle.english}, chapter ${battle.chapter}.` });
     extras.push({ hanzi: "流时飞星", english: "Hourly flying star", text: `${star9}.` });
   }
-  if (p !== 5) {
+  if (p !== 5 && star9 !== null) {
     const hexagram = qimenHexagram(cell.stars[0] ?? null, cell.door), moving = qimenMovingLine(cell.stars[0] ?? null, cell.door, star9);
     extras.push({ hanzi: "卦", english: "Hexagram", text: hexagram
       ? `${hexagram.name} (${hexagram.number}), ${hexagram.jiaZi}.${moving ? ` Line ${moving.line} moves, changing to ${moving.changed.name} (${moving.changed.number}).` : ""}` : "None: no door, or 天禽 leads this palace." });
+  }
+  if (p !== 5 && timed) {
     extras.push({ hanzi: OUTER_PLATE_PALACES[chart.ju.dun].has(p) ? "外盘" : "内盘", english: OUTER_PLATE_PALACES[chart.ju.dun].has(p) ? "Outer plate" : "Inner plate", text: OUTER_PLATE_PALACES[chart.ju.dun].has(p) ? "Far and slow." : "Near and quick." });
   }
-  if (source === "birth") {
-    for (const t of qimenLifeTopics(chart)[p]) extras.push({ hanzi: t.hanzi, english: t.english, text: `Placed by the ${t.basis}.` });
+  if (source === "birth" && timed) {
+    for (const t of qimenLifeTopics(timed)[p]) extras.push({ hanzi: t.hanzi, english: t.english, text: `Placed by the ${t.basis}.` });
     const ages = qimenAgeRanges(chart.pillars.year.branch)[p];
     if (ages) extras.push({ hanzi: "大限", english: "Ages", text: `${ages.start} to ${ages.end}, by nominal age.` });
   }

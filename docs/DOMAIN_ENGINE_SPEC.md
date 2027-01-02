@@ -382,6 +382,14 @@ Formations, Kong Wang, Travelling Horse, Yong Shen palaces and the Qimen signal 
 ### 4.9 Qimen signal (green/red)
 Evaluated for one Shi Chen and an intent. **Green** iff the matter palace's door ∈ San Ji Men (`kai`, `xiu`, `sheng`) **and** the palace is not Kong Wang **and** not Men Po **and** has no Ji Xing **and** the chart is not star Fu Yin/Fan Yin. Else red.
 
+### 4.10 Yearly chart (年家奇门, `src/engine/qimenYear.ts`)
+One chart per Li Chun year, for display and Copy-for-AI (`qimen_year`). It is not an input to §5, §7 or any signal. VERIFICATION V3.18.
+- **Ju:** always Yin Dun, one Ju per sixty-year cycle counted from 甲子 1864: 上元 1, 中元 4, 下元 7. 1984–2043 is 下元, Yin Dun 7. `qimen_ju_method` does not apply.
+- **Plate:** §4.4–4.6 with the year pillar in place of the hour pillar. Layout, centre borrowing, deity pair and Fei Pan direction follow the profile's settings.
+- **Void and Horse:** always from the year pillar (`voidBasis` and `horseBasis` are `year`), whatever the settings.
+- **Directions** (`yearDoorDirections`): palaces holding 开, 休 or 生, with any of 乙丙丁 on the heaven plate and any Void, Men Po or Ji Xing. The centre is left out. Listed, not ranked.
+- **The person:** the palaces of the birth day stem and the birth year stem (年命) on the heaven plate, both shown.
+
 ## 5. Intents & Conflict Resolution (`src/engine/conflictResolver.ts`)
 ### 5.1 Intent table (single source of truth, `src/engine/intents.ts`)
 | id | label | favoured officers | release-class | Qimen primary / secondary |

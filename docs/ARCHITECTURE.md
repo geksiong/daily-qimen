@@ -57,6 +57,7 @@
   │   ├── qimenEngine.ts           # buildPlate / castQimen / analyseIntent (markers, formations, signal)
   │   ├── qimenZhuanPan.ts         # DOMAIN §4.5
   │   ├── qimenFeiPan.ts           # DOMAIN §4.6
+  │   ├── qimenYear.ts             # Yearly chart (DOMAIN §4.10)
   │   ├── qimenJu.ts               # Chai Bu + Zhi Run (DOMAIN §4.2)
   │   ├── flyingStars.ts           # Annual / monthly / daily center stars (DOMAIN §6.3)
   │   ├── direction.ts             # Optimal facing/backing (DOMAIN §7)

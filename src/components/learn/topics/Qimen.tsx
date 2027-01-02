@@ -287,6 +287,23 @@ export function Qimen() {
         <Note kind="simplified">These intent mappings and the favourable rule are this app&rsquo;s defaults and are awaiting practitioner review. Real readings weigh many more factors.</Note>
       </LearnSection>
 
+      <LearnSection id="yearly" title="The yearly chart" hanzi="年家奇门" pinyin="Niánjiā Qímén">
+        <p>
+          A yearly chart is built like an hour chart, with the year pillar in place of the hour pillar. It runs from Li Chun (立春) to the next Li Chun
+          and is the same for everyone.
+        </p>
+        <p>
+          The Ju does not come from the solar term. It is always Yin Dun (阴遁) and lasts a whole sixty-year cycle: Ju 1 in the upper cycle (上元), 4 in the
+          middle (中元) and 7 in the lower (下元). The years 1984 to 2043 are a lower cycle, so they all use Yin Dun Ju 7. The stars and doors still move every
+          year, because the year pillar changes.
+        </p>
+        <p>
+          Old texts use it to find which directions receive the lucky doors (开休生) and the Three Wonders (乙丙丁). It describes the background of a
+          year, so it does not change the app&rsquo;s reading of any day or hour.
+        </p>
+        <Note kind="provisional">This follows 《奇门遁甲统宗》. The same book says Qimen is at heart a method for the hour, and keeps the yearly chart only for reference. Other schools move the doors differently.</Note>
+      </LearnSection>
+
       <LearnSection id="example" title="Worked example: build a chart step by step" hanzi="演局" pinyin="Yǎn Jú">
         <p>
           This starts on Yang Dun Ju 1 at a 乙丑 hour, whose earth plate is shown above. Go through the six steps, then change the Ju or the hour

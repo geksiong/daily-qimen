@@ -89,6 +89,7 @@ export function QimenExtras() {
           <tr><td><a href="#outer-plate" className="underline">Grey corner</a></td><td>Top right of a palace</td><td>Both</td><td className="text-ink-soft">Traditional inner and outer plates</td></tr>
           <tr><td><a href="#birth-charts" className="underline">Life topics, ages, <Zh>命</Zh></a></td><td>Bottom of a palace; beside the heaven stem</td><td>Birth</td><td className="text-ink-soft">Uses Qimen to read a life, not a moment</td></tr>
         </RefTable>
+        <p>&ldquo;Both&rdquo; means birth and moment charts. The yearly chart uses the same plate without any of these marks.</p>
         <p>
           Treat all of these as commentary on the main reading. None of them affects the app&rsquo;s favourable or unfavourable result, which
           comes from the door, Void (空亡) and the <Link href="../qimen/#markers" className="underline">standard formations</Link>.

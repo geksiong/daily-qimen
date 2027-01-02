@@ -12,6 +12,7 @@ import { qimenLifeTopics } from "@/engine/qimenLifeTopics";
 import { starVitality } from "@/engine/qimenStarVitality";
 import { stemVitality } from "@/engine/qimenStemVitality";
 import { dayStemPalace, tianYi, type QimenChart, type QimenIntentAnalysis } from "@/engine/qimenEngine";
+import type { QimenYearChart } from "@/engine/qimenYear";
 import { instantToWall } from "@/engine/solarTime";
 import { OUTER_PLATE_PALACES } from "@/lib/palaceDetail";
 import { lunarDateTimeLabel, pillarFromIndex } from "@/engine/tymeAdapter";
@@ -49,31 +50,43 @@ function HexagramBorder({ palace, side = false, chart, flyingStar }: { palace: P
   </div>;
 }
 
-export function QimenMingPan({ chart, source, title, currentEpochMs, analysis, highlighted, picked, onPick }: {
-  chart: QimenChart; source: "birth" | "moment"; title: string; currentEpochMs?: number | null;
+const wallLabels = (epochMs: number, zone: string) => {
+  const wall = instantToWall(epochMs, zone);
+  return { wall, date: `${wall.day}/${wall.month}/${wall.year}`, time: `${String(wall.hour).padStart(2, "0")}:${String(wall.minute).padStart(2, "0")}` };
+};
+
+export interface PalaceRole { palace: PalaceNumber; hanzi: string; english: string }
+
+type PlateChart =
+  | { chart: QimenChart; source: "birth" | "moment"; zone?: undefined }
+  /** A yearly chart has only its year pillar, so the plate leaves out every extra mark. `zone` is for its start and end times. */
+  | { chart: QimenYearChart; source: "year"; zone: string };
+
+export function QimenMingPan({ chart, source, zone, title, currentEpochMs, analysis, people = [], highlighted, picked, onPick }: PlateChart & {
+  title: string; currentEpochMs?: number | null;
   /** Marks 用神, 次用神 and 日干 on a moment chart. */
   analysis?: QimenIntentAnalysis | null;
+  /** Further labels on palaces, such as where a person falls on a yearly chart. */
+  people?: readonly PalaceRole[];
   highlighted: ReadonlySet<PalaceNumber>; picked: PalaceNumber | null; onPick(p: PalaceNumber): void;
 }) {
-  const wall = instantToWall(chart.epochMs, chart.zone);
-  const date = `${wall.day}/${wall.month}/${wall.year}`;
-  const time = `${String(wall.hour).padStart(2, "0")}:${String(wall.minute).padStart(2, "0")}`;
+  const timed = source === "year" ? null : chart;
+  const cast = timed && wallLabels(timed.epochMs, timed.zone);
   const ju = chart.ju;
   const plate = chart.plate;
-  const hourlyStars = hourlyFlyingStars(chart.pillars.day.branch, chart.pillars.hour.branch, ju.dun);
+  const hourlyStars = timed && hourlyFlyingStars(timed.pillars.day.branch, timed.pillars.hour.branch, ju.dun);
   const pillarBranches = new Set(Object.values(chart.pillars).map((pillar) => pillar.branch));
   const centerBorrowStar = plate.layout === "zhuan_pan" && plate.borrowPalace !== null
     ? QIMEN_STAR_INFO[starWithHome(plate.borrowPalace)]
     : null;
   const ruiPalace = LAYOUT.find((p) => plate.palaces[p].stars.includes("rui"));
   if (ruiPalace === undefined) throw new Error("Tian Rui is missing from the Qimen plate");
-  const lunarLabel = lunarDateTimeLabel(wall);
   const tianYiInfo = tianYi(plate);
   const lifePalace = source === "birth" ? dayStemPalace(plate, chart.pillars.day.index).palace : null;
   const lifeTopics = source === "birth" ? qimenLifeTopics(chart) : null;
   const ageRanges = source === "birth" ? qimenAgeRanges(chart.pillars.year.branch) : null;
-  const currentAge = source === "birth" && currentEpochMs != null
-    ? instantToWall(currentEpochMs, chart.zone).year - wall.year + 1
+  const currentAge = source === "birth" && cast && currentEpochMs != null
+    ? instantToWall(currentEpochMs, chart.zone).year - cast.wall.year + 1
     : null;
   return (
     <section className="mingpan" aria-label={title}>
@@ -81,7 +94,15 @@ export function QimenMingPan({ chart, source, title, currentEpochMs, analysis, h
         <h2>{title}</h2>
       </header>
       <div className="mingpan-summary">
-        <div className="mingpan-summary-top">
+        {source === "year" ? <div className="mingpan-summary-top mingpan-summary-year">
+          <div className="mingpan-pillars"><PillarCard hanziLabel="年" englishLabel="Year" pillar={chart.pillars.year} emphasis /></div>
+          <dl className="mingpan-facts mingpan-time-facts">
+            {([["立春 · From", chart.startEpochMs], ["立春 · To", chart.endEpochMs]] as const).map(([label, at]) => {
+              const { date, time } = wallLabels(at, zone);
+              return <div key={label}><dt>{label}</dt><dd>{date}, {time} <span className="mingpan-muted">{zone}</span></dd></div>;
+            })}
+          </dl>
+        </div> : cast && <div className="mingpan-summary-top">
           <div className="mingpan-pillars" aria-label="Four pillars">
             <PillarCard hanziLabel="时" englishLabel="Hour" pillar={chart.pillars.hour} />
             <PillarCard hanziLabel="日" englishLabel="Day" pillar={chart.pillars.day} emphasis />
@@ -89,12 +110,12 @@ export function QimenMingPan({ chart, source, title, currentEpochMs, analysis, h
             <PillarCard hanziLabel="年" englishLabel="Year" pillar={chart.pillars.year} />
           </div>
           <dl className="mingpan-facts mingpan-time-facts">
-            <div><dt>阳历 · Solar</dt><dd>{date}</dd></div>
-            <div><dt>时间 · Time</dt><dd>{time} <span className="mingpan-muted">{chart.zone}</span></dd></div>
-            <div><dt>农历 · Lunar</dt><dd><Zh>{lunarLabel}</Zh></dd></div>
-            <div><dt>节气 · Term</dt><dd><Zh>{ju.termName}</Zh></dd></div>
+            <div><dt>阳历 · Solar</dt><dd>{cast.date}</dd></div>
+            <div><dt>时间 · Time</dt><dd>{cast.time} <span className="mingpan-muted">{chart.zone}</span></dd></div>
+            <div><dt>农历 · Lunar</dt><dd><Zh>{lunarDateTimeLabel(cast.wall)}</Zh></dd></div>
+            <div><dt>节气 · Term</dt><dd><Zh>{chart.ju.termName}</Zh></dd></div>
           </dl>
-        </div>
+        </div>}
         <dl className="mingpan-facts mingpan-detail-facts">
           <div><dt>局数 · Ju</dt><dd><Zh>{ju.dun === "yin" ? "阴遁" : "阳遁"}{NUMERALS[ju.ju - 1]}局</Zh> · <Zh>{{ upper: "上元", middle: "中元", lower: "下元" }[ju.yuan]}</Zh></dd></div>
           <div><dt>值使 · Lead door</dt><dd><Zh>{QIMEN_DOOR_INFO[plate.zhiShiDoor].hanzi}</Zh> · {PALACE_INFO[plate.zhiShiPalace].direction}</dd></div>
@@ -122,11 +143,11 @@ export function QimenMingPan({ chart, source, title, currentEpochMs, analysis, h
         </dl>
       </div>
       <QimenChartZoom>
-      <div className="mingpan-outer-frame">
-      <div className="mingpan-hex-row mingpan-hex-top">
-        {([4, 9, 2] as const).map((p) => <HexagramBorder key={p} palace={p} chart={chart} flyingStar={hourlyStars[p]} />)}
+      <div className={`mingpan-outer-frame${timed ? "" : " mingpan-outer-plain"}`}>
+      {timed && hourlyStars && <><div className="mingpan-hex-row mingpan-hex-top">
+        {([4, 9, 2] as const).map((p) => <HexagramBorder key={p} palace={p} chart={timed} flyingStar={hourlyStars[p]} />)}
       </div>
-      <div className="mingpan-hex-left"><HexagramBorder palace={3} chart={chart} flyingStar={hourlyStars[3]} side /></div>
+      <div className="mingpan-hex-left"><HexagramBorder palace={3} chart={timed} flyingStar={hourlyStars[3]} side /></div></>}
       <div className="mingpan-inner-board">
       <div className="mingpan-compass" aria-hidden>
         {([4, 9, 2] as const).map((p) => <BorderPalace key={p} palace={p} />)}
@@ -140,13 +161,14 @@ export function QimenMingPan({ chart, source, title, currentEpochMs, analysis, h
             const door = cell.door ? QIMEN_DOOR_INFO[cell.door] : null;
             const deity = cell.deity ? QIMEN_DEITY_INFO[cell.deity] : null;
             const stars = cell.stars.map((s) => QIMEN_STAR_INFO[s]);
-            const vitality = cell.stars[0] ? starVitality(cell.stars[0], p, ruiPalace) : null;
+            const vitality = timed && cell.stars[0] ? starVitality(cell.stars[0], p, ruiPalace) : null;
             const primaryHeavenStem = cell.heavenStems[0] ?? (p === 5 ? cell.earthStem : undefined);
             const heaven = cell.heavenStems.length ? cell.heavenStems.map((s) => STEM_INFO[s]) : primaryHeavenStem ? [STEM_INFO[primaryHeavenStem]] : [];
-            const heavenVitality = primaryHeavenStem ? stemVitality(primaryHeavenStem, chart.pillars.month.branch, p) : null;
+            const heavenVitality = timed && primaryHeavenStem ? stemVitality(primaryHeavenStem, timed.pillars.month.branch, p) : null;
             const pairMarker = stemPairMarker(primaryHeavenStem, cell.earthStem);
             const pairMarkerGlyph = STEM_PAIR_MARKER_GLYPH[pairMarker];
             const pairMarkerTitle = `Heaven ${heaven[0]?.hanzi ?? "?"} over earth ${STEM_INFO[cell.earthStem].hanzi}: ${pairMarker === "unknown" ? "" : `${pairMarkerGlyph} `}${STEM_PAIR_MARKER_MEANING[pairMarker]}`;
+            const outer = timed !== null && OUTER_PLATE_PALACES[ju.dun].has(p);
             const hiddenJiaHere = cell.heavenStems.includes(plate.xunShou.hiddenYi);
             const isLifePalace = p === lifePalace;
             const voidBranches = plate.kongWang.filter((branch) => BRANCH_INFO[branch].palace === p);
@@ -161,25 +183,25 @@ export function QimenMingPan({ chart, source, title, currentEpochMs, analysis, h
               ...(p === analysis.matterPalace ? [{ hanzi: "用神", english: "matter palace" }] : []),
               ...(analysis.secondaryPalaces.includes(p) ? [{ hanzi: "次用神", english: "secondary matter palace" }] : []),
               ...(p === analysis.selfPalace ? [{ hanzi: "日干", english: "your palace" }] : []),
-            ] : [];
+            ] : people.filter((x) => x.palace === p);
             return (
-              <div className={`mingpan-cell${OUTER_PLATE_PALACES[ju.dun].has(p) ? " mingpan-cell-dun-corner" : ""}${p === analysis?.matterPalace ? " mingpan-cell-matter" : ""}${highlighted.has(p) ? " mingpan-cell-lit" : ""}`} role="gridcell" key={p} data-palace={p} onClick={() => onPick(p)} aria-label={`${info.english} palace ${p}, ${info.direction}${OUTER_PLATE_PALACES[ju.dun].has(p) ? "; outer plate (外盘)" : ""}${ageRange ? `; ages ${ageRange.start} to ${ageRange.end}${isCurrentAgeRange ? ", current age range" : ""}` : ""}${topics ? `; life topics ${topics.map((topic) => topic.english).join(", ")}` : ""}${isLifePalace ? "; Life Palace (命宫)" : ""}${roles.map((x) => `; ${x.english}`).join("")}; ${deity?.english ?? "no deity"}; ${stars.map((s) => s.english).join(" and ") || "no star"}${vitality ? `; star vitality ${vitality.dots} dots (${vitality.state})` : ""}; ${door?.english ?? "no door"}; heaven ${heaven.map((s) => s.hanzi).join("")}${heavenVitality ? ` (${heaven[0].hanzi} vitality ${heavenVitality.dots} dots)` : ""}; earth ${STEM_INFO[cell.earthStem].hanzi}; stem pair ${STEM_PAIR_MARKER_MEANING[pairMarker]}${battle ? `; battle title ${battle.hanzi} (${battle.english})` : ""}${hiddenJiaHere ? `; hidden Jia ${plate.xunShou.hanzi} under ${STEM_INFO[plate.xunShou.hiddenYi].hanzi}` : ""}${cell.jiXing.length ? "; Six Instruments Punishment" : ""}${cell.menPo ? "; Door oppression" : ""}${annotations.length ? `; patterns ${annotations.map((a) => a.hanzi).join(", ")}` : ""}${voidBranches.length ? `; void ${voidLabel} from ${plate.voidBasis} pillar` : ""}${filledVoidBranches.length ? `; filled void ${filledVoidBranches.map((branch) => BRANCH_INFO[branch].hanzi).join("")}` : ""}${cell.yiMa ? `; Travelling Horse ${BRANCH_INFO[plate.horse].hanzi} from ${plate.horseBasis} pillar` : ""}`}>
-                {OUTER_PLATE_PALACES[ju.dun].has(p) && <span className="mingpan-outer-corner" aria-hidden="true" />}
+              <div className={`mingpan-cell${outer ? " mingpan-cell-dun-corner" : ""}${p === analysis?.matterPalace ? " mingpan-cell-matter" : ""}${highlighted.has(p) ? " mingpan-cell-lit" : ""}`} role="gridcell" key={p} data-palace={p} onClick={() => onPick(p)} aria-label={`${info.english} palace ${p}, ${info.direction}${outer ? "; outer plate (外盘)" : ""}${ageRange ? `; ages ${ageRange.start} to ${ageRange.end}${isCurrentAgeRange ? ", current age range" : ""}` : ""}${topics ? `; life topics ${topics.map((topic) => topic.english).join(", ")}` : ""}${isLifePalace ? "; Life Palace (命宫)" : ""}${roles.map((x) => `; ${x.english}`).join("")}; ${deity?.english ?? "no deity"}; ${stars.map((s) => s.english).join(" and ") || "no star"}${vitality ? `; star vitality ${vitality.dots} dots (${vitality.state})` : ""}; ${door?.english ?? "no door"}; heaven ${heaven.map((s) => s.hanzi).join("")}${heavenVitality ? ` (${heaven[0].hanzi} vitality ${heavenVitality.dots} dots)` : ""}; earth ${STEM_INFO[cell.earthStem].hanzi}${timed ? `; stem pair ${STEM_PAIR_MARKER_MEANING[pairMarker]}` : ""}${battle ? `; battle title ${battle.hanzi} (${battle.english})` : ""}${hiddenJiaHere ? `; hidden Jia ${plate.xunShou.hanzi} under ${STEM_INFO[plate.xunShou.hiddenYi].hanzi}` : ""}${cell.jiXing.length ? "; Six Instruments Punishment" : ""}${cell.menPo ? "; Door oppression" : ""}${annotations.length ? `; patterns ${annotations.map((a) => a.hanzi).join(", ")}` : ""}${voidBranches.length ? `; void ${voidLabel} from ${plate.voidBasis} pillar` : ""}${filledVoidBranches.length ? `; filled void ${filledVoidBranches.map((branch) => BRANCH_INFO[branch].hanzi).join("")}` : ""}${cell.yiMa ? `; Travelling Horse ${BRANCH_INFO[plate.horse].hanzi} from ${plate.horseBasis} pillar` : ""}`}>
+                {outer && <span className="mingpan-outer-corner" aria-hidden="true" />}
                 <div className="mingpan-cell-top"><span className="mingpan-palace"><button type="button" aria-pressed={picked === p} aria-label={`Show details for palace ${p}`} onClick={(e) => { e.stopPropagation(); onPick(p); }} className={`mingpan-palace-name el-${info.element}`}><Zh>{info.hanzi}</Zh><small>{info.element === "wood" ? "木" : info.element === "fire" ? "火" : info.element === "earth" ? "土" : info.element === "metal" ? "金" : "水"}</small></button>{roles.map((x) => <Zh key={x.hanzi} className="mingpan-role">{x.hanzi}</Zh>)}</span><span className="mingpan-component-with-marker"><span className={`mingpan-heaven el-${heaven[0]?.element ?? "earth"}`}>{heavenVitality && <VitalityGlyph dots={heavenVitality.dots} />}<Zh>{heaven.map((s, i) => <Fragment key={s.id}>{i > 0 && <span className="text-ink-faint">·</span>}<span className={`el-${s.element}`}>{s.hanzi}</span></Fragment>)}</Zh></span>{isLifePalace && <span className="mingpan-cell-marker mingpan-symbol-badge mingpan-badge-life"><Zh>命</Zh></span>}{hiddenJiaHere && <span className="mingpan-cell-marker mingpan-dun-marker"><Zh>遁</Zh></span>}</span></div>
                 <div className="mingpan-cell-main"><span className="mingpan-star-with-marker"><span className={`mingpan-star-group el-${stars[0]?.element ?? "earth"}`}>{vitality && <VitalityGlyph dots={vitality.dots} />}<span className="mingpan-star"><Zh>{stars.map((s) => s.hanzi).join("·")}</Zh></span></span>{cell.jiXing.length > 0 && <span className="mingpan-cell-marker mingpan-symbol-badge mingpan-badge-punishment"><Zh>刑</Zh></span>}</span>{door
-                  ? <span className="mingpan-component-with-marker"><span className={`mingpan-door el-${door.element}`}><Zh serif>{door.hanzi.slice(0, 1)}</Zh></span>{/* Moment charts already list 門迫 among the palace annotations. */}{cell.menPo && source === "birth" && <span className="mingpan-cell-marker mingpan-symbol-badge mingpan-badge-oppression"><Zh>迫</Zh></span>}</span>
+                  ? <span className="mingpan-component-with-marker"><span className={`mingpan-door el-${door.element}`}><Zh serif>{door.hanzi.slice(0, 1)}</Zh></span>{/* Moment charts already list 門迫 among the palace annotations. */}{cell.menPo && source !== "moment" && <span className="mingpan-cell-marker mingpan-symbol-badge mingpan-badge-oppression"><Zh>迫</Zh></span>}</span>
                   : p === 5
-                    ? <span className="mingpan-center-label" aria-label={`${source === "moment" ? "Moment" : "Birth"} chart center palace, no door`}><Zh serif>{source === "moment" ? "时" : "命"}</Zh></span>
+                    ? <span className="mingpan-center-label" aria-label={`${{ moment: "Moment", birth: "Birth", year: "Yearly" }[source]} chart center palace, no door`}><Zh serif>{{ moment: "时", birth: "命", year: "年" }[source]}</Zh></span>
                     : <span className="mingpan-no-door" aria-label="No door">—</span>}
                   {(deity || battle) && <span className="mingpan-deity-group">
                     {deity && <span className="mingpan-deity-name"><Zh>{deity.hanzi}</Zh></span>}
                     {battle && <Zh className="mingpan-battle-title">{battle.hanzi}</Zh>}
                   </span>}</div>
-                <div className="mingpan-cell-bottom"><span className="mingpan-earth-pair"><span className={`mingpan-stem-pair-marker${pairMarker === "unknown" ? " mingpan-stem-pair-unknown" : ` el-${STEM_INFO[cell.earthStem].element}`}`} aria-label={pairMarkerTitle}><Zh>{pairMarkerGlyph}</Zh></span><span className={`mingpan-earth el-${STEM_INFO[cell.earthStem].element}`}><Zh>{STEM_INFO[cell.earthStem].hanzi}</Zh></span></span></div>
+                <div className="mingpan-cell-bottom"><span className="mingpan-earth-pair">{timed && <span className={`mingpan-stem-pair-marker${pairMarker === "unknown" ? " mingpan-stem-pair-unknown" : ` el-${STEM_INFO[cell.earthStem].element}`}`} aria-label={pairMarkerTitle}><Zh>{pairMarkerGlyph}</Zh></span>}<span className={`mingpan-earth el-${STEM_INFO[cell.earthStem].element}`}><Zh>{STEM_INFO[cell.earthStem].hanzi}</Zh></span></span></div>
                 {p === 5 && centerBorrowStar && <Zh className="mingpan-center-borrow">寄{centerBorrowStar.hanzi}</Zh>}
                 {annotations.length > 0 && <div className="mingpan-cell-annotations" aria-hidden="true">{annotations.map((annotation) => <Zh key={annotation.id} className={`mingpan-annotation mingpan-annotation-${annotation.tone}`}>{annotation.hanzi}</Zh>)}</div>}
                 {(topics || ageRange) && <div className="mingpan-cell-foot">{topics && <span className="mingpan-life-topics">{topics.map((topic) => <Zh key={topic.hanzi}>{topic.hanzi}</Zh>)}</span>}{ageRange && <span className="mingpan-age-range">{isCurrentAgeRange && <span className="mingpan-age-star" aria-hidden="true">★</span>}{ageRange.start}–{ageRange.end}</span>}</div>}
-                {source === "moment" && <span className="mingpan-hourly-star" aria-label={`Hourly flying star ${hourlyStars[p]}`}>{hourlyStars[p]}</span>}
+                {source === "moment" && hourlyStars && <span className="mingpan-hourly-star" aria-label={`Hourly flying star ${hourlyStars[p]}`}>{hourlyStars[p]}</span>}
                 {(cell.yiMa || voidBranches.length > 0) && <div className="mingpan-cell-markers">
                   {cell.yiMa && <span className="mingpan-cell-marker mingpan-symbol-badge mingpan-badge-horse"><Zh>马</Zh></span>}
                   {voidBranches.length > 0 && <span className="mingpan-void-marker">
@@ -197,10 +219,10 @@ export function QimenMingPan({ chart, source, title, currentEpochMs, analysis, h
         {([8, 1, 6] as const).map((p) => <BorderPalace key={p} palace={p} />)}
       </div>
       </div>
-      <div className="mingpan-hex-right"><HexagramBorder palace={7} chart={chart} flyingStar={hourlyStars[7]} side /></div>
+      {timed && hourlyStars && <><div className="mingpan-hex-right"><HexagramBorder palace={7} chart={timed} flyingStar={hourlyStars[7]} side /></div>
       <div className="mingpan-hex-row mingpan-hex-bottom">
-        {([8, 1, 6] as const).map((p) => <HexagramBorder key={p} palace={p} chart={chart} flyingStar={hourlyStars[p]} />)}
-      </div>
+        {([8, 1, 6] as const).map((p) => <HexagramBorder key={p} palace={p} chart={timed} flyingStar={hourlyStars[p]} />)}
+      </div></>}
       </div>
       </QimenChartZoom>
     </section>

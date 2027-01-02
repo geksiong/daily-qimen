@@ -35,6 +35,7 @@ import { EvidenceTable } from "../today/EvidenceTable";
 import { PalacePanel } from "./PalacePanel";
 import { QimenAnswerCard } from "./QimenAnswerCard";
 import { QimenMingPan } from "./QimenMingPan";
+import { QimenYearView } from "./QimenYearView";
 
 const QIMEN_GROUP = EVIDENCE_GROUPS.filter((g) => g.id === "qimen");
 
@@ -57,7 +58,7 @@ export function QimenView() {
   const { status, activeProfile, location, locationIsSet, write } = useData();
   const { mode } = usePreferences();
   const [intent, setIntent] = useState<Intent>("general");
-  const [chartSource, setChartSource] = useState<"birth" | "moment">("moment");
+  const [chartSource, setChartSource] = useState<"birth" | "moment" | "year">("moment");
   const [question, setQuestion] = useState("");
   const [when, setWhen] = useState<string>("");
   const [saved, setSaved] = useState<{ id: string; notes: string | null; reviewDate: string } | null>(null);
@@ -89,6 +90,7 @@ export function QimenView() {
   }, []);
 
   const birthAvailable = Boolean(activeProfile?.birthTime);
+  const yearly = chartSource === "year";
   const useBirth = chartSource === "birth" && birthAvailable;
   const chartZone = useBirth ? activeProfile!.birthTz : location.tz;
   const chartLongitude = useBirth ? activeProfile!.birthLng : location.lng;
@@ -96,14 +98,14 @@ export function QimenView() {
     ? fromLocalInput(`${activeProfile!.birthDate}T${activeProfile!.birthTime}`, chartZone)
     : when ? fromLocalInput(when, location.tz) : null;
   const result = useMemo(() => {
-    if (!activeProfile || epochMs === null) return null;
+    if (!activeProfile || epochMs === null || yearly) return null;
     const chart = castQimen({ epochMs, zone: chartZone, longitude: chartLongitude, config: activeProfile.schoolConfig, chart: useBirth ? "birth" : "moment" });
     if (useBirth) return { chart, analysis: null, direction: null };
     const analysis = analyseIntent(chart.plate, intent, chart.pillars.day.index);
     const w = instantToWall(epochMs, chartZone);
     const almanac = dayAlmanac({ year: w.year, month: w.month, day: w.day }, chartZone, activeProfile.schoolConfig);
     return { chart, analysis, direction: optimalDirection(chart.plate, analysis, almanac.excludedPalaces) };
-  }, [activeProfile, epochMs, chartZone, chartLongitude, intent, useBirth]);
+  }, [activeProfile, epochMs, chartZone, chartLongitude, intent, useBirth, yearly]);
 
   if (status !== "ready") return null;
   if (!activeProfile) return <p className="text-sm text-ink-soft">Create a profile first: <Link href="/welcome/" className="underline">get started</Link>.</p>;
@@ -224,21 +226,24 @@ export function QimenView() {
   return (
     <div className={`mx-auto ${practitioner ? "max-w-7xl" : "max-w-3xl"}`}>
       <PageHeader hanzi="奇门" english="Qimen Dunjia" subtitle={<>
-        <span>Explore your birth chart or cast a chart for a moment.</span>
+        <span>Explore your birth chart, cast a chart for a moment, or see the year&rsquo;s chart.</span>
         <ChartSettings page="qimen" profile={activeProfile}
-          solarApplied={activeProfile.schoolConfig.use_true_solar_time && chartLongitude !== null}
+          solarApplied={!yearly && activeProfile.schoolConfig.use_true_solar_time && chartLongitude !== null}
           solarOffsetMinutes={r?.chart.tstOffsetMinutes}
-          solarUnavailableReason={activeProfile.schoolConfig.use_true_solar_time && chartLongitude === null ? useBirth ? "birth longitude is unknown" : "current location has no longitude" : undefined}
+          solarUnavailableReason={yearly ? "A yearly chart does not use the clock" : activeProfile.schoolConfig.use_true_solar_time && chartLongitude === null ? useBirth ? "birth longitude is unknown" : "current location has no longitude" : undefined}
           onSettingsChange={() => resetSaved()} />
       </>} />
 
       <div className="mb-4 flex flex-wrap gap-2" role="group" aria-label="Chart source">
         <Button variant={useBirth ? "primary" : "secondary"} onClick={() => { setChartSource("birth"); resetSaved(); }} disabled={!birthAvailable}>命盘 · Birth chart</Button>
-        <Button variant={!useBirth ? "primary" : "secondary"} onClick={() => { setChartSource("moment"); resetSaved(); }}>时盘 · Moment chart</Button>
+        <Button variant={chartSource === "moment" ? "primary" : "secondary"} onClick={() => { setChartSource("moment"); resetSaved(); }}>时盘 · Moment chart</Button>
+        <Button variant={yearly ? "primary" : "secondary"} onClick={() => { setChartSource("year"); resetSaved(); }}>年盘 · Yearly chart</Button>
         {!birthAvailable && <p className="self-center text-xs text-ink-soft">Add a birth time in your profile to cast a birth chart.</p>}
       </div>
 
-      <div ref={formRef} className="scroll-mt-20 rounded-[var(--radius-card)] border border-hairline bg-paper-raised p-5">
+      {yearly && currentEpochMs !== null && <QimenYearView profile={activeProfile} nowMs={currentEpochMs} zone={location.tz} practitioner={practitioner} />}
+
+      {!yearly && <div ref={formRef} className="scroll-mt-20 rounded-[var(--radius-card)] border border-hairline bg-paper-raised p-5">
         {useBirth ? <div className="text-sm text-ink-soft">Hour chart cast at {activeProfile.name}&rsquo;s birth time · {activeProfile.birthDate} {activeProfile.birthTime} · {activeProfile.birthTz}</div> : <div className="space-y-6">
           <div className="grid gap-x-6 gap-y-4 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] md:items-end md:gap-y-1.5">
             <Field label="What is it about?" hanzi="所问" htmlFor="q-intent">
@@ -256,9 +261,9 @@ export function QimenView() {
             <input id="q-question" className={inputClass} value={question} onChange={(e) => setQuestion(e.target.value)} placeholder="e.g. Should I accept the offer from…" />
           </Field>
         </div>}
-      </div>
+      </div>}
 
-      {practitioner && !useBirth && <HourSearch key={JSON.stringify([activeProfile.schoolConfig, location.tz, location.lng])} config={activeProfile.schoolConfig} onPick={loadHour} />}
+      {practitioner && !useBirth && !yearly && <HourSearch key={JSON.stringify([activeProfile.schoolConfig, location.tz, location.lng])} config={activeProfile.schoolConfig} onPick={loadHour} />}
 
       {r && ju && practitioner && (
         <div className="mt-8 space-y-8">

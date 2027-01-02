@@ -37,6 +37,7 @@ export interface QimenPlate extends Omit<Placement, "stars" | "heavenStems" | "d
   dun: PlateParams["dun"];
   ju: number;
   layout: LayoutConfig["qimen_layout"];
+  /** The pillar that leads the chart: the hour pillar, or the year pillar on a yearly chart. */
   hourPillar: Pillar;
   xunShou: { hanzi: string; hiddenYi: Stem };
   voidBasis: MarkerBasis;
@@ -127,7 +128,7 @@ export interface QimenCastInput {
   longitude: number | null;
   config: SchoolConfig;
   /** Pass "birth" for a birth chart: it can change the Void and Horse pillar. Default: moment. */
-  chart?: ChartKind;
+  chart?: Exclude<ChartKind, "year">;
 }
 
 export interface QimenChart {
